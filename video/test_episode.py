@@ -262,3 +262,8 @@ def test_what_git_prints_is_verbatim_so_only_the_commands_must_be_short():
 
 def test_a_block_that_is_no_console_session_is_all_mine():
     assert written("monorepo/\n└── app/") == ["monorepo/", "└── app/"]
+
+
+def test_a_docs_card_with_a_long_address_still_fits_the_frame_with_its_qr_code():
+    url = "roschaefer.github.io/git-splice/docs/going-forward/package-managers"
+    assert framed(Block("docs", f"More in the git-splice docs\nPackage managers\n{url}")).width <= FRAME_WIDTH

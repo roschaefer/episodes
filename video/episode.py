@@ -306,7 +306,8 @@ def with_link(block: Block, mobject: Mobject) -> Mobject:
     if not link:
         return mobject
     if block.kind == "docs":
-        return VGroup(mobject, qr_code(link)).arrange(RIGHT, buff=0.6)
+        card = VGroup(mobject, qr_code(link)).arrange(RIGHT, buff=0.6)
+        return card.scale_to_fit_width(FRAME_WIDTH) if card.width > FRAME_WIDTH else card
     corner = VGroup(
         Text(shown_address(block), color="#5d7189", font_size=18),
         qr_code(link).scale_to_fit_height(1.4),
