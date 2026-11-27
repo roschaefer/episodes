@@ -17,7 +17,9 @@ DESCRIPTION
      Inspects, updates and manages submodules.
 ```
 
-„Submodul“ – das klingt nach dem richtigen Konzept. Aber leider ist die Anwendung ziemlich fehleranfällig. Wir schauen uns mal an, woran das liegt. Also bauen wir uns mal ein Beispiel:
+„Submodul“ – das klingt nach dem richtigen Konzept. Aber leider ist die Anwendung ziemlich fehleranfällig. Wir schauen uns mal an, woran das liegt.
+
+Also bauen wir uns mal ein Beispiel:
 
 ```console
 # roschaefer.github.io/git-splice/docs/sandbox
