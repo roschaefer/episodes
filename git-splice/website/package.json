@@ -2,6 +2,7 @@
   "name": "git-splice-website",
   "version": "0.0.0",
   "private": true,
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
@@ -34,10 +35,5 @@
   },
   "engines": {
     "node": ">=20.18.1"
-  },
-  "pnpm": {
-    "ignoredBuiltDependencies": [
-      "core-js"
-    ]
   }
 }

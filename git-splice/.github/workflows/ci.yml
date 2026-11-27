@@ -1,32 +1,86 @@
 name: CI
 
+# Branches other than main are checked by their PR's run: a push trigger
+# for them would run everything twice.
 on:
   push:
+    branches: [main]
   pull_request:
+
+# A new push to a PR cancels the run for the push before it. Other runs get
+# a group of their own (run_id), so every commit on main is checked.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  lint-test:
+  # The bats tests take longer than the other checks together, so they get
+  # jobs of their own: three shards of about the same number of tests, which
+  # finish before lint-docs. The Rust tests get one too; they would add more
+  # than a minute to a shard.
+  test:
+    name: test (${{ matrix.shard }}/${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: DeterminateSystems/nix-installer-action@2559b44fed7d4fc978e8dd0e379661afb8b73590 # main
+      # The dev shell has packages cache.nixos.org lacks, so every job that
+      # enters it needs them.
+      - uses: ./.github/actions/nix-cache
+
+      - name: test
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ strategy.job-total }}
+        # Its own line, so a failing bats-shard.sh fails the step.
+        run: |
+          files="$(.github/bats-shard.sh "$SHARD" "$SHARDS")"
+          # The files are split into words on purpose.
+          # shellcheck disable=SC2086
+          nix develop --command just test-bats $files
+
+  rust-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      - uses: DeterminateSystems/nix-installer-action@9383ce2bf08796b65508822f5982f49151badc4e # main
-      - uses: DeterminateSystems/magic-nix-cache-action@f69a2d3e148e90223fe63ab6e3f6331f2e7e33dc # main
-      - uses: ./.github/actions/scrut-cache
+      - uses: DeterminateSystems/nix-installer-action@2559b44fed7d4fc978e8dd0e379661afb8b73590 # main
+      # The dev shell has packages cache.nixos.org lacks, so every job that
+      # enters it needs them.
+      - uses: ./.github/actions/nix-cache
+
+      - name: test
+        run: nix develop --command just test-rust
+
+  lint-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: DeterminateSystems/nix-installer-action@2559b44fed7d4fc978e8dd0e379661afb8b73590 # main
+      # The dev shell has packages cache.nixos.org lacks, so every job that
+      # enters it needs them.
+      - uses: ./.github/actions/nix-cache
 
       - name: lint
         run: nix develop --command just lint
 
       - name: fmt-check
         run: nix develop --command just fmt-check
-
-      - name: test
-        run: nix develop --command just test
 
       - name: docs-check
         run: nix develop --command just docs-check
@@ -38,64 +92,117 @@ jobs:
       - name: nix flake check
         run: nix flake check -L
 
-  compat-matrix:
-    # Named after the versions under test rather than the nixpkgs revisions
-    # they come from. The test step fails first if a label drifts from what
-    # the revision actually ships.
-    name: compat (bash ${{ matrix.bash.version }}, git ${{ matrix.git.version }})
+  compat:
+    # The oldest Git the tool accepts; test covers a current one. Named
+    # after the version under test rather than the nixpkgs revision it comes
+    # from. The test step fails first if the label drifts from what the
+    # revision ships.
+    name: compat (git 2.40.1, ${{ matrix.shard }}/${{ strategy.job-total }})
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        bash:
-          - { version: 4.4.23, rev: nixos-21.05 }
-          - { version: 5.2.37, rev: nixos-25.05 }
-        git:
-          - { version: 2.40.1, rev: nixos-23.05 }
-          - { version: 2.50.1, rev: nixos-25.05 }
-    runs-on: ubuntu-latest
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: DeterminateSystems/nix-installer-action@9383ce2bf08796b65508822f5982f49151badc4e # main
-      - uses: DeterminateSystems/magic-nix-cache-action@f69a2d3e148e90223fe63ab6e3f6331f2e7e33dc # main
+      - uses: DeterminateSystems/nix-installer-action@2559b44fed7d4fc978e8dd0e379661afb8b73590 # main
+      # The build runs in the dev shell, which needs them too.
+      - uses: ./.github/actions/nix-cache
 
-      # bash and git are pulled independently from separate pinned nixpkgs
-      # revisions -- prebuilt binaries from cache.nixos.org, no compiling --
-      # so every {bash, git} pair in the matrix is exercised, not just
-      # whatever pairing a single nixpkgs snapshot happens to ship.
-      # nixos-21.05 supplies bashInteractive 4.4 and nixos-23.05 git 2.40,
-      # the documented floors.
+      - name: build
+        run: nix develop --command cargo build
+
       - name: test
         env:
-          BASH_REV: ${{ matrix.bash.rev }}
-          GIT_REV: ${{ matrix.git.rev }}
-          BASH_EXPECTED: ${{ matrix.bash.version }}
-          GIT_EXPECTED: ${{ matrix.git.version }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ strategy.job-total }}
         run: |
           # The script is single-quoted so it expands inside the nix shell.
           # shellcheck disable=SC2016
           nix shell \
-            "github:NixOS/nixpkgs/$BASH_REV#bashInteractive" \
-            "github:NixOS/nixpkgs/$GIT_REV#git" \
+            "github:NixOS/nixpkgs/nixos-23.05#git" \
+            "nixpkgs#bashInteractive" \
             "nixpkgs#bats" \
+            "nixpkgs#jq" \
             "nixpkgs#parallel" \
             "nixpkgs#zsh" \
             "nixpkgs#xmlstarlet" \
             --command bash -c '
               set -e
-              bash_version="${BASH_VERSION%%(*}"
               git_version="$(git --version | sed "s/^git version //")"
-              echo "bash: $bash_version"
-              echo "git:  $git_version"
-              if [ "$bash_version" != "$BASH_EXPECTED" ] || [ "$git_version" != "$GIT_EXPECTED" ]; then
-                echo "::error::matrix label says bash $BASH_EXPECTED, git $GIT_EXPECTED -- update the versions in ci.yml"
+              echo "git: $git_version"
+              if [ "$git_version" != 2.40.1 ]; then
+                echo "::error::the job says git 2.40.1, nixos-23.05 has $git_version -- update it in ci.yml"
                 exit 1
               fi
-              bats --recursive --jobs "$(nproc)" test
+              # Its own line, so a failing bats-shard.sh fails the step.
+              files="$(.github/bats-shard.sh "$SHARD" "$SHARDS")"
+              # The files are split into words on purpose.
+              bats --jobs "$(nproc)" $files
             '
 
+  # Builds and packages a binary on every PR, so a release isn't the first
+  # time a target builds. Needs no tests: release-please attaches the
+  # binaries once the tests pass.
+  binaries:
+    name: binaries (${{ matrix.os }}, ${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, archive: tar.gz }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, archive: tar.gz }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, archive: tar.gz }
+          - { os: macos-latest, target: aarch64-apple-darwin, archive: tar.gz }
+          # A zip, as Windows users expect; Windows has no executable bit to lose.
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, archive: zip, exe: .exe }
+    env:
+      TARGET: ${{ matrix.target }}
+      ARCHIVE: git-splice-${{ matrix.target }}.${{ matrix.archive }}
+      EXE: ${{ matrix.exe }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Build and run it
+        shell: bash
+        run: |
+          rustup target add "$TARGET"
+          cargo build --release --locked --package git-splice --target "$TARGET"
+          "target/$TARGET/release/git-splice$EXE" --version
+
+      # Only the commands every user runs: the full tests run on Linux, in
+      # the test job.
+      - name: Clone, push and pull a splice with it
+        shell: bash
+        run: .github/smoke-test.sh "target/$TARGET/release"
+
+      # A tarball on Unix, because artifacts lose the executable bit.
+      - name: Package it
+        shell: bash
+        run: |
+          mkdir git-splice
+          cp "target/$TARGET/release/git-splice$EXE" LICENSE git-splice/
+          cp -R completions git-splice/
+          if [[ "$ARCHIVE" == *.zip ]]; then
+            7z a -tzip -bso0 "$ARCHIVE" git-splice
+          else
+            tar -czf "$ARCHIVE" git-splice
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: git-splice-${{ matrix.target }}
+          path: git-splice-${{ matrix.target }}.${{ matrix.archive }}
+          if-no-files-found: error
+
   release-please:
-    needs: [lint-test, compat-matrix]
+    # Needs the binaries too, so a release gets all of them or none: with a
+    # target that doesn't build, release-please makes no release yet.
+    needs: [test, rust-test, lint-docs, compat, binaries]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     # One at a time: two runs could both find a tarball missing, and the
@@ -113,9 +220,9 @@ jobs:
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
 
-      # Not gated on release_created: a rerun after a failed upload sees the
-      # release as already created, so this checks every release for what's
-      # missing instead.
+      # The steps below aren't gated on release_created: a re-run after a
+      # failed upload sees the release as already created, so they check
+      # for what's missing instead.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
@@ -138,3 +245,34 @@ jobs:
               git archive --format=tar.gz --prefix=git-splice/ -o "$asset" "$tag"
               gh release upload "$tag" "$asset"
             done
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: git-splice-*
+          path: binaries
+          merge-multiple: true
+
+      # This run's binaries belong only to a release of this very commit:
+      # release-please tags the commit that merges its release PR.
+      - name: Attach binaries to this commit's release if it lacks them
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(jq -r '."."' .release-please-manifest.json)"
+          # Fails the step when the lookup fails, so that isn't mistaken for
+          # "no release". An annotated tag also lists its commit as ^{}.
+          tagged="$(git ls-remote origin "refs/tags/$tag" "refs/tags/$tag^{}")"
+          if ! grep -q "^$GITHUB_SHA" <<<"$tagged"; then
+            echo "No release of this commit."
+            exit 0
+          fi
+          assets="$(gh release view "$tag" --json assets --jq '.assets[].name')"
+          for archive in binaries/git-splice-*; do
+            asset="git-splice-$tag-${archive#binaries/git-splice-}"
+            if grep -qxF "$asset" <<<"$assets"; then
+              continue
+            fi
+            mv "$archive" "$asset"
+            gh release upload "$tag" "$asset"
+          done

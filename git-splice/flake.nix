@@ -2,54 +2,56 @@
   description = "git splice -- keep folders of a monorepo in sync with their own repositories";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
-    # Only builds scrut/, which needs a newer Rust than nixos-25.05 has.
-    nixpkgs-scrut.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-scrut.follows = "nixpkgs";
+    # Only for the dev shell's Git: 26.05 stays on 2.54, whose background repack
+    # loses objects a command right after it needs. Fixed in 2.56.
+    nixpkgs-git.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, nixpkgs-scrut, flake-utils }:
+  outputs = { self, nixpkgs, nixpkgs-scrut, nixpkgs-git, flake-utils }:
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
+        git = nixpkgs-git.legacyPackages.${system}.git;
         lib = pkgs.lib;
 
-        git-splice = pkgs.stdenvNoCC.mkDerivation {
+        git-splice = pkgs.rustPlatform.buildRustPackage {
           pname = "git-splice";
-          # release-please bumps VERSION in the entrypoint; read it from there.
-          version = builtins.head
-            (builtins.match ".*\nVERSION=([^ ]+) .*" (builtins.readFile ./git-splice));
+          # release-please bumps it in Cargo.toml; read it from there.
+          version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).package.version;
 
           src = lib.fileset.toSource {
             root = ./.;
             fileset = lib.fileset.unions [
-              ./git-splice
-              ./lib
+              ./Cargo.toml
+              ./Cargo.lock
+              ./src
+              # Only so the workspace reads; it isn't built here.
+              ./check-drawing/Cargo.toml
+              ./check-drawing/src
+              ./check-help/Cargo.toml
+              ./check-help/src
               ./completions
               ./LICENSE
             ];
           };
+          cargoLock.lockFile = ./Cargo.lock;
+          cargoBuildFlags = [ "--package" "git-splice" ];
 
-          nativeBuildInputs = [ pkgs.makeWrapper pkgs.installShellFiles ];
-          # For patchShebangs: the entrypoint's `#!/usr/bin/env bash`.
-          buildInputs = [ pkgs.bash ];
-          dontBuild = true;
+          nativeBuildInputs = [ pkgs.installShellFiles ];
+          # The tests need the docs and fixtures, which the package leaves out;
+          # CI runs them on the checkout.
+          doCheck = false;
 
-          # The entrypoint finds lib/ next to itself, so both go to share/
-          # and bin/ gets a wrapper that puts git and the tools the scripts
-          # call on PATH.
-          installPhase = ''
-            runHook preInstall
-            mkdir -p $out/share/git-splice
-            cp -R git-splice lib $out/share/git-splice/
-            makeWrapper $out/share/git-splice/git-splice $out/bin/git-splice \
-              --prefix PATH : ${lib.makeBinPath [ pkgs.git pkgs.coreutils pkgs.gnused pkgs.gnugrep ]}
+          # It runs the Git you have, as `git splice` does.
+          postInstall = ''
             install -Dm644 LICENSE $out/share/licenses/git-splice/LICENSE
             installShellCompletion --cmd git-splice \
               --bash completions/git-splice.bash \
               --zsh completions/git-splice.zsh \
               --fish completions/git-splice.fish
-            runHook postInstall
           '';
 
           meta = {
@@ -62,7 +64,7 @@
         };
         # Runs the walkthroughs and scenario READMEs (`just docs-check`). Built
         # from scrut/, our fork spliced in, so changes there are used without a
-        # release. CI caches the build, see .github/actions/scrut-cache.
+        # release. CI caches the build, see .github/actions/nix-cache.
         scrut =
           let
             pkgs-scrut = nixpkgs-scrut.legacyPackages.${system};
@@ -79,7 +81,7 @@
             # The sandbox has no /bin/bash, scrut's default shell.
             preCheck = "export SCRUT_DEFAULT_SHELL=${pkgs-scrut.bash}/bin/bash";
           };
-        # Runs in the Sapling comparison, test/comparisons/vcs/. nixpkgs
+        # Runs in the Sapling comparison, docs/05-comparisons/03-vcs/. nixpkgs
         # has 0.2.20250521, which can't merge from an external repository
         # (`sl subtree merge --url`); the release binary can. Linux only.
         sapling =
@@ -98,6 +100,7 @@
               }.${arch};
             };
             sourceRoot = ".";
+            meta.mainProgram = "sl";
             nativeBuildInputs = [ pkgs.autoPatchelfHook ];
             # The bundled Python's extension modules link these.
             buildInputs = with pkgs; [
@@ -125,7 +128,7 @@
               ln -s $out/libexec/sapling/sl $out/bin/sl
             '';
           };
-        # Runs in the Jujutsu comparison, test/comparisons/vcs/. nixos-25.05
+        # Runs in the Jujutsu comparison, docs/05-comparisons/03-vcs/. nixos-25.05
         # has 0.29; the release binary is static.
         jujutsu =
           let
@@ -150,17 +153,20 @@
               }.${target};
             };
             sourceRoot = ".";
+            meta.mainProgram = "jj";
             installPhase = "install -Dm755 jj $out/bin/jj";
           };
       in
       {
-        packages.default = git-splice;
-        packages.scrut = scrut;
+        packages = {
+          default = git-splice;
+          inherit scrut jujutsu;
+        } // lib.optionalAttrs pkgs.stdenv.isLinux { inherit sapling; };
 
         # Runs the installed package the way users do, through `git splice`,
         # against a splice whose upstream got a new commit.
         checks.default = pkgs.runCommand "git-splice-smoke"
-          { nativeBuildInputs = [ git-splice pkgs.git ]; } ''
+          { nativeBuildInputs = [ git-splice git ]; } ''
           export HOME=$TMPDIR
           git config --global user.name smoke
           git config --global user.email smoke@example.com
@@ -197,7 +203,7 @@
           # bash-completion, from the package's share/.
           XDG_DATA_DIRS=${git-splice}/share ${pkgs.bashInteractive}/bin/bash --norc -i -c '
             source ${pkgs.bash-completion}/share/bash-completion/bash_completion
-            source ${pkgs.git}/share/bash-completion/completions/git
+            source ${git}/share/bash-completion/completions/git
             __git_complete_command splice
             declare -F _git_splice
           '
@@ -206,8 +212,14 @@
 
         devShells.default = pkgs.mkShell {
           packages = [
-            pkgs.git
+            git
             pkgs.bats
+            pkgs.util-linux
+            # Build the port from bash, src/.
+            pkgs.cargo
+            pkgs.rustc
+            pkgs.clippy
+            pkgs.rustfmt
             # For `bats --jobs`, which runs the tests in parallel.
             pkgs.parallel
             pkgs.shellcheck
@@ -215,15 +227,21 @@
             pkgs.bashInteractive
             pkgs.just
             pkgs.hyperfine
-            # Reads the diagrams embedded in the .drawio.svg drawings, check-drawing/.
+            # Edits the diagrams embedded in the .drawio.svg drawings, in check-drawing/tests/*.bats.
             pkgs.xmlstarlet
             # Renders the walkthrough chapters in the walkthrough shell.
             pkgs.glow
             scrut
-            # Runs in the git-subrepo comparison, test/comparisons/third-party/.
+            # Runs in the git-subrepo comparison, docs/05-comparisons/02-third-party/.
             pkgs.git-subrepo
-            # Runs in the Josh comparison, test/comparisons/third-party/.
+            # Runs in the Josh comparison, docs/05-comparisons/02-third-party/.
             pkgs.josh
+            # Runs in the Git LFS scenarios, docs/09-scenarios/04-upstreams/08-lfs-upstream/.
+            pkgs.git-lfs
+            # Runs in the git-crypt scenario, docs/09-scenarios/04-upstreams/09-encrypted-upstream/.
+            pkgs.git-crypt
+            # Reads --exec hooks' JSON in docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/.
+            pkgs.jq
             jujutsu
           ] ++ lib.optionals pkgs.stdenv.isLinux [
             sapling
@@ -231,14 +249,14 @@
             # Builds the documentation site in website/.
             pkgs.nodejs
             pkgs.pnpm
-            # Only for test/completions.bats: the zsh and fish completions.
+            # Only for docs/tests/completions.bats: the zsh and fish completions.
             pkgs.zsh
             pkgs.fish
           ];
 
           shellHook = ''
             repo_root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-            export PATH="$repo_root:$repo_root/test/walkthrough:$PATH"
+            export PATH="$repo_root/target/debug:$repo_root/docs/tests/walkthrough:$PATH"
           '';
         };
 
@@ -248,8 +266,8 @@
         devShells.drawings = pkgs.mkShell {
           packages = [
             nixpkgs-scrut.legacyPackages.${system}.drawio-headless
-            pkgs.git
-            # For test/drawing-export.bats.
+            git
+            # For check-drawing/tests/drawing-export.bats.
             pkgs.bats
           ];
           # The fonts draw.io measures labels with, e.g. for a label's

@@ -1,0 +1,34 @@
+NAME
+    git-splice-init - Make an existing folder a splice of an empty repository
+
+SYNOPSIS
+    git splice init [-m <message> | --message-template <template>] <path> <url>
+
+DESCRIPTION
+    Makes the existing folder <path> a splice, to be published to <url>: an
+    empty repository you created for it. Commits <path>/.splice and nothing
+    else. Your first 'git splice push <path>' then starts the upstream with
+    that commit, the folder as it is now, followed by any commits after it.
+    The folder's earlier history stays in the monorepo. If <url> has commits
+    already, use 'git splice clone --merge <url> <path>'.
+
+    Splices directly inside <path> follow its default branch from then on.
+    Where that differs from the one they followed, init records theirs as
+    default-branch in their .splice, in the same commit, so they keep
+    syncing with it.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/init/#description
+
+OPTIONS
+    -m <message>
+        Gives the commit this message instead of the default one.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/init/#-m
+
+    --message-template <template>
+        Gives the commit a message made from <template> instead of the
+        default 'splice: init {path}'; see 'git splice merge --help'.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/init/#--message-template
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/init/#options

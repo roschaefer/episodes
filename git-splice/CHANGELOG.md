@@ -1,5 +1,202 @@
 # Changelog
 
+## [0.24.0](https://github.com/roschaefer/git-splice/compare/v0.23.1...v0.24.0) (2026-11-27)
+
+
+### Features
+
+* **discovery:** keep working with other splices when one .splice can't be read ([#546](https://github.com/roschaefer/git-splice/issues/546)) ([572c017](https://github.com/roschaefer/git-splice/commit/572c01752363516c6ab6c7b3de26b8124a2c0458)), closes [#57](https://github.com/roschaefer/git-splice/issues/57)
+* **execution:** give --exec hooks each checkpoint as JSON on stdin ([#547](https://github.com/roschaefer/git-splice/issues/547)) ([b48510f](https://github.com/roschaefer/git-splice/commit/b48510f1591de97f8e83cd564fe4f6823db23602)), closes [#533](https://github.com/roschaefer/git-splice/issues/533)
+
+
+### Bug Fixes
+
+* **clone:** say when upstream's macros make clone refuse ([#541](https://github.com/roschaefer/git-splice/issues/541)) ([18127d8](https://github.com/roschaefer/git-splice/commit/18127d883d5b675f3d2f9c55f9b194848ca0defb))
+
+
+### Performance Improvements
+
+* **rebuild:** remember rebuilt commits between runs ([#557](https://github.com/roschaefer/git-splice/issues/557)) ([47ad22e](https://github.com/roschaefer/git-splice/commit/47ad22e4778117887695c0991ba23fbe9bf0beac)), closes [#245](https://github.com/roschaefer/git-splice/issues/245)
+
+## [0.23.1](https://github.com/roschaefer/git-splice/compare/v0.23.0...v0.23.1) (2026-11-24)
+
+
+### Bug Fixes
+
+* **clone:** compare and unset Git's older crlf attribute too ([#526](https://github.com/roschaefer/git-splice/issues/526)) ([f6a41b7](https://github.com/roschaefer/git-splice/commit/f6a41b7e2fb3eadab75386e6baf8c0f0a9fc73bd)), closes [#312](https://github.com/roschaefer/git-splice/issues/312)
+* **init:** forget the upstream's key when init's commit fails ([#563](https://github.com/roschaefer/git-splice/issues/563)) ([1df2fe1](https://github.com/roschaefer/git-splice/commit/1df2fe1898edcc01940290ab4b2c73952ed85a78))
+* **pull:** fetch a moved synced commit from every upstream the splice names ([#549](https://github.com/roschaefer/git-splice/issues/549)) ([5ff0666](https://github.com/roschaefer/git-splice/commit/5ff06660ba2317b45e890d32571c62bb10996e46))
+* **repo:** trust init.defaultBranch only for a branch the monorepo has ([#529](https://github.com/roschaefer/git-splice/issues/529)) ([89a4c95](https://github.com/roschaefer/git-splice/commit/89a4c958ecf0236d2229299010b0b622f7c3542e)), closes [#20](https://github.com/roschaefer/git-splice/issues/20)
+* **status:** say a missing branch is behind the default branch, by name ([#537](https://github.com/roschaefer/git-splice/issues/537)) ([d70466d](https://github.com/roschaefer/git-splice/commit/d70466dff46a12cbfe7865f4b6a2036a0392eff2)), closes [#339](https://github.com/roschaefer/git-splice/issues/339)
+
+## [0.23.0](https://github.com/roschaefer/git-splice/compare/v0.22.0...v0.23.0) (2026-11-24)
+
+
+### Features
+
+* **check-drawing:** dash per side what that side's upstream lacks ([#521](https://github.com/roschaefer/git-splice/issues/521)) ([d70320e](https://github.com/roschaefer/git-splice/commit/d70320ecfe245be2f8e7da84a65f01fb0c33a99e))
+* **config:** warn about unknown keys in .splice ([#528](https://github.com/roschaefer/git-splice/issues/528)) ([724b0fd](https://github.com/roschaefer/git-splice/commit/724b0fdeb733175a48af2892cd521080ae0c9765))
+* **merge,pull:** limit {shortlog} with --shortlog &lt;n&gt; ([#536](https://github.com/roschaefer/git-splice/issues/536)) ([092c6ff](https://github.com/roschaefer/git-splice/commit/092c6ffa6af02c38543e786df57f513c7c1be233)), closes [#424](https://github.com/roschaefer/git-splice/issues/424)
+
+
+### Bug Fixes
+
+* **check-drawing:** let a per-lane label name another commit on a side ([#520](https://github.com/roschaefer/git-splice/issues/520)) ([68a3305](https://github.com/roschaefer/git-splice/commit/68a3305014920dc080e10372f8a8864896fcbc8d))
+* **check-drawing:** require labels for synced commit arguments ([#562](https://github.com/roschaefer/git-splice/issues/562)) ([5b9cbdf](https://github.com/roschaefer/git-splice/commit/5b9cbdfe391627cded8207c6de0aa0dc91a6ca4a))
+* **clone:** stop promising the first push creates the missing branch ([#530](https://github.com/roschaefer/git-splice/issues/530)) ([01eb7ac](https://github.com/roschaefer/git-splice/commit/01eb7ac3045804dffa98979c2527e3211aa51873)), closes [#273](https://github.com/roschaefer/git-splice/issues/273)
+* **fetch:** run at most 8 upstream fetches at once ([#532](https://github.com/roschaefer/git-splice/issues/532)) ([194592b](https://github.com/roschaefer/git-splice/commit/194592b293ba02bf62cbcbde2fdb924a12b7f651)), closes [#180](https://github.com/roschaefer/git-splice/issues/180)
+* **init:** refuse an upstream that has tags but no branches ([#527](https://github.com/roschaefer/git-splice/issues/527)) ([3993986](https://github.com/roschaefer/git-splice/commit/399398674556702f9b8c53fe523b93292541ecbd)), closes [#19](https://github.com/roschaefer/git-splice/issues/19)
+* **key:** refuse a numbered fallback key longer than 64 characters ([#525](https://github.com/roschaefer/git-splice/issues/525)) ([391be07](https://github.com/roschaefer/git-splice/commit/391be07c4317a72111aff6abac45e9ba2ad9275c)), closes [#64](https://github.com/roschaefer/git-splice/issues/64)
+* **nested:** refuse an upstream whose nested .splice can't be read ([#534](https://github.com/roschaefer/git-splice/issues/534)) ([7ff9f5e](https://github.com/roschaefer/git-splice/commit/7ff9f5e03299da3c6c85f7212b2c011c44c99c97)), closes [#70](https://github.com/roschaefer/git-splice/issues/70)
+* **state:** report never-fetched in a fresh clone after init ([#535](https://github.com/roschaefer/git-splice/issues/535)) ([fb5f85f](https://github.com/roschaefer/git-splice/commit/fb5f85f8b195f7ef577dc298113318045e1334e8)), closes [#11](https://github.com/roschaefer/git-splice/issues/11)
+
+## [0.22.0](https://github.com/roschaefer/git-splice/compare/v0.21.0...v0.22.0) (2026-11-18)
+
+
+### Features
+
+* **check-drawing:** outline the commit a stopped rebase replays in red ([#509](https://github.com/roschaefer/git-splice/issues/509)) ([29736f2](https://github.com/roschaefer/git-splice/commit/29736f22aa00ee8dd2942a52351156eb33a05f30))
+* **check-drawing:** render splice trees as text ([#502](https://github.com/roschaefer/git-splice/issues/502)) ([d86b302](https://github.com/roschaefer/git-splice/commit/d86b3025424f23f45430a99104d2b5e58cb32265))
+* **docs:** prepare Netlify hosting with reusable GoatCounter splice ([#482](https://github.com/roschaefer/git-splice/issues/482)) ([eae6958](https://github.com/roschaefer/git-splice/commit/eae6958297044452022f8d0f46349c6126054845))
+* **execution:** run --exec hooks at pull and push checkpoints ([#487](https://github.com/roschaefer/git-splice/issues/487)) ([4538e43](https://github.com/roschaefer/git-splice/commit/4538e43bcf5b8bbe08d9dee7d6916fb643d99579))
+* **pull:** fetch the splices a pull or clone brings in ([#455](https://github.com/roschaefer/git-splice/issues/455)) ([35420ed](https://github.com/roschaefer/git-splice/commit/35420ed5f571f272b797d4e278781a3b3ee52b76))
+* **pull:** pull --all goes down the tree, and a recursive pull's commit is its splice's pull ([#461](https://github.com/roschaefer/git-splice/issues/461)) ([3f737e6](https://github.com/roschaefer/git-splice/commit/3f737e61a7546e584018a2c1de5fbf6847927e4a))
+* **pull:** report completed and pending splice tasks ([#494](https://github.com/roschaefer/git-splice/issues/494)) ([5d7e752](https://github.com/roschaefer/git-splice/commit/5d7e752eaf2dc0c55d545343cdb001bec9099bd4))
+* **push:** a rebuild records each splice inside it at its own rebuild ([#465](https://github.com/roschaefer/git-splice/issues/465)) ([613e790](https://github.com/roschaefer/git-splice/commit/613e790896ddeccc1e570b78e5899597830bfaa8)), closes [#458](https://github.com/roschaefer/git-splice/issues/458)
+* **push:** pause and continue at execution events ([#479](https://github.com/roschaefer/git-splice/issues/479)) ([d0c5499](https://github.com/roschaefer/git-splice/commit/d0c54992d5cbd5151ca31f33f30ea3a7b6a194b2))
+
+
+### Bug Fixes
+
+* **check-drawing:** mark a splice a pull brings in as pulled in ([#506](https://github.com/roschaefer/git-splice/issues/506)) ([85e2ba7](https://github.com/roschaefer/git-splice/commit/85e2ba77ba23e05cc275ec976c699c964711587e))
+* **clone:** name the folder after the repository for a URL ending in /.git ([#495](https://github.com/roschaefer/git-splice/issues/495)) ([29d0f67](https://github.com/roschaefer/git-splice/commit/29d0f6741b165b299687b7c5d4c230186eee33f7)), closes [#14](https://github.com/roschaefer/git-splice/issues/14)
+* **pull:** fetch the splices a conflicted pull brings in ([#493](https://github.com/roschaefer/git-splice/issues/493)) ([baaf5f4](https://github.com/roschaefer/git-splice/commit/baaf5f4d66e9d5448f12519010e87ace45b50ae0))
+* **pull:** make a lost synced commit again from the branch's own history ([#464](https://github.com/roschaefer/git-splice/issues/464)) ([32d93b3](https://github.com/roschaefer/git-splice/commit/32d93b3144d0606bdf218da691466ec574ea9914))
+* **pull:** pull --rebase --recursive rebases the monorepo's own commits once ([#462](https://github.com/roschaefer/git-splice/issues/462)) ([7b827f7](https://github.com/roschaefer/git-splice/commit/7b827f7f2a970c7f9ddc5ba9a9819c70456e3cbe)), closes [#437](https://github.com/roschaefer/git-splice/issues/437)
+* **state:** store .splice blobs without Git's working-tree filters ([#496](https://github.com/roschaefer/git-splice/issues/496)) ([51e09dd](https://github.com/roschaefer/git-splice/commit/51e09ddd9d4a81f451387526dca06a517dcd02b2)), closes [#431](https://github.com/roschaefer/git-splice/issues/431)
+
+## [0.21.0](https://github.com/roschaefer/git-splice/compare/v0.20.0...v0.21.0) (2026-11-09)
+
+
+### Features
+
+* **check-drawing:** a drawing with lanes has one for every splice ([#442](https://github.com/roschaefer/git-splice/issues/442)) ([584c3b8](https://github.com/roschaefer/git-splice/commit/584c3b803ae710740686e0ee4e3e2ac859df335c))
+* **check-drawing:** splice trees, written from the repository ([#440](https://github.com/roschaefer/git-splice/issues/440)) ([8eb07e5](https://github.com/roschaefer/git-splice/commit/8eb07e56b8cda049ae79d83af5b80e02b9c15241))
+* make the message of the commits git-splice writes from a template with --message-template ([#422](https://github.com/roschaefer/git-splice/issues/422)) ([1442a19](https://github.com/roschaefer/git-splice/commit/1442a1957d0935ba668a11bbfdbed4f965f6f3e0))
+* **pull:** --recursive pulls a splice and every splice below it, as one commit ([#451](https://github.com/roschaefer/git-splice/issues/451)) ([c418501](https://github.com/roschaefer/git-splice/commit/c418501228b374320b2c9b54479395577a882699))
+
+
+### Bug Fixes
+
+* **pull:** refuse a splice and one inside it, whose pull decides what's there ([#454](https://github.com/roschaefer/git-splice/issues/454)) ([961cad2](https://github.com/roschaefer/git-splice/commit/961cad26081c08a91f413147c84411d40af80b1b))
+* **rebuild:** a nested splice's own new synced commit wins over the upstream above ([#430](https://github.com/roschaefer/git-splice/issues/430)) ([e2daebc](https://github.com/roschaefer/git-splice/commit/e2daebc9a38f2414d19ece4c50238aee7c6734a8)), closes [#428](https://github.com/roschaefer/git-splice/issues/428)
+
+## [0.20.0](https://github.com/roschaefer/git-splice/compare/v0.19.0...v0.20.0) (2026-11-07)
+
+
+### Features
+
+* **check-drawing:** check that each commit the prose names is shown on its page ([#398](https://github.com/roschaefer/git-splice/issues/398)) ([640b5ef](https://github.com/roschaefer/git-splice/commit/640b5efefef901c028862835d9dccbe9d80e2575)), closes [#394](https://github.com/roschaefer/git-splice/issues/394)
+* **check-drawing:** check that each drawing appears next to its check ([#399](https://github.com/roschaefer/git-splice/issues/399)) ([c8d0a29](https://github.com/roschaefer/git-splice/commit/c8d0a294bc7475d958fe525eb3618ad6f34080e9)), closes [#395](https://github.com/roschaefer/git-splice/issues/395)
+* **check-drawing:** draw a commit a committed file names as a dashed arrow ([#411](https://github.com/roschaefer/git-splice/issues/411)) ([b416eb9](https://github.com/roschaefer/git-splice/commit/b416eb9ff7d0ea43279ef1c17a99444c85db9474))
+* **check-drawing:** explain dashes and primes once, in a central legend ([#402](https://github.com/roschaefer/git-splice/issues/402)) ([b3bffdd](https://github.com/roschaefer/git-splice/commit/b3bffdde0b58546d47e69755105ae471d1b8e8ab))
+* **check-drawing:** outline blue every pull a drawing shows, at any level ([#401](https://github.com/roschaefer/git-splice/issues/401)) ([d18ab04](https://github.com/roschaefer/git-splice/commit/d18ab04ea77ef12f16b5b175f733e8c95eddceee))
+* **website:** count page views with GoatCounter ([#413](https://github.com/roschaefer/git-splice/issues/413)) ([963a400](https://github.com/roschaefer/git-splice/commit/963a400f0ac2e0a5f554b27696338a75a8028d79))
+
+
+### Bug Fixes
+
+* hash the empty tree from empty input instead of /dev/null ([#414](https://github.com/roschaefer/git-splice/issues/414)) ([cbb82dc](https://github.com/roschaefer/git-splice/commit/cbb82dcda053e734a10dc8a2bb076549c07c7faa))
+* **pager:** page on Unix only, and detect a terminal the portable way ([#423](https://github.com/roschaefer/git-splice/issues/423)) ([966405e](https://github.com/roschaefer/git-splice/commit/966405ee9aacc92e24d7e7bc67dc241bb54e4e95))
+* **pull:** say what a fresh clone hasn't fetched, not that the upstream lacks it ([#365](https://github.com/roschaefer/git-splice/issues/365)) ([022f615](https://github.com/roschaefer/git-splice/commit/022f615d94e458cf87c78afdf19d7c40963a70d3))
+* **push:** leave the user's SSH setup alone, as git push does ([#412](https://github.com/roschaefer/git-splice/issues/412)) ([54da867](https://github.com/roschaefer/git-splice/commit/54da86738e7557bbd94e75f8173ff2493d2a3b9e))
+* refuse a monorepo path or commit identity that isn't valid UTF-8 ([#416](https://github.com/roschaefer/git-splice/issues/416)) ([32983e2](https://github.com/roschaefer/git-splice/commit/32983e26cfae826a15f3bb525af29b52307ab779))
+* run git without sh for merged output, and read exit codes off Unix too ([#417](https://github.com/roschaefer/git-splice/issues/417)) ([e2d1ea7](https://github.com/roschaefer/git-splice/commit/e2d1ea7dec16b531684a8075e77584878444f1f4))
+
+## [0.19.0](https://github.com/roschaefer/git-splice/compare/v0.18.0...v0.19.0) (2026-11-05)
+
+
+### Features
+
+* **merge:** merge a commit made on top of the rebuild with --rebuilt-commit ([#362](https://github.com/roschaefer/git-splice/issues/362)) ([4644e7e](https://github.com/roschaefer/git-splice/commit/4644e7e29e54a72f1281fce76730fe6b731ab593))
+
+
+### Bug Fixes
+
+* **check-drawing:** judge a lane inside another by its whole shape ([#391](https://github.com/roschaefer/git-splice/issues/391)) ([c4e3398](https://github.com/roschaefer/git-splice/commit/c4e3398e970adaf1a7a95b4831af0bbd95810710))
+* **init:** keep the default branch of the splices inside a new splice ([#361](https://github.com/roschaefer/git-splice/issues/361)) ([14ea635](https://github.com/roschaefer/git-splice/commit/14ea635363e03bb0d6dc60166fb52f411c810f77))
+
+## [0.18.0](https://github.com/roschaefer/git-splice/compare/v0.17.1...v0.18.0) (2026-11-05)
+
+
+### Features
+
+* **check-drawing:** draw a branch of the monorepo with a splice's commits as a dashed box ([#372](https://github.com/roschaefer/git-splice/issues/372)) ([8f493b3](https://github.com/roschaefer/git-splice/commit/8f493b30935fee5dc74617557f39820491de8392))
+* **docs:** add a help structure checker ([#357](https://github.com/roschaefer/git-splice/issues/357)) ([75b4d39](https://github.com/roschaefer/git-splice/commit/75b4d3946558840a10bbd72c3d8500c18cdc5f98))
+
+
+### Bug Fixes
+
+* **check-help:** enforce executable fragment boundaries ([#369](https://github.com/roschaefer/git-splice/issues/369)) ([f2635f1](https://github.com/roschaefer/git-splice/commit/f2635f14deb5bcb07ab4042b0fc75fec92dd0997))
+
+## [0.17.1](https://github.com/roschaefer/git-splice/compare/v0.17.0...v0.17.1) (2026-11-04)
+
+
+### Bug Fixes
+
+* **nested:** read the .splice below again after a merge above ([#354](https://github.com/roschaefer/git-splice/issues/354)) ([386b4b2](https://github.com/roschaefer/git-splice/commit/386b4b22159e0e240a1ee09dd96fffee91dd062d)), closes [#69](https://github.com/roschaefer/git-splice/issues/69) [#195](https://github.com/roschaefer/git-splice/issues/195)
+
+## [0.17.0](https://github.com/roschaefer/git-splice/compare/v0.16.3...v0.17.0) (2026-11-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **nix:** the Nix package needs Git on `PATH`, at least 2.40.
+* **port:** installing from a clone means `cargo install`, not a symlink.
+
+### Features
+
+* **check-drawing:** read lineage from a Rust tool ([#324](https://github.com/roschaefer/git-splice/issues/324)) ([dce40c3](https://github.com/roschaefer/git-splice/commit/dce40c35bf05bd5d36e2646097bef97625e42390))
+* **port:** add a Rust entrypoint that hands commands to bash ([#318](https://github.com/roschaefer/git-splice/issues/318)) ([57a7e98](https://github.com/roschaefer/git-splice/commit/57a7e987c6add11d5b4bb942e15c307cfc39dd13))
+* **port:** port clone, init and push to Rust ([#321](https://github.com/roschaefer/git-splice/issues/321)) ([669fc38](https://github.com/roschaefer/git-splice/commit/669fc382b74c9b955597f3a843fe7be81e5f8e08))
+* **port:** port fetch, merge and pull to Rust ([#320](https://github.com/roschaefer/git-splice/issues/320)) ([a217245](https://github.com/roschaefer/git-splice/commit/a217245938e3afeba6aa7d275e2496d194591ff9))
+* **port:** port status, diff, log, key, rebuild and boundary to Rust ([#319](https://github.com/roschaefer/git-splice/issues/319)) ([fd6a82b](https://github.com/roschaefer/git-splice/commit/fd6a82be9de4f457e41dd6b9080f7a6d5614b197))
+* **port:** replace the bash implementation with the Rust one ([#322](https://github.com/roschaefer/git-splice/issues/322)) ([f721831](https://github.com/roschaefer/git-splice/commit/f721831611891bed9edbda4e570055de5d9b3889))
+* **release:** attach binaries to releases ([#323](https://github.com/roschaefer/git-splice/issues/323)) ([c8c4117](https://github.com/roschaefer/git-splice/commit/c8c411788e42c36d07d7acf0c2e7e0ab4051467e))
+
+
+### Bug Fixes
+
+* **bench:** keep Git's background repack out of the fixture ([#329](https://github.com/roschaefer/git-splice/issues/329)) ([35e185a](https://github.com/roschaefer/git-splice/commit/35e185a21b31719ae14acfd0f4116e78ebf703d7))
+* **diff:** exit 127 when the pager can't start ([#317](https://github.com/roschaefer/git-splice/issues/317)) ([75cda17](https://github.com/roschaefer/git-splice/commit/75cda17964b4b898cca82bd171710b56eee74b16))
+
+
+### Build System
+
+* **nix:** run the user's Git, and take the dev shell's from unstable ([#330](https://github.com/roschaefer/git-splice/issues/330)) ([dacd7a1](https://github.com/roschaefer/git-splice/commit/dacd7a17294357878e8954e739976eb25a832e76))
+
+## [0.16.3](https://github.com/roschaefer/git-splice/compare/v0.16.2...v0.16.3) (2026-10-30)
+
+
+### Bug Fixes
+
+* **clone:** refuse where the monorepo's checkout attributes would apply to a splice ([#304](https://github.com/roschaefer/git-splice/issues/304)) ([161f020](https://github.com/roschaefer/git-splice/commit/161f0200705d6fe668154863bb8a607ad2818cdf))
+
+## [0.16.2](https://github.com/roschaefer/git-splice/compare/v0.16.1...v0.16.2) (2026-10-29)
+
+
+### Bug Fixes
+
+* **state:** read a .splice key without a value as empty ([#194](https://github.com/roschaefer/git-splice/issues/194)) ([8288a75](https://github.com/roschaefer/git-splice/commit/8288a7534788ff37e03eec15415b5b511fe93975))
+
+## [0.16.1](https://github.com/roschaefer/git-splice/compare/v0.16.0...v0.16.1) (2026-10-29)
+
+
+### Bug Fixes
+
+* **clone:** refuse to splice a submodule that update = none keeps out of checkouts ([#303](https://github.com/roschaefer/git-splice/issues/303)) ([7252f07](https://github.com/roschaefer/git-splice/commit/7252f07dbca1f66f5a1ebceb6898d2d3415563cc))
+* **rebuild:** follow git mv, so a move keeps unpushed commits ([#24](https://github.com/roschaefer/git-splice/issues/24)) ([7f1003d](https://github.com/roschaefer/git-splice/commit/7f1003db981d039966200d6f4c2401b57e2fb02c)), closes [#4](https://github.com/roschaefer/git-splice/issues/4) [#187](https://github.com/roschaefer/git-splice/issues/187)
+
 ## [0.16.0](https://github.com/roschaefer/git-splice/compare/v0.15.0...v0.16.0) (2026-10-28)
 
 
