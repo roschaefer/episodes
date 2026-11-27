@@ -24,7 +24,10 @@ The frontmatter is the blog's (see
 `seriesOrder`, which the build adds from the folder name and
 `series.toml`, plus optionally `docs`, the chapter of the git-splice
 docs the episode goes with, e.g. `../git-splice/test/comparisons/git-subtree.md`.
-The post and the video end with a link to it.
+The post ends with a link to it. The video and the slides show its
+address small on the title slide, with its QR code: in the video, a
+second after the title, so the platform's thumbnail shows only the
+title. The video ends on the question.
 
 The title is neutral: it names the subject and doesn't judge it, e.g.
 "Git Submodules", not "What goes wrong with Git submodules". It is the
@@ -152,7 +155,8 @@ A talk, `talks/<talk>.toml`, is a list of parts, each an episode (or, until
 it's written, a title), with its minutes. `just talk <talk> <lang>` writes
 `media/talks/<talk>-<lang>.pdf`: a cover with the talk's title, each
 episode's slides, and one closing slide for questions. In a room, an
-episode's question for the comments has no place; its docs card stays.
+episode's question for the comments has no place; its title slide keeps
+the docs address.
 Beside the PDF, `media/talks/<talk>-<lang>/index.html` has the same
 slides as a web page that needs nothing but a browser, offline too. Open
 it, move the window to the projector and make it full screen (`F`).
@@ -187,10 +191,10 @@ and "auf CI". The subtitles show the text, not the recording.
 
 Commands and URLs are shown, not said. A command goes in a code block;
 the prose says what it is. In prose, a link's text is read out, never
-its URL. The closing slide shows the docs chapter's address, with its QR
+its URL. The title slide shows the docs chapter's address, with its QR
 code. A code block's `#` line above the commands adds another address
 for the video, where its prose links can't be clicked: only for a page
-the closing slide doesn't link, e.g. episode 01's sandbox. The video
+the title slide doesn't link, e.g. episode 01's sandbox. The video
 shows it small, by its QR code, not as code; the post leaves it out, as
 its prose links there anyway.
 

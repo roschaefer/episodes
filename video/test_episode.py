@@ -129,23 +129,7 @@ def test_an_unknown_episode_lists_the_known_ones(tmp_path):
         find_episode("submodule-preview", tmp_path)
 
 
-def test_an_episode_with_a_docs_chapter_ends_on_a_link_to_it(tmp_path, monkeypatch):
-    chapter = tmp_path / "git-splice" / "test" / "chapter.md"
-    chapter.parent.mkdir(parents=True)
-    chapter.write_text("# `git subtree` compared\n")
-    monkeypatch.setattr("post.GIT_SPLICE", tmp_path / "git-splice")
-    post = tmp_path / "episodes" / "02-example" / "en.md"
-    post.parent.mkdir(parents=True)
-    post.write_text(POST.replace("title:", "docs: ../../git-splice/test/chapter.md\ntitle:"))
-
-    assert parse(post)[-1] == Block(
-        "docs",
-        "More in the git-splice docs\ngit subtree compared\nroschaefer.github.io/git-splice/test/chapter",
-        ["More in the git-splice docs: git subtree compared."],
-    )
-
-
-def test_an_episode_with_a_docs_chapter_and_a_question_ends_on_one_slide_with_both(tmp_path, monkeypatch):
+def test_an_episode_with_a_docs_chapter_shows_its_address_on_the_title_slide_not_a_slide_of_its_own(tmp_path, monkeypatch):
     chapter = tmp_path / "git-splice" / "test" / "chapter.md"
     chapter.parent.mkdir(parents=True)
     chapter.write_text("# `git subtree` compared\n")
@@ -155,15 +139,19 @@ def test_an_episode_with_a_docs_chapter_and_a_question_ends_on_one_slide_with_bo
     post.write_text(POST.replace("title:", 'docs: ../../git-splice/test/chapter.md\nquestion: "Have you?"\ntitle:'))
 
     blocks = parse(post)
-    assert blocks[-2].kind != "docs"
-    assert blocks[-1] == Block(
-        "closing",
-        "Have you?\nWrite it in the comments below.\nMore in the git-splice docs\ngit subtree compared\nroschaefer.github.io/git-splice/test/chapter",
-        ["Have you? Write it in the comments below."],
-    )
-    assert shown_link(blocks[-1]) == "https://roschaefer.github.io/git-splice/test/chapter"
-    slide, corner = framed(blocks[-1])
-    assert corner.get_top()[1] < slide.get_bottom()[1]
+    assert blocks[0].kind == "title"
+    assert shown_link(blocks[0]) == "https://roschaefer.github.io/git-splice/test/chapter"
+    assert "docs" not in [block.kind for block in blocks]
+    title, corner = framed(blocks[0])
+    assert corner.get_top()[1] < title.get_bottom()[1]
+
+
+def test_an_episode_ends_on_its_question_alone(tmp_path):
+    post = tmp_path / "example" / "en.md"
+    post.parent.mkdir()
+    post.write_text(POST.replace("title:", 'question: "Have you?"\ntitle:'))
+
+    assert parse(post)[-1] == Block("question", "Have you?\nWrite it in the comments below.", ["Have you? Write it in the comments below."])
 
 
 def test_a_diagrams_1px_lines_stay_visible():

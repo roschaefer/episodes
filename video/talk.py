@@ -22,15 +22,8 @@ QUESTIONS = {"en": "Questions?", "de": "Fragen?"}
 
 def live(blocks: list[Block]) -> list[Block]:
     """An episode's blocks for a room, not a video: no question for the
-    comments below, but still the docs to read on."""
-    shown = []
-    for block in blocks:
-        if block.kind == "question":
-            continue
-        if block.kind == "closing":
-            block = Block("docs", "\n".join(block.content.split("\n")[2:]), block.narration)
-        shown.append(block)
-    return shown
+    comments below."""
+    return [block for block in blocks if block.kind != "question"]
 
 
 def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]:

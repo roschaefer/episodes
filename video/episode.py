@@ -35,7 +35,6 @@ BLOCK_PAUSE = 1.2
 # Seconds each block is on screen at least, so a viewer can take it in,
 # even one with nothing to say over it.
 MIN_BLOCK_SECONDS = 3
-DOCS_LABEL = {"en": "More in the git-splice docs", "de": "Mehr in der Dokumentation von git-splice"}
 PIPER_VOICE = {"en": "en_US-lessac-medium", "de": "de_DE-thorsten-medium"}
 # One font size for every code block, whatever its length; the room a block
 # may take of the 14.2 by 8 frame before it has to shrink.
@@ -55,6 +54,9 @@ class Block:
     narration: list[str] = field(default_factory=list)
     # The heading shown above a diagram or code block, see with_headings.
     heading: str | None = None
+    # A page to read on, shown small by its QR code: on the title slide,
+    # the docs chapter the episode goes with.
+    address: str | None = None
 
 
 def spoken(markdown: str) -> str:
@@ -110,18 +112,11 @@ def parse(path: Path) -> list[Block]:
     end_paragraph()
     blocks[-1].narration.extend(lead_in)
     if docs:
-        chapter = docs_chapter(path, docs.group(1))
         # The page as I'd type it: no scheme.
-        url = f"{DOCS_SITE}/{chapter.page}".rstrip("/")
-        title = spoken(chapter.title)
-        blocks.append(Block("docs", f"{DOCS_LABEL[lang]}\n{title}\n{url}", [f"{DOCS_LABEL[lang]}: {title}."]))
+        blocks[0].address = f"{DOCS_SITE}/{docs_chapter(path, docs.group(1)).page}".rstrip("/")
     if question:
         prompt = COMMENT_PROMPT[lang]
-        ask = Block("question", f"{question.group(1)}\n{prompt}", [f"{question.group(1)} {prompt}"])
-        if blocks[-1].kind == "docs":
-            # One closing slide: the question, and the docs to read on.
-            ask = Block("closing", f"{ask.content}\n{blocks.pop().content}", ask.narration)
-        blocks.append(ask)
+        blocks.append(Block("question", f"{question.group(1)}\n{prompt}", [f"{question.group(1)} {prompt}"]))
     return with_headings(blocks)
 
 
@@ -255,8 +250,10 @@ ADDRESS_LINE = re.compile(rf"^{ADDRESS}$\n?", re.MULTILINE)
 
 
 def shown_address(block: Block) -> str | None:
-    """The address a block shows viewers, as written: the docs card's, or a code block's # line."""
-    if block.kind in ("docs", "closing"):
+    """The address a block shows viewers, as written: its own, the docs card's, or a code block's # line."""
+    if block.address:
+        return block.address
+    if block.kind == "docs":
         return block.content.split("\n")[-1]
     if block.kind == "code" and (line := ADDRESS_LINE.search(block.content)):
         return line.group(1)
@@ -340,15 +337,6 @@ def drawing(block: Block) -> Mobject:
             VGroup(*(Text(sentence, color="#081421", font_size=44) for sentence in sentences)).arrange(DOWN, buff=0.2),
             Text(prompt, color="#5d7189", font_size=32),
         ).arrange(DOWN, buff=0.6)
-    if block.kind == "closing":
-        question, prompt, label, chapter_title, _ = block.content.split("\n")
-        return VGroup(
-            drawing(Block("question", f"{question}\n{prompt}")),
-            VGroup(
-                Text(label, color="#5d7189", font_size=28),
-                Text(chapter_title, color="#081421", font_size=36),
-            ).arrange(DOWN, buff=0.25),
-        ).arrange(DOWN, buff=0.9)
     if block.kind == "image" and Path(block.content).suffix != ".svg":
         return ImageMobject(block.content)
     if block.kind == "image":
@@ -415,20 +403,25 @@ class Episode(VoiceoverScene):
         for block in blocks:
             mobject = framed(block)
             start = self.renderer.time
+            link = None
             if shown:
                 transition = [FadeIn(mobject), FadeOut(shown)]
             else:
-                # The title is there from the first frame on, so the thumbnail shows it.
+                # The title is there from the first frame on, so the thumbnail
+                # shows it; its link comes a second later, to keep it clean.
+                if block.address:
+                    mobject, link = mobject
                 self.add(mobject)
                 transition = []
             for index, paragraph in enumerate(block.narration):
                 with self.voiceover(text=paragraph) as tracker:
                     if index == 0 and transition:
                         self.play(*transition, run_time=min(1, tracker.duration))
+                    if index == 0 and link:
+                        self.wait(1)
+                        self.play(FadeIn(link), run_time=0.5)
+                        mobject = Group(mobject, link)
                 self.wait(BLOCK_PAUSE if index == len(block.narration) - 1 else PARAGRAPH_PAUSE)
-            if block.kind == "closing":
-                # Time to scan the QR code.
-                self.wait(3)
             if wait := still_to_show(self.renderer.time - start):
                 self.wait(wait)
             shown = mobject
