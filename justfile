@@ -23,6 +23,10 @@ record id lang="en":
 slides id lang="en" quality="h":
     {{shell}} 'uv run python video/slides.py {{id}} {{lang}} {{quality}}'
 
+# Render a talk, talks/<talk>.toml, in a language (en, de) as one PDF of slides: quality l(ow), m(edium), h(igh) or k (4K)
+talk name lang="en" quality="h":
+    {{shell}} 'uv run python video/talk.py {{name}} {{lang}} {{quality}}'
+
 # List an episode's paragraphs in a language, numbered, and which of them I've recorded
 voiceovers id lang="en":
     {{shell}} 'uv run python video/voiceovers.py status {{id}} {{lang}}'

@@ -7,7 +7,7 @@ page per block of the video, as the video shows it. See ../README.md.
 import sys
 from pathlib import Path
 
-from episode import EPISODES, find_episode, framed, parse
+from episode import EPISODES, Block, find_episode, framed, parse
 from manim import Scene, tempconfig
 from PIL import Image
 
@@ -15,8 +15,14 @@ QUALITY = {"l": "low_quality", "m": "medium_quality", "h": "high_quality", "k": 
 
 
 def slides(episode: Path, lang: str, quality: str = "h") -> Path:
+    name = f"{episode.name}-{lang}"
+    return pdf(parse(episode / f"{lang}.md"), EPISODES / "media" / "slides" / f"{name}.pdf", name, quality)
+
+
+def pdf(blocks: list[Block], out: Path, name: str, quality: str = "h") -> Path:
+    """The blocks as stills, one page each, in a PDF at out."""
     pages = []
-    for number, block in enumerate(parse(episode / f"{lang}.md"), 1):
+    for number, block in enumerate(blocks, 1):
 
         class Slide(Scene):
             def construct(self) -> None:
@@ -27,7 +33,7 @@ def slides(episode: Path, lang: str, quality: str = "h") -> Path:
             "save_last_frame": True,
             "write_to_movie": False,
             "media_dir": str(EPISODES / "media"),
-            "output_file": f"{episode.name}-{lang}-{number:02}",
+            "output_file": f"{name}-{number:02}",
             "verbosity": "WARNING",
             "progress_bar": "none",
         }
@@ -35,11 +41,10 @@ def slides(episode: Path, lang: str, quality: str = "h") -> Path:
             scene = Slide()
             scene.render()
             pages.append(Image.open(scene.renderer.file_writer.image_file_path).convert("RGB"))
-    pdf = EPISODES / "media" / "slides" / f"{episode.name}-{lang}.pdf"
-    pdf.parent.mkdir(parents=True, exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
     # 144 dpi makes a full HD page 13.33 by 7.5 inches, the size of a widescreen slide.
-    pages[0].save(pdf, save_all=True, append_images=pages[1:], resolution=144 * pages[0].width / 1920)
-    return pdf
+    pages[0].save(out, save_all=True, append_images=pages[1:], resolution=144 * pages[0].width / 1920)
+    return out
 
 
 if __name__ == "__main__":
