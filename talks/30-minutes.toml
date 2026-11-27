@@ -38,10 +38,8 @@ minutes = 3
 
 [[part]]
 episode = "17-the-rebuilt-commit-r"
-about = "merged with 18-checking-out-r-with-rebuilt-commit"
 minutes = 3
 
 [[part]]
-title = "Package managers"
-about = "reference versus containment, after git-splice/docs/going-forward/package-managers.md"
+episode = "28-package-managers"
 minutes = 2
