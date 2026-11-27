@@ -1,13 +1,15 @@
 """Renders a talk, talks/<talk>.toml, as one PDF of slides: a cover, each
 part's episode as `just slides` shows it, and a closing slide for
-questions. What I say over each slide goes into <talk>-<lang>.pdfpc next
-to it, the speaker notes pdfpc shows on the presenter screen. See
-../README.md.
+questions. Next to it, the folder <talk>-<lang>/ has the same slides as a
+web page, with a presenter view: the slide, the next one, the time, and
+what I say over it. See ../README.md.
 
     talk.py <talk> <lang> [l|m|h|k]
 """
 
+import html
 import json
+import shutil
 import sys
 import tomllib
 from pathlib import Path
@@ -44,22 +46,37 @@ def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]
     return blocks
 
 
-def pdfpc(blocks: list[Block]) -> str:
-    """The speaker notes for pdfpc: each slide's narration, a paragraph each."""
-    pages = [{"idx": index, "label": str(index + 1), "overlay": 0, "note": "\n\n".join(block.narration)} for index, block in enumerate(blocks)]
-    return json.dumps({"pdfpcFormat": 2, "disableMarkdown": False, "pages": pages}, ensure_ascii=False, indent=1)
+TEMPLATE = Path(__file__).with_name("talk.html")
+
+
+def deck(blocks: list[Block], images: list[Path], out: Path, title: str, lang: str) -> Path:
+    """The slides as a web page in the folder out, with what I say over each as its notes."""
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    slides = []
+    for number, (block, image) in enumerate(zip(blocks, images, strict=True), 1):
+        name = f"{number:02}{image.suffix}"
+        shutil.copyfile(image, out / name)
+        slides.append({"image": name, "notes": block.narration})
+    # Inside <script>, "</" could end the script early.
+    data = json.dumps({"title": title, "slides": slides}, ensure_ascii=False).replace("</", "<\\/")
+    page = TEMPLATE.read_text().replace("__LANG__", lang).replace("__TITLE__", html.escape(title)).replace("__DECK__", data)
+    (out / "index.html").write_text(page)
+    return out / "index.html"
 
 
 if __name__ == "__main__":
     if len(sys.argv) not in (3, 4):
         raise SystemExit(__doc__)
-    from slides import pdf
+    from slides import pdf, stills
 
     name, lang = sys.argv[1], sys.argv[2]
     talk = EPISODES / "talks" / f"{name}.toml"
     if not talk.is_file():
         raise SystemExit(f"No talk {name!r}. Talks: {', '.join(path.stem for path in sorted(talk.parent.glob('*.toml')))}")
     blocks = talk_blocks(talk, lang)
-    out = pdf(blocks, EPISODES / "media" / "talks" / f"{name}-{lang}.pdf", f"talk-{name}-{lang}", *sys.argv[3:])
-    out.with_suffix(".pdfpc").write_text(pdfpc(blocks))
-    print(out)
+    images = stills(blocks, f"talk-{name}-{lang}", *sys.argv[3:])
+    out = EPISODES / "media" / "talks" / f"{name}-{lang}"
+    print(pdf(images, out.with_suffix(".pdf")))
+    print(deck(blocks, images, out, tomllib.loads(talk.read_text())["title"][lang], lang))

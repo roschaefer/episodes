@@ -153,9 +153,12 @@ it's written, a title), with its minutes. `just talk <talk> <lang>` writes
 `media/talks/<talk>-<lang>.pdf`: a cover with the talk's title, each
 episode's slides, and one closing slide for questions. In a room, an
 episode's question for the comments has no place; its docs card stays.
-What I say over each slide goes into `<talk>-<lang>.pdfpc` beside the
-PDF, as speaker notes: `pdfpc media/talks/<talk>-<lang>.pdf` shows them
-on the presenter screen, with a timer and the next slide.
+Beside the PDF, `media/talks/<talk>-<lang>/index.html` has the same
+slides as a web page that needs nothing but a browser, offline too. Open
+it, move the window to the projector and make it full screen (`F`).
+`P` opens the presenter view in a second window: the slide, the next
+one, a clock, and what I say over the slide as notes. Both windows go
+on with the arrow keys, Space or a clicker, and stay on the same slide.
 
 To record, `just record <id> <lang>` shows
 each paragraph not recorded yet: press Enter, wait a second, speak, and

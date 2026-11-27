@@ -3,7 +3,8 @@ from pathlib import Path
 from post import GIT_SPLICE
 import json
 
-from talk import pdfpc, talk_blocks
+from episode import Block
+from talk import deck, talk_blocks
 
 EPISODE = f"""---
 title: "Splicing"
@@ -54,8 +55,30 @@ def test_a_part_without_an_episode_yet_shows_its_title(tmp_path):
     assert (blocks[3].kind, blocks[3].content) == ("title", "Package managers")
 
 
-def test_the_speaker_notes_are_what_i_say_over_each_slide(tmp_path):
-    pages = json.loads(pdfpc(talk_blocks(talk(tmp_path), "en", tmp_path)))["pages"]
-    assert [page["idx"] for page in pages] == list(range(5))
-    assert pages[1]["note"] == "The intro."
-    assert pages[3]["note"] == "reference versus containment"
+def deck_data(index: Path) -> dict:
+    page = index.read_text()
+    return json.loads(page.split("const DECK = ", 1)[1].split(";\n", 1)[0])
+
+
+def test_the_deck_has_each_slide_with_what_i_say_over_it_as_notes(tmp_path):
+    blocks = talk_blocks(talk(tmp_path), "en", tmp_path)
+    images = []
+    for number in range(len(blocks)):
+        images.append(tmp_path / f"still-{number}.png")
+        images[-1].write_bytes(b"png")
+    index = deck(blocks, images, tmp_path / "deck", "git-splice", "en")
+    slides = deck_data(index)["slides"]
+    assert [slide["image"] for slide in slides] == ["01.png", "02.png", "03.png", "04.png", "05.png"]
+    assert (tmp_path / "deck" / "05.png").read_bytes() == b"png"
+    assert slides[1]["notes"] == ["The intro."]
+    assert slides[3]["notes"] == ["reference versus containment"]
+
+
+def test_notes_cannot_end_the_decks_script_early(tmp_path):
+    image = tmp_path / "still.png"
+    image.write_bytes(b"png")
+    index = deck([Block("title", "x", ["a </script> in the notes"])], [image], tmp_path / "deck", "a <b> title", "en")
+    page = index.read_text()
+    assert page.count("</script>") == 1
+    assert "<title>a &lt;b&gt; title</title>" in page
+    assert deck_data(index)["slides"][0]["notes"] == ["a </script> in the notes"]

@@ -16,12 +16,12 @@ QUALITY = {"l": "low_quality", "m": "medium_quality", "h": "high_quality", "k": 
 
 def slides(episode: Path, lang: str, quality: str = "h") -> Path:
     name = f"{episode.name}-{lang}"
-    return pdf(parse(episode / f"{lang}.md"), EPISODES / "media" / "slides" / f"{name}.pdf", name, quality)
+    return pdf(stills(parse(episode / f"{lang}.md"), name, quality), EPISODES / "media" / "slides" / f"{name}.pdf")
 
 
-def pdf(blocks: list[Block], out: Path, name: str, quality: str = "h") -> Path:
-    """The blocks as stills, one page each, in a PDF at out."""
-    pages = []
+def stills(blocks: list[Block], name: str, quality: str = "h") -> list[Path]:
+    """Each block as the video shows it, one image each."""
+    images = []
     for number, block in enumerate(blocks, 1):
 
         class Slide(Scene):
@@ -40,7 +40,13 @@ def pdf(blocks: list[Block], out: Path, name: str, quality: str = "h") -> Path:
         with tempconfig(settings):
             scene = Slide()
             scene.render()
-            pages.append(Image.open(scene.renderer.file_writer.image_file_path).convert("RGB"))
+            images.append(Path(scene.renderer.file_writer.image_file_path))
+    return images
+
+
+def pdf(images: list[Path], out: Path) -> Path:
+    """The images in a PDF at out, one page each."""
+    pages = [Image.open(image).convert("RGB") for image in images]
     out.parent.mkdir(parents=True, exist_ok=True)
     # 144 dpi makes a full HD page 13.33 by 7.5 inches, the size of a widescreen slide.
     pages[0].save(out, save_all=True, append_images=pages[1:], resolution=144 * pages[0].width / 1920)
