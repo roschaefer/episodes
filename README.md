@@ -153,6 +153,9 @@ it's written, a title), with its minutes. `just talk <talk> <lang>` writes
 `media/talks/<talk>-<lang>.pdf`: a cover with the talk's title, each
 episode's slides, and one closing slide for questions. In a room, an
 episode's question for the comments has no place; its docs card stays.
+What I say over each slide goes into `<talk>-<lang>.pdfpc` beside the
+PDF, as speaker notes: `pdfpc media/talks/<talk>-<lang>.pdf` shows them
+on the presenter screen, with a timer and the next slide.
 
 To record, `just record <id> <lang>` shows
 each paragraph not recorded yet: press Enter, wait a second, speak, and

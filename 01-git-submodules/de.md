@@ -106,7 +106,8 @@ monorepo/
 Submodule legen auch globalen Zustand außerhalb des Worktrees ab, zum Beispiel in der `.git/config` des Monorepos. Diese Datei teilen sich alle Worktrees. Ich nutze oft mehrere Worktrees, um parallel zu arbeiten. Ändere ich in einem Worktree die Konfiguration, zum Beispiel die Upstream-URL, dann habe ich sie *in allen Worktrees* geändert:
 
 ```console
-$ git -C ../feature config submodule.vendor/lib.url https://git.example.com/lib-fork.git
+$ git -C ../feature config submodule.vendor/lib.url \
+    https://git.example.com/lib-fork.git
 $ git config submodule.vendor/lib.url
 https://git.example.com/lib-fork.git
 ```

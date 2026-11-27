@@ -1,7 +1,9 @@
 from pathlib import Path
 
 from post import GIT_SPLICE
-from talk import talk_blocks
+import json
+
+from talk import pdfpc, talk_blocks
 
 EPISODE = f"""---
 title: "Splicing"
@@ -22,6 +24,7 @@ minutes = 2
 
 [[part]]
 title = "Package managers"
+about = "reference versus containment"
 minutes = 2
 """
 
@@ -49,3 +52,10 @@ def test_an_episode_in_a_talk_keeps_its_docs_but_asks_nothing_for_the_comments(t
 def test_a_part_without_an_episode_yet_shows_its_title(tmp_path):
     blocks = talk_blocks(talk(tmp_path), "en", tmp_path)
     assert (blocks[3].kind, blocks[3].content) == ("title", "Package managers")
+
+
+def test_the_speaker_notes_are_what_i_say_over_each_slide(tmp_path):
+    pages = json.loads(pdfpc(talk_blocks(talk(tmp_path), "en", tmp_path)))["pages"]
+    assert [page["idx"] for page in pages] == list(range(5))
+    assert pages[1]["note"] == "The intro."
+    assert pages[3]["note"] == "reference versus containment"

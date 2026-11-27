@@ -276,6 +276,20 @@ def shown_code(block: Block) -> str:
     return ADDRESS_LINE.sub("", block.content, count=1)
 
 
+def written(code: str) -> list[str]:
+    """The lines of a code block I wrote and can shorten: in a console
+    session, the commands, not what Git prints, which is shown verbatim."""
+    lines = code.splitlines()
+    if not any(line.startswith("$ ") for line in lines):
+        return lines
+    mine, continued = [], False
+    for line in lines:
+        if line.startswith("$ ") or continued:
+            mine.append(line)
+        continued = (line.startswith("$ ") or continued) and line.endswith("\\")
+    return mine
+
+
 def qr_code(link: str) -> Mobject:
     """The link as a QR code, so a viewer can open what they see."""
     out = EPISODES / "media" / "qr" / f"{hashlib.sha256(link.encode()).hexdigest()[:8]}.svg"
@@ -363,7 +377,7 @@ def framed(block: Block) -> Mobject:
     if block.heading:
         mobject = Group(drawing(Block("heading", block.heading)).scale(0.8), mobject).arrange(DOWN, buff=0.5)
     if mobject.width > FRAME_WIDTH or mobject.height > FRAME_HEIGHT:
-        if block.kind == "code":
+        if block.kind == "code" and drawing(Block("code", "\n".join(written(shown_code(block))))).width > FRAME_WIDTH:
             print(f"A code block doesn't fit the frame and shrinks; shorten its lines:\n{block.content}", file=sys.stderr)
         mobject.scale(min(FRAME_WIDTH / mobject.width, FRAME_HEIGHT / mobject.height))
     return with_link(block, mobject)

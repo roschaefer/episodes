@@ -1,10 +1,13 @@
 """Renders a talk, talks/<talk>.toml, as one PDF of slides: a cover, each
 part's episode as `just slides` shows it, and a closing slide for
-questions. See ../README.md.
+questions. What I say over each slide goes into <talk>-<lang>.pdfpc next
+to it, the speaker notes pdfpc shows on the presenter screen. See
+../README.md.
 
     talk.py <talk> <lang> [l|m|h|k]
 """
 
+import json
 import sys
 import tomllib
 from pathlib import Path
@@ -36,9 +39,15 @@ def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]
         if "episode" in part:
             blocks += live(parse(find_episode(part["episode"], episodes) / f"{lang}.md"))
         else:
-            blocks.append(Block("title", part["title"]))
+            blocks.append(Block("title", part["title"], [part["about"]] if "about" in part else []))
     blocks.append(Block("docs", f"{plan['title'][lang]}\n{QUESTIONS[lang]}\n{DOCS_SITE}"))
     return blocks
+
+
+def pdfpc(blocks: list[Block]) -> str:
+    """The speaker notes for pdfpc: each slide's narration, a paragraph each."""
+    pages = [{"idx": index, "label": str(index + 1), "overlay": 0, "note": "\n\n".join(block.narration)} for index, block in enumerate(blocks)]
+    return json.dumps({"pdfpcFormat": 2, "disableMarkdown": False, "pages": pages}, ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":
@@ -50,4 +59,7 @@ if __name__ == "__main__":
     talk = EPISODES / "talks" / f"{name}.toml"
     if not talk.is_file():
         raise SystemExit(f"No talk {name!r}. Talks: {', '.join(path.stem for path in sorted(talk.parent.glob('*.toml')))}")
-    print(pdf(talk_blocks(talk, lang), EPISODES / "media" / "talks" / f"{name}-{lang}.pdf", f"talk-{name}-{lang}", *sys.argv[3:]))
+    blocks = talk_blocks(talk, lang)
+    out = pdf(blocks, EPISODES / "media" / "talks" / f"{name}-{lang}.pdf", f"talk-{name}-{lang}", *sys.argv[3:])
+    out.with_suffix(".pdfpc").write_text(pdfpc(blocks))
+    print(out)

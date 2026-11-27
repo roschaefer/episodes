@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
-from episode import FRAME_WIDTH, MIN_BLOCK_SECONDS, Block, append_new_take, drawing, framed, shown_code, shown_link, default_stroke_width, find_episode, parse, silent, spoken, still_to_show
+from episode import FRAME_WIDTH, written, MIN_BLOCK_SECONDS, Block, append_new_take, drawing, framed, shown_code, shown_link, default_stroke_width, find_episode, parse, silent, spoken, still_to_show
 
 POST = """---
 slug: example
@@ -253,3 +253,12 @@ def test_no_block_of_an_episode_is_silent_but_a_code_block_whose_next_paragraph_
     post.parent.mkdir()
     post.write_text('---\ntitle: "T"\n---\n\nIntro.\n\n```console\n$ one\n```\n\nNext:\n\n```console\n$ two\n```\n\nDone.\n')
     assert [block.content for block in silent(parse(post))] == ["$ one"]
+
+
+def test_what_git_prints_is_verbatim_so_only_the_commands_must_be_short():
+    code = "$ git clone \\\n    ../origin.git\nfatal: a long message from Git\n$ git status"
+    assert written(code) == ["$ git clone \\", "    ../origin.git", "$ git status"]
+
+
+def test_a_block_that_is_no_console_session_is_all_mine():
+    assert written("monorepo/\n└── app/") == ["monorepo/", "└── app/"]
