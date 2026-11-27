@@ -11,6 +11,7 @@ episodes/<nn>-<id>/en.md   the English post, and the script for the English vide
 episodes/<nn>-<id>/de.md   the German post, and the script for the German video
 episodes/<nn>-<id>/*.svg   diagrams that belong to this episode only
 episodes/series.toml       the series the episodes make: its title and description
+episodes/talks/<id>.toml   a live presentation: a selection of episodes, with minutes per part
 episodes/git-splice/       git-splice, spliced in: the docs and diagrams the episodes cite
 ```
 

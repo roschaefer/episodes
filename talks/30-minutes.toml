@@ -1,0 +1,47 @@
+# A 30-minute live presentation of splicing and git-splice, made of
+# episodes in the series' order. Minutes are budgets, at about 140
+# spoken words per minute plus time for diagrams and the demo.
+# An entry without `episode` has no folder yet.
+
+[title]
+en = "git-splice"
+de = "git-splice"
+
+[[part]]
+episode = "00-motivation"
+minutes = 3
+
+[[part]]
+episode = "01-git-submodules"
+minutes = 5
+
+[[part]]
+episode = "02-git-subtree"
+minutes = 5
+
+[[part]]
+episode = "03-lessons-learned"
+minutes = 3
+
+[[part]]
+episode = "04-splicing"
+minutes = 2
+
+[[part]]
+title = "A first splice"
+about = "clone, pull and push, live in the sandbox, after test/walkthrough/; may grow out of 13-pulling-commits-into-a-splice"
+minutes = 4
+
+[[part]]
+episode = "19-nesting-splices"
+minutes = 3
+
+[[part]]
+episode = "17-the-rebuilt-commit-r"
+about = "merged with 18-checking-out-r-with-rebuilt-commit"
+minutes = 3
+
+[[part]]
+title = "Package managers"
+about = "reference versus containment, after git-splice/docs/going-forward/package-managers.md"
+minutes = 2
