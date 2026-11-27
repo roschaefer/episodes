@@ -1,6 +1,6 @@
 ---
 title: "Verschachtelte Splices"
-description: "Der Upstream eines Splices kann selbst git-splice nutzen. Die verschachtelte .splice ist nur eine seiner Dateien, also reist sie mit, und Pull geht von oben nach unten, Push von unten nach oben."
+description: "Der Upstream eines Splices kann selbst git-splice nutzen. Die verschachtelte .splice ist nur eine seiner Dateien, also enthält jeder Neubau die Neubauten der Splices darunter, und Push geht von unten nach oben."
 topics: [git]
 question: "Habt ihr Repositories, die andere Repositories einbinden? Wie tief geht das?"
 docs: ../git-splice/test/concepts/nesting/README.md
@@ -30,11 +30,15 @@ On branch main
   ahead 1  vendor/a/b
 ```
 
-## Von oben nach unten und von unten nach oben
+## Ein Neubau enthält die darunter
 
-Deshalb kommt es auf die Reihenfolge an. `pull` geht von oben nach unten: Ein Pull von `a` kann eine neue `b/.splice` mitbringen, und die verschiebt den synchronisierten Commit des Splices darunter. Also kommt der obere Splice zuerst.
+Ein Push schickt R, die Commits des Ordners, als Upstream-Commits neu gebaut. Der Neubau von `vendor/a/` kopiert jeden Commit, der den Ordner geändert hat. Dazu gehört auch die Änderung in `vendor/a/b/`, zusammen mit `b/.splice`.
 
-`push` geht von unten nach oben: Ein Push von `a` veröffentlicht `b/.splice`, und diese Datei darf keinen Commit nennen, den der Upstream von `b` noch nicht hat. Also kommt der untere Splice zuerst:
+Im Repository von `a` ist `b/` wieder ein Splice, um diese Änderung vor `m`. Dort neu gebaut, ergibt er genau das R von `vendor/a/b/`, bis auf die Commit-IDs genau, denn derselbe Zustand ergibt immer dasselbe R. Jeder Neubau enthält also die Neubauten der Splices darunter.
+
+## Von unten nach oben und von oben nach unten
+
+Das bestimmt die Reihenfolge. `push` geht von unten nach oben: Bevor das Repository von `a` das R von `vendor/a/` bekommt, muss das Repository von `b` das R darin haben. Sonst hielte `a` Änderungen in `b/` fest, die `b` nicht hat:
 
 ```console
 $ git splice push vendor/a/b vendor/a
@@ -42,4 +46,4 @@ ok   vendor/a/b: pushed 701ab17 to main
 ok   vendor/a: pushed b42292d to main
 ```
 
-git-splice sortiert die Splices selbst, egal in welcher Reihenfolge ich sie nenne.
+`pull` geht andersherum, von oben nach unten: Ein Pull von `a` kann eine neue `b/.splice` mitbringen, und die verschiebt den synchronisierten Commit des Splices darunter. git-splice sortiert die Splices selbst, egal in welcher Reihenfolge ich sie nenne.

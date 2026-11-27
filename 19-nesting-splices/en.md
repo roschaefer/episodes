@@ -1,6 +1,6 @@
 ---
 title: "Nesting splices"
-description: "A splice's upstream can use git-splice itself. The nested .splice is just one of its files, so it travels along, and pull goes top-down while push goes bottom-up."
+description: "A splice's upstream can use git-splice itself. The nested .splice is just one of its files, so every rebuild contains the rebuilds of the splices below it, and push goes bottom-up."
 topics: [git]
 question: "Do you have repositories that vendor other repositories? How deep does it go?"
 docs: ../git-splice/test/concepts/nesting/README.md
@@ -30,11 +30,15 @@ On branch main
   ahead 1  vendor/a/b
 ```
 
-## Top-down and bottom-up
+## A rebuild contains the ones below
 
-That's why the order matters. `pull` goes top-down: pulling `a` can bring a new `b/.splice`, which moves the synced commit of the splice below. So the splice above comes first.
+A push sends R, the folder's commits rebuilt as upstream commits. The rebuild of `vendor/a/` copies every commit that changed the folder. That includes the change in `vendor/a/b/`, together with `b/.splice`.
 
-`push` goes bottom-up: pushing `a` publishes `b/.splice`, and that file must not name a commit that `b`'s upstream doesn't have yet. So the splice below goes first:
+In `a`'s repository, `b/` is a splice again, ahead of `m` by that change. Rebuilt there, it gives exactly the R of `vendor/a/b/`, down to the commit ids, since the same state always gives the same R. So every rebuild contains the rebuilds of the splices below it.
+
+## Bottom-up and top-down
+
+That decides the order. `push` goes bottom-up: before `a`'s repository gets R of `vendor/a/`, `b`'s repository must have the R inside it. Otherwise `a` would record changes in `b/` that `b` doesn't have:
 
 ```console
 $ git splice push vendor/a/b vendor/a
@@ -42,4 +46,4 @@ ok   vendor/a/b: pushed 701ab17 to main
 ok   vendor/a: pushed b42292d to main
 ```
 
-git-splice sorts the splices itself, whichever order I name them in.
+`pull` goes the other way, top-down: pulling `a` can bring a new `b/.splice`, which moves the synced commit of the splice below. git-splice sorts the splices itself, whichever order I name them in.
