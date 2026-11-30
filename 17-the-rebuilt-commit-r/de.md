@@ -39,9 +39,9 @@ $ git log --oneline "$(git splice rebuild vendor/pkg-a)"
 
 Der Neubau hat das Layout des Upstreams. Ich checke ihn in einem eigenen Worktree ohne Branch aus und formuliere dort die letzte Commit-Nachricht um. Die Dateien bleiben gleich:
 
-```fish
-set rebuilt (git splice rebuild vendor/pkg-a)
-git worktree add --detach ../edited $rebuilt
+```sh
+rebuilt=$(git splice rebuild vendor/pkg-a)
+git worktree add --detach ../edited "$rebuilt"
 git -C ../edited commit --amend -m "pkg-a: fix the parser"
 ```
 
@@ -51,9 +51,9 @@ Das ändert nur die neu gebaute Historie. Das Monorepo behält seine ursprüngli
 
 Zurück im Monorepo veröffentliche ich den bearbeiteten Commit des Worktrees statt des ursprünglichen Neubaus und halte ihn danach als neuen Synchronisationspunkt fest:
 
-```fish
-set edited (git -C ../edited rev-parse HEAD)
-git splice push --rebuilt-commit $edited vendor/pkg-a
+```sh
+edited=$(git -C ../edited rev-parse HEAD)
+git splice push --rebuilt-commit "$edited" vendor/pkg-a
 git splice pull --bump vendor/pkg-a
 git worktree remove ../edited
 ```
