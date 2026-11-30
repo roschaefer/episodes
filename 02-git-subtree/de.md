@@ -3,7 +3,7 @@ title: "Git Subtree"
 description: "git subtree fügt überflüssige Merge-Commits in die Git-Historie ein. Eine lineare Historie bekommt man damit nicht."
 topics: [git]
 question: "Habt ihr schon mal Git-Subtrees benutzt, um ein anderes Repository zu vendoren?"
-docs: ../git-splice/test/comparisons/git-subtree.md
+docs: ../git-splice/docs/05-comparisons/01-git/02-git-subtree.md
 ---
 
 Seit 2012 gibt es das Skript `git subtree`, das meist zusammen mit Git installiert wird. Damit importiert man die Commit-Historie eines anderen Repos in ein Monorepo.
@@ -53,13 +53,13 @@ git subtree add --squash --prefix=vendor/lib \
 
 Allerdings versteht `git subtree` unter `--squash` etwas Eigenartiges. Statt eines einzigen Commits squasht es nur das andere Repository zu einem Commit *q*, und ein Merge-Commit *s* des Monorepos joint ihn ein. Es entstehen also immer zwei Commits statt einem:
 
-![Die Commits a und s des Monorepos in einer Reihe, und q, ein Commit ohne Eltern, als zweiter Elternteil von s](../git-splice/test/comparisons/git-subtree-squash-add.drawio.svg)
+![Die Commits a und s des Monorepos in einer Reihe, und q, ein Commit ohne Eltern, als zweiter Elternteil von s](../git-splice/docs/05-comparisons/01-git/git-subtree-squash-add.drawio.svg)
 
 Weil dann die Historie fehlt, muss `git subtree` bei jedem Push neu berechnen, welche Commits das andere Repository noch nicht kennt. Seine Synchronisationspunkte merkt es sich in den Commit-Nachrichten. Die Nachricht von *q* nennt aber nur den Commit des anderen Repos, keinen Commit des Monorepos.
 
 Sagen wir, *c* und *e* fixen das Sub-Repository, *b* und *d* ändern die App. Um *c* und *e* zu finden, durchsucht `git subtree split` auf einmal die gesamte Historie des Monorepos. Hier sind das 46 Commits, denn *a* steht für 40 App-Commits, und nur zwei davon zählen:
 
-![Die Commits a, s, b, c, d und e des Monorepos in einer Reihe, und q als zweiter Elternteil von s. Alle sind grau, weil split sie durchläuft, und c und e sind orange umrandet, weil es sie findet](../git-splice/test/comparisons/git-subtree-split-walks.drawio.svg)
+![Die Commits a, s, b, c, d und e des Monorepos in einer Reihe, und q als zweiter Elternteil von s. Alle sind grau, weil split sie durchläuft, und c und e sind orange umrandet, weil es sie findet](../git-splice/docs/05-comparisons/01-git/git-subtree-split-walks.drawio.svg)
 
 Nur mit `--squash` skaliert das nicht.
 
@@ -67,13 +67,13 @@ Nur mit `--squash` skaliert das nicht.
 
 Dieses Problem soll ein weiteres Flag lösen, `--rejoin`. Damit legt `git subtree` bei jedem Push einen Synchronisationspunkt in der Historie ab, wieder einen gesquashten Commit *r* und einen Merge *j*. Die Nachricht von *j* nennt *e*, den Commit des Monorepos, von dem aus gesplittet wurde. Danach durchläuft `split` nur noch die Commits ab dort. Nach zwei weiteren Commits *g* und *h* sind das fünf:
 
-![Die Commits a, s, b, c, d, e, j, g und h des Monorepos in einer Reihe. Darunter q als zweiter Elternteil von s, und r, auf q aufbauend, als zweiter Elternteil von j. e, r, j, g und h sind grau, weil split sie durchläuft, und h ist orange umrandet, weil es ihn findet. Die Nachricht von j nennt e](../git-splice/test/comparisons/git-subtree-rejoin-walks.drawio.svg)
+![Die Commits a, s, b, c, d, e, j, g und h des Monorepos in einer Reihe. Darunter q als zweiter Elternteil von s, und r, auf q aufbauend, als zweiter Elternteil von j. e, r, j, g und h sind grau, weil split sie durchläuft, und h ist orange umrandet, weil es ihn findet. Die Nachricht von j nennt e](../git-splice/docs/05-comparisons/01-git/git-subtree-rejoin-walks.drawio.svg)
 
 Der Preis dafür: Ähnlich wie bei Submodulen entstehen viele Commits, die sich völlig überflüssig anfühlen. Mit `--squash` entstehen zwei Commits beim Pullen, mit `--rejoin` zwei weitere bei jedem Push.
 
 Die Historie sieht entsprechend durcheinander aus. Hier sind es drei Sub-Repositories, zweimal in derselben Reihenfolge gepusht:
 
-![Die Historie des Monorepos mit Merges für drei Sub-Repositories x, y und z, zweimal in derselben Reihenfolge rejoined. Die gesquashten Commits jedes Sub-Repos bilden eine eigene Reihe, und die Pfeile von y und z zu ihren Merges kreuzen die Reihen darüber](../git-splice/test/comparisons/git-subtree-rejoin-three.drawio.svg)
+![Die Historie des Monorepos mit Merges für drei Sub-Repositories x, y und z, zweimal in derselben Reihenfolge rejoined. Die gesquashten Commits jedes Sub-Repos bilden eine eigene Reihe, und die Pfeile von y und z zu ihren Merges kreuzen die Reihen darüber](../git-splice/docs/05-comparisons/01-git/git-subtree-rejoin-three.drawio.svg)
 
 Dieses Muster habe ich gesehen, als ich mein Tool zunächst auf `git subtree` aufgebaut hatte.
 

@@ -3,7 +3,7 @@ title: "Der neu gebaute Commit R"
 description: "Ein Push kann die Commits des Monorepos nicht schicken, also baut git-splice sie als Upstream-Commits neu: jedes Mal aus HEAD berechnet, nie gespeichert und immer gleich."
 topics: [git]
 question: "Was würdet ihr prüfen, bevor ihr eine Historie pusht, die für euch neu gebaut wurde?"
-docs: ../git-splice/test/concepts/sync-model/README.md
+docs: ../git-splice/docs/03-concepts/02-sync-model.md
 ---
 
 Wenn ich einen Splice pushe, bekommt sein Upstream neue Commits. Aber welche? Die Commits des Monorepos selbst können dort nicht hin. Sie haben das Layout des Monorepos, mit allen anderen Projekten darin, und die Historie des Monorepos als Eltern. Beides hat der Upstream nie gesehen.
@@ -14,7 +14,7 @@ Also baut git-splice sie neu. Es nimmt die Commits des Monorepos seit der letzte
 
 In dieser Zeichnung ist links das Monorepo und rechts der Upstream von `lib/`:
 
-![Monorepo-Commits a bis d, Upstream-Commits k bis n und die neu gebauten Commits b' und d' auf k](../git-splice/test/scenarios/01-everyday-sync/01-sync-model/before-pull.drawio.svg)
+![Monorepo-Commits a bis d, Upstream-Commits k bis n und die neu gebauten Commits b' und d' auf k](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull.drawio.svg)
 
 `b` und `d` ändern `lib/`, `c` nicht. Der Neubau R besteht also aus `b'` und `d'`, auf `k`, dem synchronisierten Commit. Das schickt ein Push.
 

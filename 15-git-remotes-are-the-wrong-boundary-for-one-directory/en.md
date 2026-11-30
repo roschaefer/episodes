@@ -2,7 +2,7 @@
 title: "Git remotes are the wrong boundary for one directory"
 description: "A remote always represents a repository. Naming one after a monorepo directory made a catastrophic push look ordinary—and revealed a flaw in git-subtrees' model."
 topics: [git]
-docs: ../git-splice/docs/design/accidental-monorepo-push.md
+docs: ../git-splice/docs/07-design/03-upstreams.md
 ---
 
 The original `git-subtrees` configuration had an appealing rule: the remote name was the directory path.

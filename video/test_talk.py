@@ -9,7 +9,7 @@ from talk import deck, talk_blocks
 EPISODE = f"""---
 title: "Splicing"
 question: "A better name?"
-docs: {GIT_SPLICE}/docs/design/name.md
+docs: {GIT_SPLICE}/docs/07-design/01-name.md
 ---
 
 The intro.

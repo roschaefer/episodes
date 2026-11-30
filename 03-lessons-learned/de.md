@@ -3,7 +3,7 @@ title: "Lessons Learned"
 description: "Die Dateien des anderen Repos in einen Ordner kopieren, den zuletzt synchronisierten Commit merken, und dieser Commit ist die Basis eines Three-Way-Merges."
 topics: [git]
 question: "Was bräuchtet ihr noch, um zwei Repositories dauerhaft zu synchronisieren?"
-docs: ../git-splice/test/concepts/splice-file/README.md
+docs: ../git-splice/docs/03-concepts/README.md
 ---
 
 Weder Git-Submodule noch `git subtree` sind eine gute Lösung, um zwei Repositories kontinuierlich miteinander zu synchronisieren.

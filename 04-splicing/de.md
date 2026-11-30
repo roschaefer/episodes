@@ -3,7 +3,7 @@ title: "Spleißen"
 description: "Das Konzept bekommt einen Namen: Ein Spleiß ist ein Ordner samt seiner Verbindung zu einem anderen Repository, und git-splice ist seine Referenzimplementierung."
 topics: [git]
 question: "Fällt euch ein besserer Name ein? Am liebsten ein alltägliches Wort, das noch keine Versionsverwaltung verwendet."
-docs: ../git-splice/docs/design/name.md
+docs: ../git-splice/docs/07-design/01-name.md
 ---
 
 In der letzten Folge haben wir drei Dinge zusammengesetzt: Wir kopieren die Dateien des anderen Repos in einen Ordner, merken uns den zuletzt synchronisierten Commit und bringen beide Seiten mit einem Three-Way-Merge zusammen. Dieses Konzept braucht einen Namen. Ich nenne es Spleißen.

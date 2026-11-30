@@ -2,7 +2,7 @@
 title: "What is an upstream?"
 description: "What does “upstream” mean for a folder that is also a repository?"
 topics: [git]
-docs: ../git-splice/test/concepts/upstreams/README.md
+docs: ../git-splice/docs/03-concepts/01-upstreams.md
 ---
 
 **Question:** What does “upstream” mean for a folder that is also a repository?

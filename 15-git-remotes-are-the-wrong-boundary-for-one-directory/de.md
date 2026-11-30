@@ -2,7 +2,7 @@
 title: "Git-Remotes sind die falsche Grenze für einen Ordner"
 description: "Ein Remote repräsentiert immer ein Repository. Es nach einem Monorepo-Ordner zu benennen ließ einen katastrophalen Push normal aussehen – und offenbarte einen Designfehler in git-subtrees."
 topics: [git]
-docs: ../git-splice/docs/design/accidental-monorepo-push.md
+docs: ../git-splice/docs/07-design/03-upstreams.md
 ---
 
 Die ursprüngliche Konfiguration von `git-subtrees` hatte eine reizvolle Regel: Der Name des Remotes war gleichzeitig der Pfad des Ordners.

@@ -3,7 +3,7 @@ title: "Package managers"
 description: "Nested splices form a dependency graph, like packages do. But a package manager refers to packages, and a splice contains its files: that decides what diamonds and cycles mean."
 topics: [git]
 question: "Where would you rather have a reference than a copy? And where a copy than a reference?"
-docs: ../git-splice/docs/going-forward/package-managers.md
+docs: ../git-splice/docs/07-design/07-going-forward/02-package-managers.md
 ---
 
 git-splice isn't meant to become a package manager. But since splices can nest, they form a dependency graph, and npm, Yarn or Cargo have solved many of the same problems.

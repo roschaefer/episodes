@@ -3,7 +3,7 @@ title: "Verschachtelte Splices"
 description: "Der Upstream eines Splices kann selbst git-splice nutzen. Die verschachtelte .splice ist nur eine seiner Dateien, also enthält jeder Neubau die Neubauten der Splices darunter, und Push geht von unten nach oben."
 topics: [git]
 question: "Habt ihr Repositories, die andere Repositories einbinden? Wie tief geht das?"
-docs: ../git-splice/test/concepts/nesting/README.md
+docs: ../git-splice/docs/03-concepts/04-nesting.md
 ---
 
 Der Upstream eines Splices kann selbst git-splice nutzen. Sagen wir, ich splice ein Repository `a` ein, und `a` hat ein anderes Repository unter `b/` eingespliced. Dann hat das Monorepo einen Splice in einem Splice: `vendor/a/` und `vendor/a/b/`.
@@ -14,7 +14,7 @@ Einrichten muss das niemand. `b/.splice` ist eine von `a`s Dateien, wie jede and
 
 In der Zeichnung hat jeder Splice eine Bahn, und die Bahnen sind verschachtelt wie die Ordner:
 
-![Das a des Monorepos; in der Bahn vendor/a/ die Upstream-Commits k und l von a; in vendor/a/b/, darin gezeichnet, der Upstream-Commit m von b, den die b/.splice von l festhält](../git-splice/test/scenarios/05-nested-splices/01-nested-splices/nested-splices.drawio.svg)
+![Das a des Monorepos; in der Bahn vendor/a/ die Upstream-Commits k und l von a; in vendor/a/b/, darin gezeichnet, der Upstream-Commit m von b, den die b/.splice von l festhält](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/nested-splices.drawio.svg)
 
 `a`s Commit `l` enthält `b/.splice`, und die hält `m` fest. Die `vendor/a/b/.splice` des Monorepos hält dasselbe `m` fest. Beide Repositories sind sich über den Zustand des unteren Splices einig.
 

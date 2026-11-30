@@ -3,7 +3,7 @@ title: "Specification by example"
 description: "What matters is how splicing should behave in each workflow; scenarios specify it by example, and Scrut and a drawing check keep the examples true."
 topics: [git, testing]
 question: "Do you write down how your tool should behave before you build it?"
-docs: ../git-splice/test/scenarios/README.md
+docs: ../git-splice/docs/09-scenarios/README.md
 ---
 
 git-splice is a tool, but the tool isn't what I care about. I care about the workflows: how should splicing behave when I work on a branch, when a pull request gets squash-merged, or when someone rewrites the other repository's history?
@@ -27,7 +27,7 @@ test/scenarios/
 You can read them all here:
 
 ```text
-https://roschaefer.github.io/git-splice/test/scenarios/
+https://roschaefer.github.io/git-splice/docs/09-scenarios/
 ```
 
 ## Examples that run

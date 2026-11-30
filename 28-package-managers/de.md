@@ -3,7 +3,7 @@ title: "Paketmanager"
 description: "Verschachtelte Splices bilden einen Abhängigkeitsgraphen, wie Pakete. Aber ein Paketmanager verweist auf Pakete, und ein Splice enthält seine Dateien: Das entscheidet, was Diamanten und Zyklen bedeuten."
 topics: [git]
 question: "Wo hättet ihr lieber einen Verweis als eine Kopie? Und wo lieber eine Kopie als einen Verweis?"
-docs: ../git-splice/docs/going-forward/package-managers.md
+docs: ../git-splice/docs/07-design/07-going-forward/02-package-managers.md
 ---
 
 git-splice soll kein Paketmanager werden. Aber weil Splices sich verschachteln lassen, bilden sie einen Abhängigkeitsgraphen, und npm, Yarn oder Cargo haben viele der gleichen Probleme schon gelöst.

@@ -3,7 +3,7 @@ title: "Splicing"
 description: "The concept gets a name: a splice is a folder together with its connection to another repository, and git-splice is its reference implementation."
 topics: [git]
 question: "Can you think of a better name? Ideally an everyday word that no version control system uses yet."
-docs: ../git-splice/docs/design/name.md
+docs: ../git-splice/docs/07-design/01-name.md
 ---
 
 In the last episode, we put three things together: we copy the other repository's files into a folder, remember the last synced commit, and bring both sides together with a three-way merge. That concept needs a name. I call it splicing.

@@ -3,7 +3,7 @@ title: "Git Submodules"
 description: "Ein Submodul hinzuzufügen und zu committen schreibt an sechs Stellen. Der Commit speichert einen Zeiger, nicht die Änderung, und der Rest ist Zustand, den Klone und Worktrees auf unterschiedliche Weise teilen."
 topics: [git]
 question: "Habt ihr schon mal Git-Submodule benutzt, und wie war eure Erfahrung damit?"
-docs: ../git-splice/test/comparisons/git-submodule.md
+docs: ../git-splice/docs/05-comparisons/01-git/01-git-submodule.md
 ---
 
 Git hat eine eigene Implementierung von verschachtelten Repositories: Submodule.
@@ -52,7 +52,7 @@ monorepo/
 
 - Im Wurzelverzeichnis befindet sich eine weitere Datei, die `.gitmodules`. Sie gibt dem Submodul einen Namen, speichert den Ordnerpfad zum Submodul sowie die Upstream-URL, ähnlich wie bei einem `git remote`.
 
-Außerdem gibt es noch [vier weitere Stellen](https://roschaefer.github.io/git-splice/test/comparisons/git-submodule/#where-a-submodule-keeps-its-state), an denen Git ein Submodul ablegt. Aber nur die beiden oben genannten landen im Commit.
+Außerdem gibt es noch [vier weitere Stellen](https://roschaefer.github.io/git-splice/docs/05-comparisons/01-git/01-git-submodule/#where-a-submodule-keeps-its-state), an denen Git ein Submodul ablegt. Aber nur die beiden oben genannten landen im Commit.
 
 ## Fehler 1: Geringe Kohäsion
 
@@ -75,7 +75,7 @@ $ git status --short
 
 Für diese eine Änderung brauche ich zwei Commits in zwei Repositories. Erst den Bugfix *f* im Submodul, dann *b* im Monorepo, der nichts weiter speichert als den neuen Zeiger auf *f*:
 
-![Die Commits a und b des Monorepos in einer Reihe. Darunter die Commits l und f des Submoduls, jeweils unter dem Monorepo-Commit, der sie speichert](../git-splice/test/comparisons/git-submodule-fix.drawio.svg)
+![Die Commits a und b des Monorepos in einer Reihe. Darunter die Commits l und f des Submoduls, jeweils unter dem Monorepo-Commit, der sie speichert](../git-splice/docs/05-comparisons/01-git/git-submodule-fix.drawio.svg)
 
 Das hat Folgen. Ich kann zum Beispiel das Monorepo pushen und den dazugehörigen Commit vom Submodul vergessen. Dann bekommen meine Kollegen beim Klonen einen Fehler:
 
@@ -127,6 +127,6 @@ Sollte das Monorepo nicht alles mit sich tragen, was es zum Leben braucht? Warum
 
 Aus dem Monorepo heraus könnte man mit einem einzigen Commit *c* die Dateien des Submoduls und die des Monorepos simultan ändern:
 
-![Die Commits s und c des Monorepos in einer Reihe. Darunter der Commit l der Bibliothek, main zeigt auf l](../git-splice/test/comparisons/git-submodule-splice-fix.drawio.svg)
+![Die Commits s und c des Monorepos in einer Reihe. Darunter der Commit l der Bibliothek, main zeigt auf l](../git-splice/docs/05-comparisons/01-git/git-submodule-splice-fix.drawio.svg)
 
 Erst wenn ich mich entscheide, den Bugfix zum Repository des Submoduls zu übertragen, würde ich einen Commit dorthin schicken.

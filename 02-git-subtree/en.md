@@ -3,7 +3,7 @@ title: "Git Subtree"
 description: "git subtree adds needless merge commits to the Git history. It doesn't give you a linear history."
 topics: [git]
 question: "Have you ever used Git subtrees in order to vendor another repository?"
-docs: ../git-splice/test/comparisons/git-subtree.md
+docs: ../git-splice/docs/05-comparisons/01-git/02-git-subtree.md
 ---
 
 Since 2012, there has been a script called `git subtree`, which is usually installed along with Git. It imports the commit history of another repository into a monorepo.
@@ -53,13 +53,13 @@ git subtree add --squash --prefix=vendor/lib \
 
 However, `git subtree` has a peculiar idea of what `--squash` means. Instead of a single commit, it squashes only the other repository into a commit *q*, and a merge commit *s* of the monorepo joins it in. So you always get two commits instead of one:
 
-![The monorepo's commits a and s in a line, and q, a commit without parents, as the second parent of s](../git-splice/test/comparisons/git-subtree-squash-add.drawio.svg)
+![The monorepo's commits a and s in a line, and q, a commit without parents, as the second parent of s](../git-splice/docs/05-comparisons/01-git/git-subtree-squash-add.drawio.svg)
 
 Because the history is missing then, `git subtree` has to work out again on every push which commits the other repository doesn't know yet. It remembers its sync points in the commit messages. But *q*'s message names only the other repository's commit, no commit of the monorepo.
 
 Say *c* and *e* fix the sub-repository, and *b* and *d* change the app. To find *c* and *e*, `git subtree split` suddenly searches the monorepo's whole history. That's 46 commits here, since *a* stands for 40 app commits, and only two of them matter:
 
-![The monorepo's commits a, s, b, c, d and e in a line, and q as the second parent of s. All of them are grey, as split walks them, and c and e are outlined orange, as it finds them](../git-splice/test/comparisons/git-subtree-split-walks.drawio.svg)
+![The monorepo's commits a, s, b, c, d and e in a line, and q as the second parent of s. All of them are grey, as split walks them, and c and e are outlined orange, as it finds them](../git-splice/docs/05-comparisons/01-git/git-subtree-split-walks.drawio.svg)
 
 With only `--squash`, that doesn't scale.
 
@@ -67,13 +67,13 @@ With only `--squash`, that doesn't scale.
 
 Another flag is meant to solve this problem: `--rejoin`. With it, `git subtree` leaves a sync point in the history on every push, again a squashed commit *r* and a merge *j*. *j*'s message names *e*, the monorepo commit it was split from. After that, `split` only walks the commits from there on. After two more commits *g* and *h*, that's five:
 
-![The monorepo's commits a, s, b, c, d, e, j, g and h in a line. Below it, q as the second parent of s, and r, on top of q, as the second parent of j. e, r, j, g and h are grey, as split walks them, and h is outlined orange, as it finds it. j's message names e](../git-splice/test/comparisons/git-subtree-rejoin-walks.drawio.svg)
+![The monorepo's commits a, s, b, c, d, e, j, g and h in a line. Below it, q as the second parent of s, and r, on top of q, as the second parent of j. e, r, j, g and h are grey, as split walks them, and h is outlined orange, as it finds it. j's message names e](../git-splice/docs/05-comparisons/01-git/git-subtree-rejoin-walks.drawio.svg)
 
 The price for it: much like with submodules, you get lots of commits that feel completely unnecessary. With `--squash`, pulling makes two commits, and with `--rejoin`, every push makes two more.
 
 The history looks just as messy. Here with three sub-repositories, pushed twice in the same order:
 
-![The monorepo's history with merges for three sub-repositories x, y and z, rejoined twice in the same order. Each sub-repository's squashed commits form their own line, and the arrows from y and z to their merges cross the rows above them](../git-splice/test/comparisons/git-subtree-rejoin-three.drawio.svg)
+![The monorepo's history with merges for three sub-repositories x, y and z, rejoined twice in the same order. Each sub-repository's squashed commits form their own line, and the arrows from y and z to their merges cross the rows above them](../git-splice/docs/05-comparisons/01-git/git-subtree-rejoin-three.drawio.svg)
 
 I saw this pattern when I first built my tool on top of `git subtree`.
 

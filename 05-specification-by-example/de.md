@@ -3,7 +3,7 @@ title: "Specification by Example"
 description: "Es kommt darauf an, wie sich Spleißen in jedem Workflow verhalten soll; Szenarien spezifizieren es an Beispielen, und Scrut und eine Prüfung der Zeichnungen halten die Beispiele wahr."
 topics: [git, testing]
 question: "Schreibt ihr auf, wie sich euer Werkzeug verhalten soll, bevor ihr es baut?"
-docs: ../git-splice/test/scenarios/README.md
+docs: ../git-splice/docs/09-scenarios/README.md
 ---
 
 git-splice ist ein Werkzeug, aber um das Werkzeug geht es mir nicht. Mir geht es um die Workflows: Wie soll sich Spleißen verhalten, wenn ich auf einem Branch arbeite, wenn ein Pull Request per Squash-Merge gemergt wird oder wenn jemand die Historie des anderen Repos umschreibt?
@@ -27,7 +27,7 @@ test/scenarios/
 Ihr könnt sie alle hier nachlesen:
 
 ```text
-https://roschaefer.github.io/git-splice/test/scenarios/
+https://roschaefer.github.io/git-splice/docs/09-scenarios/
 ```
 
 ## Beispiele, die laufen

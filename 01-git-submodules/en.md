@@ -3,7 +3,7 @@ title: "Git Submodules"
 description: "Adding a submodule and committing it writes to six places. The commit records a pointer, not the change, and the rest is state that clones and worktrees share in different ways."
 topics: [git]
 question: "Have you ever used Git submodules, and what was your developer experience?"
-docs: ../git-splice/test/comparisons/git-submodule.md
+docs: ../git-splice/docs/05-comparisons/01-git/01-git-submodule.md
 ---
 
 Git has its own implementation of nested repositories: submodules.
@@ -54,7 +54,7 @@ monorepo/
 
 - The root folder has one more file, `.gitmodules`. It gives the submodule a name and stores the folder path to the submodule and its upstream URL, much like a `git remote`.
 
-There are also [four more places](https://roschaefer.github.io/git-splice/test/comparisons/git-submodule/#where-a-submodule-keeps-its-state) where Git keeps a submodule. But only the two above end up in the commit.
+There are also [four more places](https://roschaefer.github.io/git-splice/docs/05-comparisons/01-git/01-git-submodule/#where-a-submodule-keeps-its-state) where Git keeps a submodule. But only the two above end up in the commit.
 
 ## Mistake 1: low cohesion
 
@@ -77,7 +77,7 @@ $ git status --short
 
 For this one change I need two commits in two repositories. First the bugfix *f* in the submodule, then *b* in the monorepo, which records nothing but the new pointer to *f*:
 
-![The monorepo's a and b in a line. Below it, the submodule's l and f, each under the monorepo commit that records it](../git-splice/test/comparisons/git-submodule-fix.drawio.svg)
+![The monorepo's a and b in a line. Below it, the submodule's l and f, each under the monorepo commit that records it](../git-splice/docs/05-comparisons/01-git/git-submodule-fix.drawio.svg)
 
 That has consequences. For example, I can push the monorepo and forget the submodule's commit that goes with it. Then my colleagues get an error when they clone:
 
@@ -129,6 +129,6 @@ Shouldn't the monorepo carry everything it needs to live? Why is a submodule's s
 
 From within the monorepo, a single commit *c* could change the submodule's files and the monorepo's at the same time:
 
-![The monorepo's s and c in a line. Below it, the library's l, with main at l](../git-splice/test/comparisons/git-submodule-splice-fix.drawio.svg)
+![The monorepo's s and c in a line. Below it, the library's l, with main at l](../git-splice/docs/05-comparisons/01-git/git-submodule-splice-fix.drawio.svg)
 
 Only when I decide to bring the bugfix to the submodule's repository would I send a commit there.

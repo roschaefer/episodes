@@ -3,7 +3,7 @@ title: "The rebuilt commit R"
 description: "A push can't send the monorepo's commits, so git-splice rebuilds them as upstream commits: computed from HEAD each time, never stored, and always the same."
 topics: [git]
 question: "What would you check before you push a history that was rebuilt for you?"
-docs: ../git-splice/test/concepts/sync-model/README.md
+docs: ../git-splice/docs/03-concepts/02-sync-model.md
 ---
 
 When I push a splice, its upstream gets new commits. But which ones? The monorepo's own commits can't go there. They have the monorepo's layout, with every other project in it, and the monorepo's history as their parents. The upstream has never seen either.
@@ -14,7 +14,7 @@ So git-splice rebuilds them. It takes the monorepo's commits since the last sync
 
 In this drawing, the monorepo is on the left, and the upstream of `lib/` on the right:
 
-![Monorepo commits a to d, upstream commits k to n, and the rebuilt commits b prime and d prime on top of k](../git-splice/test/scenarios/01-everyday-sync/01-sync-model/before-pull.drawio.svg)
+![Monorepo commits a to d, upstream commits k to n, and the rebuilt commits b prime and d prime on top of k](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull.drawio.svg)
 
 `b` and `d` change `lib/`, `c` doesn't. So the rebuild, R, is `b'` and `d'`, on top of `k`, the synced commit. That's what a push sends.
 

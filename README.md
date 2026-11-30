@@ -23,7 +23,7 @@ The frontmatter is the blog's (see
 `roschaefer.de/src/lib/blog/posts.ts`), without `id`, `series` and
 `seriesOrder`, which the build adds from the folder name and
 `series.toml`, plus optionally `docs`, the chapter of the git-splice
-docs the episode goes with, e.g. `../git-splice/test/comparisons/git-subtree.md`.
+docs the episode goes with, e.g. `../git-splice/docs/05-comparisons/01-git/02-git-subtree.md`.
 The post ends with a link to it. The video and the slides show its
 address small on the title slide, with its QR code: in the video, a
 second after the title, so the platform's thumbnail shows only the
@@ -59,7 +59,7 @@ first such episode, 01, explains it.
 
 Images use paths relative to the file, so they render in any Markdown
 preview. Diagrams the git-splice docs already test are referenced where
-they live, e.g. `../git-splice/test/comparisons/git-subtree-rejoin.drawio.svg`,
+they live, e.g. `../git-splice/docs/05-comparisons/01-git/git-subtree-rejoin.drawio.svg`,
 so the post shows what the tests check.
 
 ## Branches

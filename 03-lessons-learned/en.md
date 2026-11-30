@@ -3,7 +3,7 @@ title: "Lessons learned"
 description: "Copy the other repository's files into a folder, remember the last synced commit, and that commit is the base of a three-way merge."
 topics: [git]
 question: "What else would you need to keep two repositories in sync for good?"
-docs: ../git-splice/test/concepts/splice-file/README.md
+docs: ../git-splice/docs/03-concepts/README.md
 ---
 
 Neither Git submodules nor `git subtree` are a good way to keep two repositories in sync continuously.
