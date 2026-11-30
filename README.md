@@ -155,8 +155,10 @@ A talk, `talks/<talk>.toml`, is a list of parts, each an episode (or, until
 it's written, a title), with its minutes. `just talk <talk> <lang>` writes
 `media/talks/<talk>-<lang>.pdf`: a cover with the talk's title, each
 episode's slides, and one closing slide for questions. In a room, an
-episode's question for the comments has no place; its title slide keeps
-the docs address.
+episode's title cards and standalone headings are folded into the next
+code example or image, with their narration preserved in the speaker notes.
+Closing narration stays with the last visual; questions for the comments
+are omitted. The talk keeps its opening cover and live-demo placeholders.
 Beside the PDF, `media/talks/<talk>-<lang>/index.html` has the same
 slides as a web page that needs nothing but a browser, offline too. Open
 it, move the window to the projector and make it full screen (`F`).

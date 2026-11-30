@@ -4,7 +4,7 @@ from post import GIT_SPLICE
 import json
 
 from episode import Block
-from talk import deck, talk_blocks
+from talk import deck, live, talk_blocks
 
 EPISODE = f"""---
 title: "Splicing"
@@ -13,6 +13,16 @@ docs: {GIT_SPLICE}/docs/07-design/01-name.md
 ---
 
 The intro.
+
+## Example
+
+An explanation.
+
+```text
+git splice
+```
+
+The command.
 """
 
 TALK = """
@@ -43,9 +53,10 @@ def test_a_talk_opens_on_its_title_and_closes_on_questions_with_the_docs_site(tm
     assert (blocks[-1].kind, blocks[-1].content) == ("docs", "git-splice\nQuestions?\nroschaefer.github.io/git-splice")
 
 
-def test_an_episode_in_a_talk_keeps_its_docs_on_its_title_but_asks_nothing_for_the_comments(tmp_path):
+def test_an_episode_in_a_talk_shows_code_with_its_intro_as_notes(tmp_path):
     blocks = talk_blocks(talk(tmp_path), "en", tmp_path)
-    assert (blocks[1].kind, blocks[1].address) == ("title", "roschaefer.github.io/git-splice/docs/design/name")
+    assert (blocks[1].kind, blocks[1].content, blocks[1].heading) == ("code", "git splice", "Example")
+    assert [block.kind for block in blocks] == ["title", "code", "title", "docs"]
     assert not any("comments" in block.content for block in blocks)
 
 
@@ -69,7 +80,7 @@ def test_the_deck_has_each_slide_with_what_i_say_over_it_as_notes(tmp_path):
     slides = deck_data(index)["slides"]
     assert [slide["image"] for slide in slides] == ["01.png", "02.png", "03.png", "04.png"]
     assert (tmp_path / "deck" / "04.png").read_bytes() == b"png"
-    assert slides[1]["notes"] == ["The intro."]
+    assert slides[1]["notes"] == ["The intro.", "An explanation.", "The command."]
     assert slides[2]["notes"] == ["reference versus containment"]
 
 
@@ -81,3 +92,24 @@ def test_notes_cannot_end_the_decks_script_early(tmp_path):
     assert page.count("</script>") == 1
     assert "<title>a &lt;b&gt; title</title>" in page
     assert deck_data(index)["slides"][0]["notes"] == ["a </script> in the notes"]
+
+
+def test_trailing_notes_stay_with_the_last_visual_without_changing_video_blocks():
+    blocks = [Block("title", "Intro", ["Introduction"]),
+              Block("image", "diagram.svg", ["Diagram"], heading="Existing"),
+              Block("heading", "Conclusion", ["Conclusion"]),
+              Block("question", "Comments?", ["Leave a comment"])]
+    slides = live(blocks)
+    assert len(slides) == 1
+    assert slides[0].heading == "Existing"
+    assert slides[0].narration == ["Introduction", "Diagram", "Conclusion"]
+    assert blocks[1].narration == ["Diagram"]
+
+
+def test_headings_between_visuals_introduce_the_next_visual():
+    slides = live([Block("code", "first", ["First"]),
+                   Block("heading", "Next example", ["Transition"]),
+                   Block("image", "second.svg", ["Second"])])
+    assert slides[0].narration == ["First"]
+    assert slides[1].heading == "Next example"
+    assert slides[1].narration == ["Transition", "Second"]

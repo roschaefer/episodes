@@ -1,5 +1,5 @@
 """Renders a talk, talks/<talk>.toml, as one PDF of slides: a cover, each
-part's episode as `just slides` shows it, and a closing slide for
+part's code and images with title-card narration in its notes, and a closing slide for
 questions. Next to it, the folder <talk>-<lang>/ has the same slides as a
 web page, with a presenter view: the slide, the next one, the time, and
 what I say over it. See ../README.md.
@@ -12,6 +12,7 @@ import json
 import shutil
 import sys
 import tomllib
+from dataclasses import replace
 from pathlib import Path
 
 from episode import EPISODES, Block, find_episode, parse
@@ -21,9 +22,23 @@ QUESTIONS = {"en": "Questions?", "de": "Fragen?"}
 
 
 def live(blocks: list[Block]) -> list[Block]:
-    """An episode's blocks for a room, not a video: no question for the
-    comments below."""
-    return [block for block in blocks if block.kind != "question"]
+    """Present the visuals with the title cards' narration as speaker notes."""
+    visuals = []
+    notes = []
+    heading = None
+    for block in blocks:
+        if block.kind == "question":
+            continue
+        if block.kind in ("title", "heading"):
+            notes.extend(block.narration)
+            heading = block.content
+            continue
+        visuals.append(replace(block, narration=notes + block.narration, heading=block.heading or heading))
+        notes = []
+        heading = None
+    if visuals and notes:
+        visuals[-1].narration.extend(notes)
+    return visuals
 
 
 def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]:
