@@ -35,4 +35,27 @@ $ git log --oneline "$(git splice rebuild vendor/pkg-a)"
 9bb866a pkg-a: seed
 ```
 
-Ich kann ihn auch in einem eigenen Worktree auschecken, im Layout des Upstreams, und dort die Tests des Upstreams laufen lassen. Will ich seine Commits vorher umformulieren oder zusammenfassen, mache ich das im Worktree und pushe das Ergebnis mit `git splice push --rebuilt-commit`.
+## Die Historie im Worktree umschreiben
+
+Der Neubau hat das Layout des Upstreams. Ich checke ihn in einem eigenen Worktree ohne Branch aus und formuliere dort die letzte Commit-Nachricht um. Die Dateien bleiben gleich:
+
+```fish
+set rebuilt (git splice rebuild vendor/pkg-a)
+git worktree add --detach ../edited $rebuilt
+git -C ../edited commit --amend -m "pkg-a: fix the parser"
+```
+
+Das ändert nur die neu gebaute Historie. Das Monorepo behält seine ursprünglichen Commits. Mit einem interaktiven Rebase könnte ich im Worktree auch noch nicht veröffentlichte Commits zusammenfassen, solange die Dateien am Ende gleich bleiben.
+
+## Den bearbeiteten Commit pushen
+
+Zurück im Monorepo veröffentliche ich den bearbeiteten Commit des Worktrees statt des ursprünglichen Neubaus und halte ihn danach als neuen Synchronisationspunkt fest:
+
+```fish
+set edited (git -C ../edited rev-parse HEAD)
+git splice push --rebuilt-commit $edited vendor/pkg-a
+git splice pull --bump vendor/pkg-a
+git worktree remove ../edited
+```
+
+Der Push prüft, dass der bearbeitete Commit die Dateien des Splices hat und den synchronisierten Commit enthält. Vor der nächsten Änderung hält `pull --bump` den gepushten Commit fest. Künftige Neubauten setzen dort an, statt die ursprüngliche Historie erneut zu veröffentlichen.

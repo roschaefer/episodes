@@ -35,4 +35,27 @@ $ git log --oneline "$(git splice rebuild vendor/pkg-a)"
 9bb866a pkg-a: seed
 ```
 
-I can also check it out in a worktree of its own, in the upstream's layout, and run the upstream's tests there. If I want to reword or squash its commits first, I do that in the worktree and push the result with `git splice push --rebuilt-commit`.
+## Rewrite the history in a worktree
+
+The rebuild has the upstream's layout. I check it out in a detached worktree and reword the latest commit there, leaving its files unchanged:
+
+```fish
+set rebuilt (git splice rebuild vendor/pkg-a)
+git worktree add --detach ../edited $rebuilt
+git -C ../edited commit --amend -m "pkg-a: fix the parser"
+```
+
+This changes only the rebuilt history. The monorepo keeps its original commits. I could also squash unpublished commits with an interactive rebase in this worktree, as long as the final files stay the same.
+
+## Push the edited commit
+
+Back in the monorepo, I publish the worktree's edited commit instead of the original rebuild, then record it as the new sync point:
+
+```fish
+set edited (git -C ../edited rev-parse HEAD)
+git splice push --rebuilt-commit $edited vendor/pkg-a
+git splice pull --bump vendor/pkg-a
+git worktree remove ../edited
+```
+
+The push checks that the edited commit has the splice's files and contains the synced commit. Before the next change, `pull --bump` records what I pushed so future rebuilds start there instead of publishing the original history again.
