@@ -120,6 +120,53 @@ b_changed_in_upstream_a() {
   [ "$(splice rebuild vendor/a/b)" = "$(git -C "$upstream_b" rev-parse main)" ]
 }
 
+cloned_after_push_above_alone() {
+  scenario_nested_splices "$monorepo" "$upstream"
+  commit_local "$monorepo" vendor/a/b "b local"
+  cd "$monorepo"
+  splice push vendor/a >/dev/null
+  local other="$BATS_TEST_TMPDIR/other"
+  init_monorepo "$other"
+  cd "$other"
+  splice clone "$upstream" vendor/a >/dev/null
+  splice fetch >/dev/null
+}
+
+assert_recovers_moved_inner() {
+  local path="$1" synced
+  synced="$(splice_config "$path" commit)"
+  run git cat-file -e "$synced^{commit}"
+  [ "$status" -ne 0 ]
+  run splice status "$path"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"made it again here"* ]]
+  [[ "$output" == *"ahead 1"* ]]
+  run splice push "$path"
+  [ "$status" -eq 0 ]
+  [ "$(git -C "$upstream_b" rev-parse main)" = "$synced" ]
+}
+
+@test "nested: a clone recovers the missing synced commit after the inner splice moves" {
+  cloned_after_push_above_alone
+  git mv vendor/a/b vendor/a/renamed
+  git commit -q -m "rename b"
+  assert_recovers_moved_inner vendor/a/renamed
+}
+
+@test "nested: a clone recovers the missing synced commit after the enclosing splice moves" {
+  cloned_after_push_above_alone
+  git mv vendor/a vendor/renamed
+  git commit -q -m "rename a"
+  assert_recovers_moved_inner vendor/renamed/b
+}
+
+@test "nested: a clone recovers the missing synced commit after the inner splice moves outside its enclosing splice" {
+  cloned_after_push_above_alone
+  git mv vendor/a/b vendor/b
+  git commit -q -m "move b out of a"
+  assert_recovers_moved_inner vendor/b
+}
+
 @test "nested: a change to b made in a's upstream reaches b's upstream with its own author" {
   scenario_nested_splices "$monorepo" "$upstream"
   b_changed_in_upstream_a
@@ -2081,4 +2128,46 @@ records_agree() {
   seed_bare_repo "$upstream_b" "b upstream" main other.txt
   splice pull vendor/a/b >/dev/null
   records_agree
+}
+
+@test "nested: a pull of the splice above makes the synced commit below again when its upstream lost it, instead of failing" {
+  scenario_nested_splices "$monorepo" "$upstream"
+  commit_local "$monorepo" vendor/a/b "b option"
+  cd "$monorepo"
+  splice push vendor/a/b >/dev/null 2>&1
+  splice pull --bump vendor/a/b >/dev/null
+  git -C "$upstream_b" update-ref refs/heads/main "$(git -C "$upstream_b" rev-parse main^)"
+  git -C "$upstream_b" reflog expire --expire=now --all
+  git -C "$upstream_b" gc -q --prune=now
+  clone="$BATS_TEST_TMPDIR/clone"
+  git clone -q --no-local "$monorepo" "$clone"
+  cd "$clone"
+  git config user.name "Test"
+  git config user.email "test@example.com"
+  run splice pull vendor/a
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"isn't on its upstream any more"* ]]
+}
+
+@test "nested: pull --all reports a synced commit gone from the upstream three levels deep once, and doesn't pull the splice around it" {
+  scenario_three_levels "$monorepo" "$upstream"
+  local upstream_c="$BATS_TEST_TMPDIR/upstream-c.git" work
+  seed_bare_repo "$upstream_c" "c change" main other.txt
+  work="$BATS_TEST_TMPDIR/b-work"
+  git clone -q "$upstream_b" "$work"
+  git -C "$work" config user.name "Test"
+  git -C "$work" config user.email "test@example.com"
+  (cd "$work" && splice pull c >/dev/null && git push -q origin HEAD:main)
+  work_in_upstream_a
+  splice pull b >/dev/null
+  git push -q origin HEAD:main
+  git -C "$upstream_c" update-ref refs/heads/main "$(git -C "$upstream_c" rev-parse main^)"
+  git -C "$upstream_c" reflog expire --expire=now --all
+  git -C "$upstream_c" gc -q --prune=now
+  cd "$monorepo"
+  run splice pull --all
+  [ "$status" -eq 1 ]
+  [ "$(grep -c "vendor/a/b/c: its synced commit .*, from a pull above, isn't on its upstream any more" <<<"$output")" -eq 1 ]
+  [[ "$output" == *"!!   vendor/a/b: not pulled, since vendor/a/b/c below it failed"* ]]
+  [ "${lines[-1]}" = "!!   Failed: vendor/a/b/c vendor/a/b" ]
 }

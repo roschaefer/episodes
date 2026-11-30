@@ -109,6 +109,23 @@ setup() {
   [[ "$(sed -n 2p "$SPLICE_BLOB_READS")" == *":vendor/b/.splice" ]]
 }
 
+@test "paths: asking for paths names the first five splices and counts the others" {
+  scenario_shared_remote_url "$monorepo" "$upstream"
+  for path in vendor/c vendor/d vendor/e; do
+    add_splice "$monorepo" "$upstream" "$path"
+  done
+  cd "$monorepo"
+  run splice push
+  [ "$status" -eq 1 ]
+  [ "$output" = "!!   which splice? -- name one or more paths, or pass --all (splices: vendor/a vendor/b vendor/c vendor/d vendor/e)" ]
+  add_splice "$monorepo" "$upstream" vendor/f
+  add_splice "$monorepo" "$upstream" vendor/g
+  cd "$monorepo"
+  run splice push
+  [ "$status" -eq 1 ]
+  [ "$output" = "!!   which splice? -- name one or more paths, or pass --all (splices: vendor/a vendor/b vendor/c vendor/d vendor/e and 2 more -- 'git splice status' lists them)" ]
+}
+
 @test "paths: splicing in or out needs paths or --all" {
   scenario_shared_remote_url "$monorepo" "$upstream"
   cd "$monorepo"
@@ -151,8 +168,8 @@ setup() {
   scenario_up_to_date "$monorepo" "$upstream"
   cd "$monorepo"
   run splice status --merge vendor/a
-  [ "$status" -eq 1 ]
-  [[ "$output" == *"unknown option: --merge"* ]]
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"unexpected argument '--merge'"* ]]
   run splice status -- --odd-path
   [ "$status" -eq 1 ]
   [[ "$output" == *"not a splice: --odd-path"* ]]
@@ -175,11 +192,11 @@ four" ]
   scenario_up_to_date "$monorepo" "$upstream"
   cd "$monorepo"
   run splice merge -m "" vendor/a
-  [ "$status" -eq 1 ]
-  [[ "$output" == *"-m needs a message"* ]]
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"a value is required for '--message"* ]]
   run splice push --message=x vendor/a
-  [ "$status" -eq 1 ]
-  [[ "$output" == *"unknown option: --message"* ]]
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"unexpected argument '--message'"* ]]
 }
 
 @test "state file: a command stops when it can't write it, e.g. on a full disk" {

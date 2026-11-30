@@ -41,6 +41,11 @@ everywhere.
 
 A few details:
 
+- U(X) refers to one splice's `.splice` at commit *X*. With several
+  splices, name the folder in prose, e.g. "U(X) in `vendor/a/`". The
+  folder is the one in *X*'s repository: for an upstream commit *l*
+  with the `.splice` of `vendor/a/b/` at `b/`, write "U(l) in `b/`".
+  In a drawing, the lane containing the U(X) box identifies the splice.
 - A command keeps its spelling, `git splice push`; the tool is
   `git-splice`. A path given as an argument stays as typed:
   `git splice push vendor/a`.

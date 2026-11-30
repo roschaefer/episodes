@@ -294,8 +294,8 @@ setup() {
   scenario_patch_branch_rebased "$monorepo" "$upstream"
   cd "$monorepo"
   run splice merge vendor/a --branch
-  [ "$status" -eq 1 ]
-  [ "$output" = "!!   --branch needs an upstream branch's name" ]
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"a value is required for '--branch"* ]]
 }
 
 @test "merge --rebase: takes a rebased upstream branch in under the unpushed local commit, so the rebuild is that commit on top of the branch" {
@@ -837,8 +837,8 @@ a: add vendor/a" ]
   scenario_push_ahead "$monorepo" "$upstream"
   cd "$monorepo"
   run splice push -m "g: publish" vendor/a
-  [ "$status" -eq 1 ]
-  [[ "$output" == *"unknown option: -m"* ]]
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"unexpected argument '-m'"* ]]
 }
 
 @test "pull --bump: fetches, then bumps" {
@@ -1132,7 +1132,7 @@ synced_commit_lost_after_bump() {
   fetched="$(git -C "$upstream" rev-parse --short main)"
   run splice status vendor/a
   [ "$status" -eq 0 ]
-  [ "${lines[0]}" = "??   vendor/a: synced commit ${synced:0:7} isn't on main -- made it again here: $fetched and 1 commit of this branch's own" ]
+  [ "${lines[0]}" = "??   vendor/a: synced commit ${synced:0:7} isn't on main -- made it again here: $fetched and 1 commit on top" ]
   [[ "$output" == *"ahead 1  vendor/a"* ]]
   [ "$(git log -1 --format=%s "$synced")" = "an option" ]
 }
@@ -1195,7 +1195,7 @@ bumped_on_a_deleted_branch() {
   splice fetch vendor/a >/dev/null
   run splice status vendor/a
   [ "$status" -eq 0 ]
-  [[ "$output" == *"made it again here: $(git -C "$upstream" rev-parse --short main) and 2 commits of this branch's own"* ]]
+  [[ "$output" == *"made it again here: $(git -C "$upstream" rev-parse --short main) and 2 commits on top"* ]]
   [[ "$output" == *"ahead 2  vendor/a"* ]]
 }
 

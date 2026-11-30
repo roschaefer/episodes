@@ -12,6 +12,8 @@ pub const STATE_FILE: &str = ".splice";
 /// Name of the one upstream clone and init write into a new .splice.
 pub const DEFAULT_UPSTREAM: &str = "origin";
 const KEY_LOCK_TRIES: u32 = 50;
+/// How many splices a message that asks for paths names.
+const SPLICES_NAMED: usize = 5;
 
 /// What a splice syncs with on the current branch.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
@@ -74,7 +76,7 @@ pub enum State {
     UnrelatedHistory,
 }
 
-/// Results of classify_splice, for the splice classified last.
+/// What classify_splice found.
 #[derive(Clone, Default, Debug)]
 pub struct Classified {
     pub state: State,
@@ -138,8 +140,6 @@ pub struct Repo<'context> {
     message_template: Option<Template>,
     /// The unknown state file keys warned about, as "<file>: <key>".
     warned_keys: HashSet<String>,
-    pub c: Classified,
-    pub d: Compared,
     /// The commit or tree whose state files the splices' upstreams are read
     /// from: HEAD, except while a conflicted pull reads the upstream's.
     pub state_rev: String,
@@ -908,8 +908,6 @@ impl<'context> Repo<'context> {
             merge_no_fork_point: Default::default(),
             message_template: Default::default(),
             warned_keys: Default::default(),
-            c: Default::default(),
-            d: Default::default(),
             state_rev: "HEAD".to_string(),
         }
     }
@@ -1160,10 +1158,14 @@ impl<'context> Repo<'context> {
         }
         if self.args.paths.is_empty() {
             if kind == Kind::Explicit && !self.args.all {
-                let splices = if self.all_paths.is_empty() {
-                    "none".to_string()
-                } else {
-                    self.all_paths.join(" ")
+                let splices = match self.all_paths.len() {
+                    0 => "none".to_string(),
+                    n if n <= SPLICES_NAMED => self.all_paths.join(" "),
+                    n => format!(
+                        "{} and {} more -- 'git splice status' lists them",
+                        self.all_paths[..SPLICES_NAMED].join(" "),
+                        n - SPLICES_NAMED
+                    ),
                 };
                 return die(format!(
                     "which splice? -- name one or more paths, or pass --all (splices: {splices})"
