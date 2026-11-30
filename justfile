@@ -27,6 +27,14 @@ slides id lang="en" quality="h":
 talk name lang="en" quality="h":
     {{shell}} 'uv run python video/talk.py {{name}} {{lang}} {{quality}}'
 
+# Rebuild the talk's PDF and HTML on source changes; low quality for fast previews
+talk-watch name lang="en" quality="l":
+    {{shell}} 'uv run python video/watch.py talk {{name}} {{lang}} {{quality}}'
+
+# Rebuild an episode's PDF slides on source changes
+slides-watch id lang="en" quality="l":
+    {{shell}} 'uv run python video/watch.py slides {{id}} {{lang}} {{quality}}'
+
 # List an episode's paragraphs in a language, numbered, and which of them I've recorded
 voiceovers id lang="en":
     {{shell}} 'uv run python video/voiceovers.py status {{id}} {{lang}}'

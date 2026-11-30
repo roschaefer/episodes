@@ -138,8 +138,16 @@ just video <id> en l silence # silence as long as reading the text takes
 just record <id> de          # record each German paragraph not recorded yet, then render
 just slides <id> de          # the German slides, a PDF with one page per block
 just talk 30-minutes de      # the German slides of a talk in talks/, one PDF
+just talk-watch 30-minutes de # rebuild the talk's PDF and HTML on source changes
+just slides-watch 01 de      # rebuild an episode's PDF on source changes
 just video-test              # test how an episode becomes blocks and a post
 ```
+
+Watch mode builds immediately and watches episode Markdown, images, talk
+plans, documentation, and rendering code. It defaults to low quality for
+fast previews; append `h` for full HD. Refresh the browser after a rebuild.
+Build errors leave the watcher running, ready to retry after an edit.
+Stop it with Ctrl-C.
 
 Recordings land in `<nn>-<id>/voiceovers/<lang>/`, named by their text, and
 belong in Git. Change a paragraph and only that one needs recording again.
