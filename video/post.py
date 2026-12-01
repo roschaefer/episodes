@@ -6,7 +6,7 @@ from pathlib import Path
 
 EPISODES = Path(__file__).resolve().parent.parent
 GIT_SPLICE = EPISODES / "git-splice"
-DOCS_SITE = "roschaefer.github.io/git-splice"
+DOCS_SITE = "git-splice.roschaefer.de"
 COMMENT_PROMPT = {"en": "Write it in the comments below.", "de": "Schreibt es mir in die Kommentare."}
 # A code block's first line "# example.org/page": an address for viewers, not code.
 ADDRESS = r"# (\S+\.\S+)"
@@ -45,4 +45,5 @@ def docs_chapter(post: Path, path: str) -> Chapter:
     if not title:
         raise EpisodeError(f"{path} has no # title")
     page = re.sub(r"(^|/)README\.md$|\.md$", "", str(chapter.relative_to(GIT_SPLICE.resolve())))
+    page = re.sub(r"(?<![^/])\d+-", "", page)
     return Chapter(title.group(1), page, "```scrut" in text)

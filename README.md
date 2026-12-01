@@ -54,7 +54,7 @@ shows that the chapter is unclear or missing a step, fix the chapter in
 
 An episode that runs a chapter's commands tells viewers how to run them
 too: `just sandbox <page>`, in a clone of git-splice, opens a shell in
-the state the page starts from (see `git-splice/docs/sandbox.md`). The
+the state the page starts from (see `git-splice/docs/01-getting-started/01-sandbox.md`). The
 first such episode, 01, explains it.
 
 Images use paths relative to the file, so they render in any Markdown

@@ -24,13 +24,13 @@ DESCRIPTION
 So let's build an example:
 
 ```console
-# roschaefer.github.io/git-splice/docs/sandbox
+# git-splice.roschaefer.de/docs/getting-started/sandbox
 git clone https://github.com/roschaefer/git-splice.git
 cd git-splice
-nix develop -c just sandbox comparisons/git-submodule
+nix develop -c just sandbox 05-comparisons/01-git/01-git-submodule
 ```
 
-By the way: you can run the example yourself. These commands open a sandbox with the submodule and the monorepo, and every command prints what you see here. The [git-splice documentation](https://roschaefer.github.io/git-splice/docs/sandbox/#any-page-in-a-sandbox) explains how.
+By the way: you can run the example yourself. These commands open a sandbox with the submodule and the monorepo, and every command prints what you see here. The [git-splice documentation](https://git-splice.roschaefer.de/docs/getting-started/sandbox/#any-page-in-a-sandbox) explains how.
 
 The example builds a monorepo and another repository with 30 commits.
 
@@ -53,7 +53,7 @@ monorepo/
 
 - The root folder has one more file, `.gitmodules`. It gives the submodule a name and stores the folder path to the submodule and its upstream URL, much like a `git remote`.
 
-There are also [four more places](https://roschaefer.github.io/git-splice/docs/05-comparisons/01-git/01-git-submodule/#where-a-submodule-keeps-its-state) where Git keeps a submodule. But only the two above end up in the commit.
+There are also [four more places](https://git-splice.roschaefer.de/docs/comparisons/git/git-submodule/#where-a-submodule-keeps-its-state) where Git keeps a submodule. But only the two above end up in the commit.
 
 ## Mistake 1: low cohesion
 

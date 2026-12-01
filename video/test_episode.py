@@ -142,7 +142,7 @@ def test_an_episode_with_a_docs_chapter_shows_its_address_on_the_title_slide_not
 
     blocks = parse(post)
     assert blocks[0].kind == "title"
-    assert shown_link(blocks[0]) == "https://roschaefer.github.io/git-splice/test/chapter"
+    assert shown_link(blocks[0]) == "https://git-splice.roschaefer.de/test/chapter"
     assert "docs" not in [block.kind for block in blocks]
     title, corner = framed(blocks[0])
     assert corner.get_top()[1] < title.get_bottom()[1]
@@ -184,7 +184,7 @@ def test_a_take_is_listed_in_the_cache_once_however_often_the_video_renders(tmp_
 
 
 def test_the_docs_card_and_a_code_blocks_address_line_link_to_what_they_show():
-    assert shown_link(Block("docs", "More\nChapter\nroschaefer.github.io/git-splice/x")) == "https://roschaefer.github.io/git-splice/x"
+    assert shown_link(Block("docs", "More\nChapter\ngit-splice.roschaefer.de/x")) == "https://git-splice.roschaefer.de/x"
     assert shown_link(Block("code", "# example.org/docs\ngit clone x")) == "https://example.org/docs"
 
 
@@ -206,7 +206,7 @@ def test_a_code_block_too_wide_for_the_frame_shrinks_to_fit(capsys):
 
 
 def test_a_code_blocks_address_line_is_no_code_but_goes_below_it_by_the_qr_code():
-    block = Block("code", "# roschaefer.github.io/git-splice/docs/sandbox\nnix develop -c just sandbox")
+    block = Block("code", "# git-splice.roschaefer.de/docs/sandbox\nnix develop -c just sandbox")
     assert shown_code(block) == "nix develop -c just sandbox"
     code, corner = framed(block)
     assert corner.get_top()[1] < code.get_bottom()[1]
@@ -270,7 +270,7 @@ def test_a_block_that_is_no_console_session_is_all_mine():
 
 
 def test_a_docs_card_with_a_long_address_still_fits_the_frame_with_its_qr_code():
-    url = "roschaefer.github.io/git-splice/docs/going-forward/package-managers"
+    url = "git-splice.roschaefer.de/docs/going-forward/package-managers"
     assert framed(Block("docs", f"More in the git-splice docs\nPackage managers\n{url}")).width <= FRAME_WIDTH
 
 
@@ -311,7 +311,7 @@ def test_a_long_heading_breaks_into_lines_of_about_the_same_width():
 
 def test_a_reference_below_the_content_keeps_the_heading_in_its_fixed_area():
     heading, _ = framed(Block("code", "git status", heading="Example"))
-    visual, corner = framed(Block("code", "# roschaefer.github.io/git-splice/docs/sandbox\ngit status", heading="Example"))
+    visual, corner = framed(Block("code", "# git-splice.roschaefer.de/docs/sandbox\ngit status", heading="Example"))
     linked_heading, code = visual
     assert linked_heading.get_center()[1] == pytest.approx(heading.get_center()[1])
     assert code.get_top()[1] == pytest.approx(framed(Block("code", "git status", heading="Example"))[1].get_top()[1])

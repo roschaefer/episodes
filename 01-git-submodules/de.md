@@ -24,13 +24,13 @@ DESCRIPTION
 Also bauen wir uns mal ein Beispiel:
 
 ```console
-# roschaefer.github.io/git-splice/docs/sandbox
+# git-splice.roschaefer.de/docs/getting-started/sandbox
 git clone https://github.com/roschaefer/git-splice.git
 cd git-splice
-nix develop -c just sandbox comparisons/git-submodule
+nix develop -c just sandbox 05-comparisons/01-git/01-git-submodule
 ```
 
-Übrigens: Ihr könnt das Beispiel selbst ausführen. Diese Befehle öffnen eine Sandbox mit dem Submodul und dem Monorepo, und jeder Befehl gibt aus, was ihr hier seht. Wie das geht, steht in der [Dokumentation von git-splice](https://roschaefer.github.io/git-splice/docs/sandbox/#any-page-in-a-sandbox).
+Übrigens: Ihr könnt das Beispiel selbst ausführen. Diese Befehle öffnen eine Sandbox mit dem Submodul und dem Monorepo, und jeder Befehl gibt aus, was ihr hier seht. Wie das geht, steht in der [Dokumentation von git-splice](https://git-splice.roschaefer.de/docs/getting-started/sandbox/#any-page-in-a-sandbox).
 
 Das Beispiel baut ein Monorepo und ein weiteres Repository mit 30 Commits. Danach fügen wir das andere Repository als Submodul zum Monorepo hinzu und committen es. Das schreibt an insgesamt sechs Stellen. Anschließend schauen wir uns den Gitlink und die mitgecommittete `.gitmodules` an:
 
@@ -51,7 +51,7 @@ monorepo/
 
 - Im Wurzelverzeichnis befindet sich eine weitere Datei, die `.gitmodules`. Sie gibt dem Submodul einen Namen, speichert den Ordnerpfad zum Submodul sowie die Upstream-URL, ähnlich wie bei einem `git remote`.
 
-Außerdem gibt es noch [vier weitere Stellen](https://roschaefer.github.io/git-splice/docs/05-comparisons/01-git/01-git-submodule/#where-a-submodule-keeps-its-state), an denen Git ein Submodul ablegt. Aber nur die beiden oben genannten landen im Commit.
+Außerdem gibt es noch [vier weitere Stellen](https://git-splice.roschaefer.de/docs/comparisons/git/git-submodule/#where-a-submodule-keeps-its-state), an denen Git ein Submodul ablegt. Aber nur die beiden oben genannten landen im Commit.
 
 ## Fehler 1: Geringe Kohäsion
 

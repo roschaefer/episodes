@@ -27,7 +27,7 @@ test/scenarios/
 You can read them all here:
 
 ```text
-https://roschaefer.github.io/git-splice/docs/09-scenarios/
+https://git-splice.roschaefer.de/docs/scenarios/
 ```
 
 ## Examples that run

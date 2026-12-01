@@ -126,11 +126,21 @@ def test_the_post_links_to_its_docs_chapter_and_says_whether_its_commands_are_te
     episode(tmp_path, "03-plain", POST.replace("Example", "Plain").replace("title:", "docs: ../git-splice/test/plain.md\ntitle:"))
     outputs, _ = built(tmp_path, site)
     assert outputs["posts/en/tested.svx"].decode().endswith(
-        "\nMore in the git-splice docs, where every command is tested: [Tests](https://roschaefer.github.io/git-splice/test/).\n"
+        "\nMore in the git-splice docs, where every command is tested: [Tests](https://git-splice.roschaefer.de/test/).\n"
     )
     assert outputs["posts/en/plain.svx"].decode().endswith(
-        "\nMore in the git-splice docs: [Plain](https://roschaefer.github.io/git-splice/test/plain/).\n"
+        "\nMore in the git-splice docs: [Plain](https://git-splice.roschaefer.de/test/plain/).\n"
     )
+
+
+def test_the_docs_link_drops_the_numbers_that_order_the_docs_files_as_the_docs_site_does(tmp_path, site, monkeypatch):
+    chapter = tmp_path / "episodes" / "git-splice" / "docs" / "05-comparisons" / "01-git" / "01-git-submodule.md"
+    chapter.parent.mkdir(parents=True)
+    chapter.write_text("# Submodules\n")
+    monkeypatch.setattr("post.GIT_SPLICE", tmp_path / "episodes" / "git-splice")
+    episode(tmp_path, "02-example", POST.replace("title:", "docs: ../git-splice/docs/05-comparisons/01-git/01-git-submodule.md\ntitle:"))
+    outputs, _ = built(tmp_path, site)
+    assert "(https://git-splice.roschaefer.de/docs/comparisons/git/git-submodule/)" in outputs["posts/en/example.svx"].decode()
 
 
 def test_docs_outside_git_splice_are_refused(tmp_path, site):

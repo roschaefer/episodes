@@ -54,7 +54,7 @@ def test_a_talk_opens_on_its_title_and_closes_on_questions_with_the_docs_site(tm
     blocks = talk_blocks(talk(tmp_path), "en", tmp_path)
     assert (blocks[0].kind, blocks[0].content) == ("title", "git-splice")
     assert blocks[0].author == "Robert Schäfer"
-    assert (blocks[-1].kind, blocks[-1].content) == ("docs", "git-splice\nQuestions?\nroschaefer.github.io/git-splice")
+    assert (blocks[-1].kind, blocks[-1].content) == ("docs", "git-splice\nQuestions?\ngit-splice.roschaefer.de")
 
 
 def test_an_episode_in_a_talk_shows_code_with_its_intro_as_notes(tmp_path):
