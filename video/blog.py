@@ -15,6 +15,7 @@ import sys
 import tomllib
 from pathlib import Path
 
+from examples import expand_examples
 from post import ADDRESS, COMMENT_PROMPT, DOCS_SITE, EPISODES, EpisodeError, docs_chapter, episode_folders, episode_id
 
 DOCS_LINK = {
@@ -96,7 +97,7 @@ def frontmatter_series(path: Path) -> str | None:
 
 def post(source: Path, series: str, order: int, images_url: str, image_sources: dict[str, Path]) -> str:
     """The episode as a blog post: the frontmatter the website reads, and the ending the video has too."""
-    text = source.read_text()
+    text = expand_examples(source.read_text())
     end = text.find("\n---\n", 4)
     frontmatter = text[:end] if end != -1 else text[:-1]
     if re.search(r"^id:", frontmatter, re.MULTILINE):

@@ -1,0 +1,77 @@
+"""Render the named documentation examples as light, highlighted VHS recordings."""
+
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+from examples import commands, example, example_config
+from post import EPISODES
+
+RECORDINGS = EPISODES / "talks" / "recordings"
+
+
+def type_commands(body: str, *, hidden: bool = False) -> list[str]:
+    lines = []
+    for command in commands(body):
+        for line in command.splitlines():
+            if "`" in line:
+                raise ValueError("Backticks in VHS commands are not supported yet")
+            speed = "@1ms" if hidden else ""
+            lines.extend([f"Type{speed} `{line}`", "Enter"])
+        lines.append("Wait")
+        if not hidden:
+            lines.append("Sleep 2s")
+    return lines
+
+
+def tape(name: str) -> str:
+    options = example_config(name)
+    settings = (RECORDINGS / "terminal.tape").read_text().rstrip()
+    if "font_size" in options:
+        settings = re.sub(r"^Set FontSize .*$", f"Set FontSize {options['font_size']}", settings, flags=re.MULTILINE)
+    lines = [f"Output talks/recordings/{name}.mp4", settings,
+             "Hide", 'Type@1ms `bash talks/recordings/comparison-shell.sh`', "Enter", "Wait"]
+    for preparation in options.get("prepare", []):
+        lines.extend(type_commands(example(preparation), hidden=True))
+    lines.extend(["Type@1ms `clear`", "Enter", "Wait", "Show", "Sleep 1s"])
+    lines.extend(type_commands(example(name)))
+    lines.append("Sleep 2s")
+    return "\n".join(lines) + "\n"
+
+
+def recording(name: str) -> Path:
+    content = tape(name)
+    dependencies = [RECORDINGS / "comparison-shell.sh", RECORDINGS / "terminal.fish",
+                    EPISODES / "git-splice" / "docs" / "05-comparisons" / "scrut-setup.sh"]
+    fingerprint = hashlib.sha256(content.encode() + example(name).encode() +
+                                 b"".join(path.read_bytes() for path in dependencies)).hexdigest()
+    video = RECORDINGS / f"{name}.mp4"
+    stamp = RECORDINGS / f"{name}.sha256"
+    tape_file = RECORDINGS / f"{name}.tape"
+    if not tape_file.is_file() or tape_file.read_text() != content:
+        tape_file.write_text(content)
+    if video.is_file() and stamp.is_file() and stamp.read_text().strip() == fingerprint:
+        return video
+    print(f"Recording {name} from the documentation…", flush=True)
+    # Keep the last working recording if VHS fails partway through encoding.
+    output = EPISODES / "media" / "recordings" / name
+    output.mkdir(parents=True, exist_ok=True)
+    pending = output / f"{name}.mp4"
+    pending_tape = output / f"{name}.tape"
+    pending_tape.write_text(content.replace(f"Output talks/recordings/{name}.mp4", f"Output {json.dumps(str(pending))}", 1))
+    subprocess.run(["vhs", str(pending_tape)], cwd=EPISODES, check=True)
+    if not pending.is_file() or not pending.stat().st_size:
+        raise RuntimeError(f"VHS produced no recording for {name}")
+    pending.replace(video)
+    stamp.write_text(fingerprint + "\n")
+    return video
+
+
+if __name__ == "__main__":
+    names = sys.argv[1:] or list(tomllib.loads((EPISODES / "examples.toml").read_text()))
+    for name in names:
+        print(recording(name))

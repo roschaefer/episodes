@@ -35,6 +35,8 @@
             pkgs.just
             pkgs.uv
             pkgs.python312
+            pkgs.vhs
+            pkgs.fish
             # Manim encodes the video, pydub the placeholder silence.
             pkgs.ffmpeg
             # Turns the diagrams' text into paths, which Manim can draw.

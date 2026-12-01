@@ -19,6 +19,8 @@ DESCRIPTION
 
 „Submodul“ – das klingt nach dem richtigen Konzept. Aber leider ist die Anwendung ziemlich fehleranfällig. Wir schauen uns mal an, woran das liegt.
 
+## Die Beispiele selbst nachvollziehen
+
 Also bauen wir uns mal ein Beispiel:
 
 ```console
@@ -30,12 +32,9 @@ nix develop -c just sandbox comparisons/git-submodule
 
 Übrigens: Ihr könnt das Beispiel selbst ausführen. Diese Befehle öffnen eine Sandbox mit dem Submodul und dem Monorepo, und jeder Befehl gibt aus, was ihr hier seht. Wie das geht, steht in der [Dokumentation von git-splice](https://roschaefer.github.io/git-splice/docs/sandbox/#any-page-in-a-sandbox).
 
-Das Beispiel baut ein Monorepo und ein weiteres Repository mit 30 Commits. Danach fügen wir das andere Repository als Submodul zum Monorepo hinzu und committen es. Diese zwei Befehle schreiben an insgesamt sechs Stellen:
+Das Beispiel baut ein Monorepo und ein weiteres Repository mit 30 Commits. Danach fügen wir das andere Repository als Submodul zum Monorepo hinzu und committen es. Das schreibt an insgesamt sechs Stellen. Anschließend schauen wir uns den Gitlink und die mitgecommittete `.gitmodules` an:
 
-```console
-git submodule add https://git.example.com/lib.git vendor/lib
-git commit -m "add lib as a submodule"
-```
+<!-- example: submodule-add -->
 
 ## Wo ein Submodul seinen Zustand ablegt
 
@@ -60,18 +59,9 @@ Kohäsion ist ein Fachbegriff aus der Softwareentwicklung. Robert C. Martin fass
 
 Weil das Monorepo nur die Commit-ID des Submoduls speichert, sieht es die Dateien des Submoduls nicht. Wenn ich zum Beispiel eine Datei innerhalb und eine außerhalb des Submoduls ändere:
 
-```console
-echo "fix" >>vendor/lib/src/parse.txt
-echo "call parse()" >>app/main.txt
-```
+<!-- example: submodule-status -->
 
-Dann zeigt mir `git status` die Änderungen innerhalb des Submoduls gar nicht an. Es meldet nur, dass sich der Zeiger auf das Submodul geändert hat:
-
-```console
-$ git status --short
- M app/main.txt
- m vendor/lib
-```
+`git status` zeigt die geänderte Datei im Monorepo, aber im Submodul nur den Ordner. Welche Datei darin geändert wurde, bleibt verborgen.
 
 Für diese eine Änderung brauche ich zwei Commits in zwei Repositories. Erst den Bugfix *f* im Submodul, dann *b* im Monorepo, der nichts weiter speichert als den neuen Zeiger auf *f*:
 

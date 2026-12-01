@@ -17,6 +17,7 @@ from pathlib import Path
 
 from episode import EPISODES, Block, find_episode, parse
 from post import DOCS_SITE
+from recordings import recording as record_example
 
 QUESTIONS = {"en": "Questions?", "de": "Fragen?"}
 
@@ -47,7 +48,19 @@ def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]
     blocks = [Block("title", plan["title"][lang], author=plan.get("author"))]
     for part in plan["part"]:
         if "episode" in part:
-            blocks += live(parse(find_episode(part["episode"], episodes) / f"{lang}.md"))
+            visuals = live(parse(find_episode(part["episode"], episodes) / f"{lang}.md"))
+            for block in visuals:
+                if block.example:
+                    block.video = record_example(block.example)
+            for recording in part.get("recording", []):
+                matches = [block for block in visuals if block.kind == "code" and block.content == recording["code"].strip()]
+                if len(matches) != 1:
+                    raise ValueError(f"Recording must match exactly one code block: {recording['code']!r}")
+                video = (talk.parent / recording["video"]).resolve()
+                if not video.is_file():
+                    raise FileNotFoundError(video)
+                matches[0].video = video
+            blocks += visuals
         elif "code" in part:
             title = part["title"]
             if isinstance(title, dict):
@@ -71,7 +84,12 @@ def deck(blocks: list[Block], images: list[Path], out: Path, title: str, lang: s
     for number, (block, image) in enumerate(zip(blocks, images, strict=True), 1):
         name = f"{number:02}{image.suffix}"
         shutil.copyfile(image, out / name)
-        slides.append({"image": name, "notes": block.narration})
+        slide = {"image": name, "notes": block.narration}
+        if block.video:
+            video_name = f"{number:02}{block.video.suffix}"
+            shutil.copyfile(block.video, out / video_name)
+            slide["video"] = video_name
+        slides.append(slide)
     # Inside <script>, "</" could end the script early.
     data = json.dumps({"title": title, "slides": slides}, ensure_ascii=False).replace("</", "<\\/")
     page = TEMPLATE.read_text().replace("__LANG__", lang).replace("__TITLE__", html.escape(title)).replace("__DECK__", data)

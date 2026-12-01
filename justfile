@@ -62,3 +62,7 @@ blog posts images images_url series *check:
 # Test the glue that turns an episode into video blocks and a blog post
 video-test:
     {{shell}} 'uv run pytest -q video'
+
+# Record the shared documentation examples used in the talk
+terminal-record *examples:
+    {{shell}} 'uv run python video/recordings.py {{examples}}'

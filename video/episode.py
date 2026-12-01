@@ -28,6 +28,7 @@ import qrcode
 import qrcode.image.svg
 from pydub import AudioSegment
 
+from examples import expand_examples
 from post import ADDRESS, COMMENT_PROMPT, DOCS_SITE, EPISODES, docs_chapter
 
 WORDS_PER_MINUTE = 150
@@ -69,6 +70,8 @@ class Block:
     # the docs chapter the episode goes with.
     address: str | None = None
     author: str | None = None
+    video: Path | None = None
+    example: str | None = None
 
 
 def spoken(markdown: str) -> str:
@@ -81,7 +84,7 @@ def spoken(markdown: str) -> str:
 
 def parse(path: Path) -> list[Block]:
     lang = path.stem
-    _, frontmatter, body = path.read_text().split("---\n", 2)
+    _, frontmatter, body = expand_examples(path.read_text(), metadata=True).split("---\n", 2)
     title = re.search(r'^title: *"?(.*?)"?$', frontmatter, re.MULTILINE).group(1)
     blocks = [Block("title", title)]
     docs = re.search(r"^docs: *(\S+)$", frontmatter, re.MULTILINE)
@@ -112,7 +115,8 @@ def parse(path: Path) -> list[Block]:
                 if code_line.startswith("```"):
                     break
                 code.append(code_line)
-            start(Block("code", "\n".join(code)))
+            name = re.search(r" example=([a-z0-9-]+)$", line)
+            start(Block("code", "\n".join(code), example=name.group(1) if name else None))
         elif image := re.fullmatch(r"!\[[^\]]*\]\(([^)]+)\)", line.strip()):
             start(Block("image", str((path.parent / image.group(1)).resolve())))
         elif heading := re.fullmatch(r"#+ +(.*)", line):

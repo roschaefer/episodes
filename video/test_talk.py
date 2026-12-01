@@ -125,3 +125,33 @@ def test_a_part_without_visual_content_adds_no_title_only_slide(tmp_path):
     path = talk(tmp_path)
     path.write_text(path.read_text().replace('code = "npm install"', ''))
     assert [block.kind for block in talk_blocks(path, "en", tmp_path)] == ["title", "code", "docs"]
+
+
+def test_a_recording_replaces_only_the_matching_code_slide_and_is_bundled(tmp_path):
+    path = talk(tmp_path)
+    video = tmp_path / "example.mp4"
+    video.write_bytes(b"video")
+    path.write_text(path.read_text().replace('minutes = 2',
+        'minutes = 2\n[[part.recording]]\ncode = "git splice"\nvideo = "example.mp4"', 1))
+    blocks = talk_blocks(path, "en", tmp_path)
+    assert blocks[1].video == video
+    assert blocks[2].video is None
+    images = [tmp_path / f"still-{i}.png" for i in range(len(blocks))]
+    for image in images:
+        image.write_bytes(b"png")
+    index = deck(blocks, images, tmp_path / "deck", "git-splice", "en")
+    slides = deck_data(index)["slides"]
+    assert slides[1]["video"] == "02.mp4"
+    assert slides[1]["image"] == "02.png"
+    assert (index.parent / "02.mp4").read_bytes() == b"video"
+    assert "video" not in slides[2]
+
+
+def test_a_recording_with_outdated_commands_fails_instead_of_showing_the_wrong_video(tmp_path):
+    import pytest
+
+    path = talk(tmp_path)
+    path.write_text(path.read_text().replace('minutes = 2',
+        'minutes = 2\n[[part.recording]]\ncode = "old command"\nvideo = "example.mp4"', 1))
+    with pytest.raises(ValueError, match="exactly one code block"):
+        talk_blocks(path, "en", tmp_path)

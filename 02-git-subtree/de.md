@@ -22,23 +22,9 @@ DESCRIPTION
 
 Auch das ist ein vielversprechendes Konzept, denn dadurch leben alle Commits im selben Monorepo. Die Standardbefehle wie `git status` und `git log` funktionieren also so, wie man es gewohnt ist.
 
-Wir schauen uns das an einem Beispiel an. Das Monorepo hat 40 Commits, das andere Repository 30:
+Wir schauen uns das an einem Beispiel an. Das Monorepo hat 40 Commits, das andere Repository 30. `git subtree` zieht dabei die gesamte Historie des anderen Repos mit ins Monorepo. Danach hat das Monorepo 71 Commits:
 
-```console
-git subtree add --prefix=vendor/lib \
-  https://git.example.com/lib.git main
-```
-
-Allerdings zieht `git subtree` dabei die gesamte Historie des anderen Repos mit ins Monorepo. Danach hat das Monorepo 71 Commits:
-
-```console
-$ git log --graph --format=%s -4
-*   Add 'vendor/lib/' from commit 'bafd496b1f4512a95b69464604f3da428aa9e33b'
-|\
-| * lib commit 30
-| * lib commit 29
-| * lib commit 28
-```
+<!-- example: subtree-add -->
 
 Aber will ich das überhaupt? In einem Monorepo, in das ich ein anderes Repository vendore, brauche ich dessen Commits gar nicht. Ich will das Repository einfach nur hineinkopieren. Eventuell schreibe ich danach noch Code, der es mit meiner App verdrahtet. Dieser Teil gehört in die Historie des Monorepos, denn das ist die Integration.
 

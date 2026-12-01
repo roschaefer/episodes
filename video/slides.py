@@ -4,12 +4,13 @@ page per block of the video, as the video shows it. See ../README.md.
     slides.py <episode> <lang> [l|m|h|k]
 """
 
+import subprocess
 import sys
 from pathlib import Path
 
 from episode import EPISODES, Block, find_episode, framed, parse
 from manim import DOWN, RIGHT, BackgroundRectangle, Scene, Text, tempconfig
-from PIL import Image
+from PIL import Image, ImageDraw, ImageOps
 
 QUALITY = {"l": "low_quality", "m": "medium_quality", "h": "high_quality", "k": "fourk_quality"}
 
@@ -23,6 +24,24 @@ def stills(blocks: list[Block], name: str, quality: str = "h") -> list[Path]:
     """Each block as the video shows it, one image each."""
     images = []
     for number, block in enumerate(blocks, 1):
+        if block.video:
+            frame = EPISODES / "media" / "terminal" / f"{name}-{number:02}.png"
+            frame.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-1", "-i", str(block.video),
+                            "-update", "1", str(frame)], check=True)
+            size = {"l": (854, 480), "m": (1280, 720), "h": (1920, 1080), "k": (3840, 2160)}[quality]
+            with Image.open(frame) as source:
+                still = ImageOps.pad(source.convert("RGB"), size, color="white")
+            draw = ImageDraw.Draw(still)
+            font_size = max(10, round(20 * size[0] / 1920))
+            label = str(number)
+            box = draw.textbbox((0, 0), label, font_size=font_size)
+            x, y = size[0] - (box[2] - box[0]) - 8, size[1] - font_size - 8
+            draw.rectangle((x - 4, y - 2, size[0], size[1]), fill="white")
+            draw.text((x, y), label, fill="#081421", font_size=font_size)
+            still.save(frame)
+            images.append(frame)
+            continue
 
         class Slide(Scene):
             def construct(self) -> None:

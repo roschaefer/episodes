@@ -44,3 +44,11 @@ def test_failed_build_waits_for_a_source_change_then_retries(tmp_path, monkeypat
         watch.watch(["render"], [tmp_path])
     assert calls == [["render"], ["render"]]
     assert sleeps == 3
+
+
+def test_a_manifest_can_be_watched_without_watching_all_generated_media(tmp_path):
+    manifest = tmp_path / "examples.toml"
+    manifest.write_text('[demo]\nsource = "example.md"\n')
+    before = watch.snapshot([manifest])
+    manifest.write_text('[demo]\nsource = "changed.md"\n')
+    assert watch.snapshot([manifest]) != before

@@ -1,0 +1,140 @@
+from pathlib import Path
+
+import pytest
+
+from examples import commands, example, expand_examples
+from post import EPISODES, EpisodeError
+from episode import parse
+from blog import post
+import recordings
+
+
+def fixture_example(tmp_path, body='$ echo "hello"\nhello'):
+    source = tmp_path / 'git-splice/docs/example.md'
+    source.parent.mkdir(parents=True)
+    source.write_text(f'<!-- example: demo -->\n```scrut\n{body}\n```\n<!-- /example -->\n')
+    (tmp_path / 'examples.toml').write_text('[demo]\nsource = "git-splice/docs/example.md"\n')
+    return source
+
+
+def test_blog_and_video_expansion_share_tested_output_but_only_video_keeps_the_id(tmp_path):
+    fixture_example(tmp_path)
+    reference = '<!-- example: demo -->'
+    assert expand_examples(reference, root=tmp_path) == '```console\n$ echo "hello"\nhello\n```'
+    assert expand_examples(reference, root=tmp_path, metadata=True).startswith('```console example=demo\n')
+
+
+def test_missing_or_duplicated_regions_fail_instead_of_silently_using_stale_code(tmp_path):
+    source = fixture_example(tmp_path)
+    source.write_text(source.read_text() * 2)
+    with pytest.raises(EpisodeError, match='exactly one'):
+        example('demo', tmp_path)
+    source.write_text('The example was removed.\n')
+    with pytest.raises(EpisodeError, match='exactly one'):
+        example('demo', tmp_path)
+
+
+def test_unknown_examples_report_the_name(tmp_path):
+    fixture_example(tmp_path)
+    with pytest.raises(EpisodeError, match='unknown example: typo'):
+        example('typo', tmp_path)
+
+
+def test_tapes_type_commands_and_continuations_without_typing_expected_output():
+    body = '$ printf "%s" \\\n>   "hello"\nhello\n$ git status\n[0]'
+    assert commands(body) == ['printf "%s" \\\n  "hello"', 'git status']
+
+
+@pytest.mark.parametrize('name,folder', [('subtree-add', '02-git-subtree'), ('submodule-add', '01-git-submodules'), ('submodule-status', '01-git-submodules')])
+@pytest.mark.parametrize('lang', ['de', 'en'])
+def test_both_languages_use_the_same_documentation_example_in_posts_and_slides(name, folder, lang):
+    source = EPISODES / folder / f'{lang}.md'
+    block, = [block for block in parse(source) if block.example == name]
+    assert block.content == example(name)
+    text = post(source, 'episodes', 1, '/images', {})
+    assert f'```console\n{example(name)}\n```' in text
+    assert '<!-- example:' not in text
+
+
+def test_a_changed_example_refreshes_the_recording_and_a_failed_render_keeps_the_old_video(tmp_path, monkeypatch):
+    import subprocess
+
+    monkeypatch.setattr(recordings, 'EPISODES', tmp_path)
+    directory = tmp_path / 'talks/recordings'
+    directory.mkdir(parents=True)
+    monkeypatch.setattr(recordings, 'RECORDINGS', directory)
+    (directory / 'terminal.tape').write_text('Set Shell bash\n')
+    for name in ['comparison-shell.sh', 'terminal.fish']:
+        (directory / name).write_text('setup')
+    setup = tmp_path / 'git-splice/docs/05-comparisons/scrut-setup.sh'
+    setup.parent.mkdir(parents=True)
+    setup.write_text('setup')
+    body = ['$ echo first\nfirst']
+    monkeypatch.setattr(recordings, 'example', lambda name: body[0])
+    monkeypatch.setattr(recordings, 'example_config', lambda name: {})
+    calls = []
+
+    def render(args, **kwargs):
+        calls.append(args)
+        (tmp_path / 'media/recordings/demo/demo.mp4').write_bytes(b'new recording')
+
+    monkeypatch.setattr(recordings.subprocess, 'run', render)
+    video = recordings.recording('demo')
+    original_mtime = (directory / 'demo.tape').stat().st_mtime_ns
+    recordings.recording('demo')
+    assert (directory / 'demo.tape').stat().st_mtime_ns == original_mtime
+    assert len(calls) == 1
+    body[0] = '$ echo changed\nchanged'
+    recordings.recording('demo')
+    assert len(calls) == 2
+    assert 'Type `echo changed`' in (directory / 'demo.tape').read_text()
+    body[0] = '$ false\n[1]'
+
+    def fail(*args, **kwargs):
+        raise subprocess.CalledProcessError(1, args[0])
+
+    monkeypatch.setattr(recordings.subprocess, 'run', fail)
+    with pytest.raises(subprocess.CalledProcessError):
+        recordings.recording('demo')
+    assert video.read_bytes() == b'new recording'
+
+
+def test_multiple_scrut_cases_become_one_visible_example(tmp_path):
+    source = fixture_example(tmp_path)
+    source.write_text(source.read_text().replace('hello\n```', 'hello\n```\n\n```scrut\n$ echo next\nnext\n```'))
+    assert example('demo', tmp_path) == '$ echo "hello"\nhello\n$ echo next\nnext'
+
+
+def test_a_region_with_prose_is_rejected_instead_of_typing_it_as_code(tmp_path):
+    source = fixture_example(tmp_path)
+    source.write_text(source.read_text().replace('<!-- /example -->', 'Some prose.\n<!-- /example -->'))
+    with pytest.raises(EpisodeError, match='only scrut blocks'):
+        example('demo', tmp_path)
+
+
+def test_a_talk_automatically_attaches_the_recordings_to_the_named_examples(tmp_path, monkeypatch):
+    import talk
+
+    plan = tmp_path / 'talk.toml'
+    plan.write_text('[title]\nde = "Examples"\n[[part]]\nepisode = "01-git-submodules"\n[[part]]\nepisode = "02-git-subtree"\n')
+    names = []
+
+    def recorded(name):
+        names.append(name)
+        return tmp_path / f'{name}.mp4'
+
+    monkeypatch.setattr(talk, 'record_example', recorded)
+    blocks = talk.talk_blocks(plan, 'de')
+    assert names == ['submodule-add', 'submodule-status', 'subtree-add']
+    assert [block.video.name for block in blocks if block.video] == ['submodule-add.mp4', 'submodule-status.mp4', 'subtree-add.mp4']
+
+
+def test_the_status_recording_prepares_the_submodule_hidden_and_uses_large_type():
+    content = recordings.tape('submodule-status')
+    hidden, visible = content.split('Show\n', 1)
+    assert 'Set FontSize 48' in hidden
+    assert 'Type@1ms `git submodule add' in hidden
+    assert 'Type@1ms `git commit' in hidden
+    assert 'Type `echo "fix" >>vendor/lib/src/parse.txt`' in visible
+    assert 'Type `git status --short`' in visible
+    assert 'git submodule add' not in visible

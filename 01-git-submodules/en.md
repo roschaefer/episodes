@@ -19,6 +19,8 @@ DESCRIPTION
 
 "Submodule" – that sounds like the right concept. But unfortunately, using them is quite error-prone. Let's have a look at why.
 
+## Run the examples yourself
+
 So let's build an example:
 
 ```console
@@ -32,12 +34,9 @@ By the way: you can run the example yourself. These commands open a sandbox with
 
 The example builds a monorepo and another repository with 30 commits.
 
-Then we add the other repository to the monorepo as a submodule, and commit it. These two commands write to six places in total:
+Then we add the other repository to the monorepo as a submodule and commit it. That writes to six places in total. We then inspect the gitlink and the committed `.gitmodules`:
 
-```console
-git submodule add https://git.example.com/lib.git vendor/lib
-git commit -m "add lib as a submodule"
-```
+<!-- example: submodule-add -->
 
 ## Where a submodule keeps its state
 
@@ -62,18 +61,9 @@ Cohesion is a term from software design. Robert C. Martin put it as the Common C
 
 Because the monorepo stores only the submodule's commit ID, it doesn't see the submodule's files. Say I change one file inside the submodule and one outside it:
 
-```console
-echo "fix" >>vendor/lib/src/parse.txt
-echo "call parse()" >>app/main.txt
-```
+<!-- example: submodule-status -->
 
-Then `git status` doesn't even show me the changes inside the submodule. It only tells me that the pointer to the submodule changed:
-
-```console
-$ git status --short
- M app/main.txt
- m vendor/lib
-```
+`git status` shows the changed file in the monorepo, but only the folder of the submodule. It does not show which file changed inside it.
 
 For this one change I need two commits in two repositories. First the bugfix *f* in the submodule, then *b* in the monorepo, which records nothing but the new pointer to *f*:
 

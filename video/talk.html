@@ -11,6 +11,8 @@
   .reveal { font: 24px/1.4 system-ui, sans-serif; color: #081421; }
   .reveal .slides > section { padding: 0; height: 100%; }
   .reveal .slides img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .reveal .slides video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .video-number { position: absolute; bottom: 8px; right: 12px; background: white; padding: 0 5px; font-size: 20px; }
   #overview { width: 100vw; height: 100dvh; max-width: none; max-height: none;
     margin: 0; padding: 16px; border: 0; box-sizing: border-box;
     background: #1b2330; color: #e8edf3; font: 16px/1.4 system-ui, sans-serif; }
@@ -54,9 +56,24 @@ for (const [index, slide] of DECK.slides.entries()) {
   notes.className = "notes";
   notes.replaceChildren(...slide.notes.map((paragraph) =>
     Object.assign(document.createElement("p"), { textContent: paragraph })));
-  section.append(image, notes);
+  if (slide.video) {
+    const video = Object.assign(document.createElement("video"), {
+      src: slide.video, poster: slide.image, controls: true,
+      muted: true, playsInline: true, preload: "none",
+    });
+    video.setAttribute("aria-label", image.alt);
+    const number = Object.assign(document.createElement("span"), {
+      className: "video-number", textContent: index + 1,
+    });
+    section.append(video, number, notes);
+  } else {
+    section.append(image, notes);
+  }
   slides.append(section);
 }
+Reveal.on("slidechanged", (event) => {
+  event.previousSlide?.querySelectorAll("video").forEach((video) => video.pause());
+});
 const overview = document.querySelector("#overview");
 const previews = document.querySelector("#previews");
 const previewSize = document.querySelector("#preview-size");
@@ -112,6 +129,17 @@ Reveal.initialize({
   slideNumber: false,
   transition: "none",
   plugins: [RevealNotes],
+}).then(() => {
+  Reveal.addKeyBinding({ keyCode: 75, key: "K", description: "Play/pause slide video" }, () => {
+    if (overview.open || Reveal.isPaused()) return;
+    const video = Reveal.getCurrentSlide()?.querySelector("video");
+    if (!video) return;
+    if (video.paused) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  });
 });
 </script>
 </body>

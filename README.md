@@ -220,8 +220,8 @@ the title slide doesn't link, e.g. episode 01's sandbox. The video
 shows it small, by its QR code, not as code; the post leaves it out, as
 its prose links there anyway.
 
-Code blocks are shown, not run. scrut checks that they behave as shown,
-in the git-splice docs they come from.
+Ordinary code blocks are shown, not run. Named examples below are also
+recorded with VHS; scrut checks their commands in the git-splice docs.
 
 Diagrams from draw.io work, but `video/episode.py` has to strip their CSS
 and turn their text into paths with Inkscape first.
@@ -230,3 +230,58 @@ The recipes run in the dev shell, `nix develop`, which has
 everything uv doesn't install: ffmpeg, Inkscape, SoX, the diagrams' font,
 Piper's English and German voices, and the libraries the Python packages
 build against.
+
+### Shared documentation examples and terminal recordings
+
+Three examples, `submodule-add`, `subtree-add` and `submodule-status`, share their code
+and expected output between the tested documentation, both languages of
+the blog posts, and the slides. `examples.toml` names their docs pages.
+In each page, markers enclose the complete example's scrut blocks:
+
+````markdown
+<!-- example: submodule-add -->
+```scrut
+$ git status --short
+```
+<!-- /example -->
+````
+
+An episode includes the example in place of its own code block:
+
+```markdown
+<!-- example: submodule-add -->
+```
+
+The blog build expands that reference to an ordinary `console` block.
+The slide parser preserves its name so the talk can attach the recording.
+Edit commands and expected output in the documentation, not in generated
+tapes or posts. Scrut still needs a separate fenced block for each command;
+the post and slide combine these blocks into one visible example.
+
+`just terminal-record` generates and records the VHS tapes; pass an
+example name to record only that example. `just talk 30-minutes de`
+also records missing or stale examples automatically before rendering.
+The fingerprint includes the commands, expected output, theme and setup.
+Unchanged recordings are reused; a failed render preserves the last video.
+Blog builds do not run VHS.
+
+The examples start in the comparisons' common setup, built in a temporary
+directory by `talks/recordings/comparison-shell.sh`. An example's `prepare`
+list names other examples whose commands run hidden first; `submodule-status`
+uses `submodule-add`. This does not replay arbitrary earlier sections.
+The shared `terminal.tape` uses 48-pixel text at 1920 × 1080 and a white
+theme. An optional `font_size` can override this per example.
+`terminal.fish` sets highlighting and the prompt.
+The per-example `.tape`, `.mp4` and `.sha256` files are generated artifacts.
+The tape generator currently rejects commands containing literal backticks.
+
+HTML bundles each video for offline use. Press **K** to play or pause the
+current slide's video, or use its playback controls. Playback starts
+manually and pauses when leaving the slide. PDF slides and overview
+thumbnails show its final frame. Notes and numbering remain available.
+The idea and original Subtree recording came from the `vhs-tapes` branch,
+commit `6a2315c1`.
+
+An independently recorded video can still be attached in a talk plan with
+`[[part.recording]]`, `code` matching exactly one episode code block, and
+`video` pointing to a file relative to the plan.
