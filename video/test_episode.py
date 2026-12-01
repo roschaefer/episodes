@@ -38,8 +38,9 @@ def blocks(tmp_path: Path):
     return parse(post)
 
 
-def test_every_heading_diagram_and_code_block_starts_a_block(tmp_path):
-    assert [block.kind for block in blocks(tmp_path)] == ["title", "heading", "code", "image"]
+def test_every_diagram_and_code_block_starts_a_block_under_the_heading_before_it(tmp_path):
+    assert [(block.kind, block.heading) for block in blocks(tmp_path)] == [
+        ("title", None), ("code", "A heading"), ("image", None)]
 
 
 def test_the_intro_plays_over_a_title_card_with_the_post_title(tmp_path):
@@ -49,9 +50,10 @@ def test_the_intro_plays_over_a_title_card_with_the_post_title(tmp_path):
 
 
 def test_each_paragraph_up_to_the_next_block_is_one_voiceover(tmp_path):
-    code = blocks(tmp_path)[2]
+    code = blocks(tmp_path)[1]
     assert code.content == "$ git status --short\n M app/main.txt"
     assert code.narration == [
+        "Read over the heading.",
         "First paragraph about the output. Still the first paragraph.",
         "Second paragraph.",
     ]
@@ -61,7 +63,7 @@ def test_a_paragraph_ending_in_a_colon_plays_over_the_block_it_introduces(tmp_pa
     post = tmp_path / "example" / "en.md"
     post.parent.mkdir()
     post.write_text(POST.replace("Second paragraph.", "Second paragraph.\n\nThe diagram shows:"))
-    code, image = parse(post)[2:]
+    code, image = parse(post)[1:]
     assert code.narration[-1] == "Second paragraph."
     assert image.narration == ["The diagram shows:", "Read over the diagram."]
 
@@ -70,9 +72,9 @@ def test_a_colon_introduces_only_the_next_block(tmp_path):
     post = tmp_path / "example" / "en.md"
     post.parent.mkdir()
     post.write_text(POST.replace("Read over the heading.", "Read over the heading.\n\nThe output:\n\nIt changed."))
-    heading, code = parse(post)[1:3]
-    assert heading.narration == ["Read over the heading.", "The output:", "It changed."]
-    assert code.narration[0] == "First paragraph about the output. Still the first paragraph."
+    code, image = parse(post)[1:]
+    assert code.narration[:4] == ["Read over the heading.", "The output:", "It changed.", "First paragraph about the output. Still the first paragraph."]
+    assert image.narration == ["Read over the diagram."]
 
 
 def test_a_block_introduced_by_a_colon_keeps_it_when_the_next_block_follows_directly(tmp_path):
@@ -87,7 +89,7 @@ def test_a_block_introduced_by_a_colon_keeps_it_when_the_next_block_follows_dire
 
 
 def test_diagram_paths_are_relative_to_the_post(tmp_path):
-    assert blocks(tmp_path)[3].content == str(tmp_path / "diagram.svg")
+    assert blocks(tmp_path)[2].content == str(tmp_path / "diagram.svg")
 
 
 def test_the_video_ends_asking_the_viewer_its_question(tmp_path):
@@ -167,7 +169,7 @@ def test_a_photo_shows_as_it_is_and_fills_the_width_like_a_diagram(tmp_path, mod
     from PIL import Image
 
     photo = tmp_path / "photo.png"
-    Image.new(mode, (40, 20)).save(photo)
+    Image.new(mode, (40, 10)).save(photo)
     slide = framed(Block("image", str(photo)))
     assert slide.width == pytest.approx(12)
     Scene().camera.capture_mobject(slide)
@@ -230,9 +232,24 @@ def test_a_heading_with_nothing_said_over_it_heads_the_block_its_next_paragraph_
     assert heading.get_bottom()[1] > drawn.get_top()[1]
 
 
-def test_a_heading_with_something_said_over_it_keeps_its_own_slide(tmp_path):
-    title, heading, code, *_ = blocks(tmp_path)
-    assert (heading.kind, code.kind, code.heading) == ("heading", "code", None)
+def test_what_is_said_over_a_heading_plays_first_over_the_block_it_heads(tmp_path):
+    _, code, _ = blocks(tmp_path)
+    assert (code.heading, code.narration[0]) == ("A heading", "Read over the heading.")
+
+
+def test_a_heading_without_a_diagram_or_code_block_after_it_stands_where_headings_stand(tmp_path):
+    alone = framed(Block("heading", "Exp", ["Said over it."]))
+    headed, _ = framed(Block("code", "git status", heading="Exp"))
+    assert alone.get_top()[1] == pytest.approx(headed.get_top()[1])
+
+
+@pytest.mark.parametrize("kind, content", [("code", "git status"), ("image", "../diagram.svg")])
+def test_code_and_diagrams_without_a_heading_hang_from_the_same_line_as_with_one(tmp_path, kind, content):
+    if kind == "image":
+        content = str(tmp_path / "diagram.svg")
+        (tmp_path / "diagram.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="10"><rect width="40" height="10"/></svg>')
+    _, headed = framed(Block("code", "git status", heading="Example"))
+    assert framed(Block(kind, content)).get_top()[1] == pytest.approx(headed.get_top()[1])
 
 
 def test_no_block_of_an_episode_is_silent_but_a_code_block_whose_next_paragraph_introduces_another_is(tmp_path):
@@ -283,13 +300,13 @@ def test_a_heading_too_wide_for_one_line_wraps_at_the_same_font_size_and_baselin
     assert long.get_top()[1] <= 3.5
 
 
-@pytest.mark.parametrize("text", ["Problem 1: Eine Bibliothek vendoren", "Problem 1: Ein öffentlicher Ordner im privaten Monorepo"])
-def test_a_heading_breaks_after_a_colon(text):
-    assert wrapped(text)[0] == "Problem 1:"
+def test_a_heading_that_fits_on_one_line_stays_on_one():
+    assert wrapped("Problem 2: Eine Bibliothek vendoren") == ["Problem 2: Eine Bibliothek vendoren"]
 
 
-def test_a_colon_without_a_space_after_it_does_not_break_a_heading():
-    assert wrapped("git splice push --remote=origin:main") == ["git splice push --remote=origin:main"]
+def test_a_long_heading_breaks_into_lines_of_about_the_same_width():
+    first, second = wrapped("Problem 1: Ein öffentlicher Ordner im privaten Monorepo")
+    assert (first, second) == ("Problem 1: Ein öffentlicher", "Ordner im privaten Monorepo")
 
 
 def test_a_reference_below_the_content_keeps_the_heading_in_its_fixed_area():

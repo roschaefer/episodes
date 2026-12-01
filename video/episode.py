@@ -15,6 +15,8 @@ import os
 import re
 import subprocess
 import sys
+from functools import cache
+from itertools import combinations
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -45,8 +47,9 @@ FRAME_WIDTH = 13
 FRAME_HEIGHT = 7
 # Slides with a heading share one layout: the heading stands on the bottom
 # of its area, the content hangs from the top of its own, so both stay put
-# from slide to slide, whatever their size. A heading too wide for one
-# line wraps, keeping its font size; its area has room for HEADING_LINES.
+# from slide to slide, whatever their size; code and diagrams without a
+# heading hang from the same line. A heading too wide for one line wraps,
+# keeping its font size; its area has room for HEADING_LINES.
 HEADING_LINES = 2
 HEADING_LINE_PITCH = 0.65
 HEADING_BOTTOM = FRAME_HEIGHT / 2 - 0.8 - (HEADING_LINES - 1) * HEADING_LINE_PITCH
@@ -130,13 +133,15 @@ def parse(path: Path) -> list[Block]:
 
 
 def with_headings(blocks: list[Block]) -> list[Block]:
-    """A heading with nothing said over it, because the paragraph after it
-    introduces a diagram or code block, heads that block: no silent slide."""
+    """A heading followed by a diagram or code block heads that block, and
+    what I say over the heading comes first: no slide is just a heading."""
     headed: list[Block] = []
     for block in blocks:
         previous = headed[-1] if headed else None
-        if previous and previous.kind == "heading" and not previous.narration and block.kind in ("code", "image"):
-            block.heading = headed.pop().content
+        if previous and previous.kind == "heading" and block.kind in ("code", "image"):
+            headed.pop()
+            block.heading = previous.content
+            block.narration[:0] = previous.narration
         headed.append(block)
     return headed
 
@@ -321,11 +326,12 @@ def with_link(block: Block, mobject: Mobject) -> Mobject:
     corner.to_corner(DOWN + RIGHT, buff=0.6)
     top, bottom = config.frame_height / 2 - 0.3, corner.get_top()[1] + 0.3
     content = mobject[1] if block.heading else mobject
-    if block.heading:
+    hangs = block.kind in ("code", "image")
+    if hangs:
         top = CONTENT_TOP
     if content.height > top - bottom:
         content.scale_to_fit_height(top - bottom)
-    if block.heading:
+    if hangs:
         content.move_to([0, top - content.height / 2, 0])
     else:
         content.move_to([0, (top + bottom) / 2, 0])
@@ -375,6 +381,11 @@ def still_to_show(shown_for: float) -> float:
     return max(0, MIN_BLOCK_SECONDS - shown_for)
 
 
+@cache
+def heading_width(text: str) -> float:
+    return heading_line(text).width
+
+
 def heading_line(text: str) -> Mobject:
     """One line of a heading, with a trailing bar as deep as any descender,
     so every line measures the same below its baseline."""
@@ -382,19 +393,20 @@ def heading_line(text: str) -> Mobject:
 
 
 def wrapped(text: str) -> list[str]:
-    """The heading's words, as many on each line as fit the frame's width;
-    a colon ends its line, so "Problem 1:" stands above what it introduces."""
-    lines: list[str] = []
-    for part in re.split(r"(?<=:) +", text):
-        lines.append("")
-        for word in part.split():
-            if lines[-1] and heading_line(f"{lines[-1]} {word}").width <= FRAME_WIDTH:
-                lines[-1] += f" {word}"
-            elif lines[-1]:
-                lines.append(word)
-            else:
-                lines[-1] = word
-    return lines
+    """The heading in as few lines as fit the frame's width, balanced so
+    they are as even as can be: the heading fills a rectangle."""
+    words = text.split()
+    for count in range(1, len(words) + 1):
+        candidates = []
+        for breaks in combinations(range(1, len(words)), count - 1):
+            bounds = zip((0, *breaks), (*breaks, len(words)))
+            lines = [" ".join(words[start:end]) for start, end in bounds]
+            widths = [heading_width(line) for line in lines]
+            if max(widths) <= FRAME_WIDTH:
+                candidates.append((max(widths), max(widths) - min(widths), lines))
+        if candidates:
+            return min(candidates)[2]
+    return words
 
 
 def heading(text: str) -> Mobject:
@@ -415,17 +427,22 @@ def heading(text: str) -> Mobject:
 
 def framed(block: Block) -> Mobject:
     """The block's visual, sized to fit the frame. Code keeps its font size,
-    so every block reads the same, unless it doesn't fit."""
+    so every block reads the same, unless it doesn't fit. Headings, code and
+    diagrams keep to their areas; title and closing cards are centred."""
+    if block.kind == "heading":
+        return heading(block.content)
     mobject = drawing(block)
     if block.kind == "image":
         mobject.scale_to_fit_width(12)
-    content_height = CONTENT_TOP + FRAME_HEIGHT / 2 if block.heading else FRAME_HEIGHT
+    hangs = block.kind in ("code", "image")
+    content_height = CONTENT_TOP + FRAME_HEIGHT / 2 if hangs else FRAME_HEIGHT
     if mobject.width > FRAME_WIDTH or mobject.height > content_height:
         if block.kind == "code" and drawing(Block("code", "\n".join(written(shown_code(block))))).width > FRAME_WIDTH:
             print(f"A code block doesn't fit the frame and shrinks; shorten its lines:\n{block.content}", file=sys.stderr)
         mobject.scale(min(FRAME_WIDTH / mobject.width, content_height / mobject.height))
-    if block.heading:
+    if hangs:
         mobject.move_to([0, CONTENT_TOP - mobject.height / 2, 0])
+    if block.heading:
         mobject = Group(heading(block.heading), mobject)
     return with_link(block, mobject)
 
