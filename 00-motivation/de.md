@@ -17,7 +17,7 @@ monorepo/
 
 Wenn ein Monorepo möglich ist, ist es fast immer die beste Wahl. Es hält die Komplexität gering, und viele Probleme verschwinden von selbst. Mehrere Projekte leben problemlos im selben Repository, und alle Teams haben Zugriff auf alle Projekte. Aber es gibt Situationen, in denen das leider nicht geht.
 
-## Ein öffentlicher Ordner in einem privaten Monorepo
+## Problem 1: Ein öffentlicher Ordner im privaten Monorepo
 
 ```text
 monorepo/                privat
@@ -29,7 +29,7 @@ Ich mache zum Beispiel "Plain Text Accounting": Meine Buchhaltung liegt im selbe
 
 Den Quellcode einmalig auf GitHub zu veröffentlichen, reicht nicht. Leute eröffnen Issues und Pull Requests, ein Bot aktualisiert die Abhängigkeiten. Diese Commits müssen zurück ins Monorepo, wo ich weiter an den Werkzeugen arbeite, neben allem anderen.
 
-## Eine Bibliothek vendoren
+## Problem 2: Eine Bibliothek vendoren
 
 ```text
 monorepo/
@@ -42,7 +42,7 @@ Andersherum: Meine App nutzt eine Bibliothek, die jemand anderes pflegt. Ich fin
 
 Dann soll der Bugfix upstream. Das Repository der Bibliothek gehört mir nicht, also muss der Bugfix zuerst auf einen Branch in meinem Fork, als Commit der Bibliothek ohne den Code meiner App. Von dort kann ich einen Pull Request eröffnen.
 
-## Getrennte CI-Pipelines
+## Problem 3: Getrennte CI-Pipelines
 
 ```text
 company/
@@ -53,11 +53,13 @@ company/
 
 Einige Freunde von mir arbeiten in großen Unternehmen mit vielen Teams. Sie wollen nicht in einem Monorepo arbeiten, weil sie getrennte CI-Pipelines haben wollen. Würde das ganze Unternehmen in einem Monorepo arbeiten, gäbe das ein ziemliches Durcheinander, und die Teams würden sich in der CI gegenseitig blockieren.
 
-## Dreimal dasselbe Problem
+## Problemursache: Git versioniert ganze Repositories
 
 ```text
 monorepo/
 └── project/      <-->   project.git
 ```
+
+Die Ursache ist in allen drei Fällen dieselbe: Git versioniert immer das ganze Repository. Die Grenze des Repositories stimmt aber nicht immer mit der Grenze des Projekts überein, das ich unabhängig synchronisieren möchte.
 
 In allen drei Fällen hätte ich am liebsten das Beste aus beiden Welten: Ich kann im Monorepo arbeiten oder im Repository des einzelnen Projekts, und die Änderungen fließen in beide Richtungen.
