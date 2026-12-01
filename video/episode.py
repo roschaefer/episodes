@@ -57,6 +57,7 @@ class Block:
     # A page to read on, shown small by its QR code: on the title slide,
     # the docs chapter the episode goes with.
     address: str | None = None
+    author: str | None = None
 
 
 def spoken(markdown: str) -> str:
@@ -322,7 +323,10 @@ def with_link(block: Block, mobject: Mobject) -> Mobject:
 
 def drawing(block: Block) -> Mobject:
     if block.kind == "title":
-        return Text(block.content, color="#081421", font_size=56)
+        title = Text(block.content, color="#081421", font_size=56)
+        if block.author:
+            return VGroup(title, Text(block.author, color="#5d7189", font_size=28)).arrange(DOWN, buff=0.6)
+        return title
     if block.kind == "heading":
         return Text(block.content, color="#0a6b9c", font_size=44)
     if block.kind == "docs":

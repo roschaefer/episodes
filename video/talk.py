@@ -42,14 +42,17 @@ def live(blocks: list[Block]) -> list[Block]:
 
 
 def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]:
-    """The talk's slides: a part without an episode yet shows its title."""
+    """The talk's visuals, with notes and optional live-demo commands."""
     plan = tomllib.loads(talk.read_text())
-    blocks = [Block("title", plan["title"][lang])]
+    blocks = [Block("title", plan["title"][lang], author=plan.get("author"))]
     for part in plan["part"]:
         if "episode" in part:
             blocks += live(parse(find_episode(part["episode"], episodes) / f"{lang}.md"))
-        else:
-            blocks.append(Block("title", part["title"], [part["about"]] if "about" in part else []))
+        elif "code" in part:
+            title = part["title"]
+            if isinstance(title, dict):
+                title = title[lang]
+            blocks.append(Block("code", part["code"], [part["about"]] if "about" in part else [], heading=title))
     blocks.append(Block("docs", f"{plan['title'][lang]}\n{QUESTIONS[lang]}\n{DOCS_SITE}"))
     return blocks
 

@@ -160,14 +160,15 @@ them: `just slides <id> <lang>` writes `media/slides/<nn>-<id>-<lang>.pdf`,
 at 13.33 by 7.5 inches, the size of a widescreen slide. Slide numbers are
 rendered into each image, so they also appear in PDFs and the HTML viewer.
 
-A talk, `talks/<talk>.toml`, is a list of parts, each an episode (or, until
-it's written, a title), with its minutes. `just talk <talk> <lang>` writes
+A talk, `talks/<talk>.toml`, has an optional author and a list of parts,
+each an episode or a live demo with commands in `code` and a localized
+`title`, with its minutes. Parts without visual content add no slide. `just talk <talk> <lang>` writes
 `media/talks/<talk>-<lang>.pdf`: a cover with the talk's title, each
 episode's slides, and one closing slide for questions. In a room, an
 episode's title cards and standalone headings are folded into the next
 code example or image, with their narration preserved in the speaker notes.
 Closing narration stays with the last visual; questions for the comments
-are omitted. The talk keeps its opening cover and live-demo placeholders.
+are omitted. The opening cover includes the author; live demos show their commands.
 Beside the PDF, `media/talks/<talk>-<lang>/index.html` has the same
 slides as a web page that needs nothing but a browser, offline too. Open
 it, move the window to the projector and make it full screen (`F`).

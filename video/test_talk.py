@@ -26,6 +26,8 @@ The command.
 """
 
 TALK = """
+author = "Robert Schäfer"
+
 [title]
 en = "git-splice"
 
@@ -34,7 +36,8 @@ episode = "04-splicing"
 minutes = 2
 
 [[part]]
-title = "Package managers"
+title = { en = "Package managers", de = "Paketmanager" }
+code = "npm install"
 about = "reference versus containment"
 minutes = 2
 """
@@ -50,19 +53,20 @@ def talk(tmp_path: Path) -> Path:
 def test_a_talk_opens_on_its_title_and_closes_on_questions_with_the_docs_site(tmp_path):
     blocks = talk_blocks(talk(tmp_path), "en", tmp_path)
     assert (blocks[0].kind, blocks[0].content) == ("title", "git-splice")
+    assert blocks[0].author == "Robert Schäfer"
     assert (blocks[-1].kind, blocks[-1].content) == ("docs", "git-splice\nQuestions?\nroschaefer.github.io/git-splice")
 
 
 def test_an_episode_in_a_talk_shows_code_with_its_intro_as_notes(tmp_path):
     blocks = talk_blocks(talk(tmp_path), "en", tmp_path)
     assert (blocks[1].kind, blocks[1].content, blocks[1].heading) == ("code", "git splice", "Example")
-    assert [block.kind for block in blocks] == ["title", "code", "title", "docs"]
+    assert [block.kind for block in blocks] == ["title", "code", "code", "docs"]
     assert not any("comments" in block.content for block in blocks)
 
 
-def test_a_part_without_an_episode_yet_shows_its_title(tmp_path):
+def test_a_live_demo_shows_commands_under_its_title(tmp_path):
     blocks = talk_blocks(talk(tmp_path), "en", tmp_path)
-    assert (blocks[2].kind, blocks[2].content) == ("title", "Package managers")
+    assert (blocks[2].kind, blocks[2].content, blocks[2].heading) == ("code", "npm install", "Package managers")
 
 
 def deck_data(index: Path) -> dict:
@@ -113,3 +117,9 @@ def test_headings_between_visuals_introduce_the_next_visual():
     assert slides[0].narration == ["First"]
     assert slides[1].heading == "Next example"
     assert slides[1].narration == ["Transition", "Second"]
+
+
+def test_a_part_without_visual_content_adds_no_title_only_slide(tmp_path):
+    path = talk(tmp_path)
+    path.write_text(path.read_text().replace('code = "npm install"', ''))
+    assert [block.kind for block in talk_blocks(path, "en", tmp_path)] == ["title", "code", "docs"]
