@@ -27,6 +27,10 @@ slides id lang="en" quality="h":
 talk name lang="en" quality="h":
     {{shell}} 'uv run python video/talk.py {{name}} {{lang}} {{quality}}'
 
+# Serve generated talks locally for Reveal.js speaker view (http://localhost:8000/<talk>-<lang>/)
+talk-serve port="8000":
+    {{shell}} 'uv run python -m http.server {{port}} --bind 127.0.0.1 --directory media/talks'
+
 # Rebuild the talk's PDF and HTML on source changes; low quality for fast previews
 talk-watch name lang="en" quality="l":
     {{shell}} 'uv run python video/watch.py talk {{name}} {{lang}} {{quality}}'

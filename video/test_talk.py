@@ -86,6 +86,8 @@ def test_the_deck_has_each_slide_with_what_i_say_over_it_as_notes(tmp_path):
     assert (tmp_path / "deck" / "04.png").read_bytes() == b"png"
     assert slides[1]["notes"] == ["The intro.", "An explanation.", "The command."]
     assert slides[2]["notes"] == ["reference versus containment"]
+    for asset in ["LICENSE", "dist/reset.css", "dist/reveal.css", "dist/reveal.js", "dist/plugin/notes.js"]:
+        assert (index.parent / "reveal.js" / asset).is_file()
 
 
 def test_notes_cannot_end_the_decks_script_early(tmp_path):
@@ -93,7 +95,7 @@ def test_notes_cannot_end_the_decks_script_early(tmp_path):
     image.write_bytes(b"png")
     index = deck([Block("title", "x", ["a </script> in the notes"])], [image], tmp_path / "deck", "a <b> title", "en")
     page = index.read_text()
-    assert page.count("</script>") == 1
+    assert page.count("</script>") == 3
     assert "<title>a &lt;b&gt; title</title>" in page
     assert deck_data(index)["slides"][0]["notes"] == ["a </script> in the notes"]
 

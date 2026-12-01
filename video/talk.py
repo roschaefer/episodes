@@ -58,6 +58,7 @@ def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]
 
 
 TEMPLATE = Path(__file__).with_name("talk.html")
+REVEAL = Path(__file__).with_name("vendor") / "reveal.js"
 
 
 def deck(blocks: list[Block], images: list[Path], out: Path, title: str, lang: str) -> Path:
@@ -65,6 +66,7 @@ def deck(blocks: list[Block], images: list[Path], out: Path, title: str, lang: s
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
+    shutil.copytree(REVEAL, out / "reveal.js")
     slides = []
     for number, (block, image) in enumerate(zip(blocks, images, strict=True), 1):
         name = f"{number:02}{image.suffix}"

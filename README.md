@@ -138,6 +138,7 @@ just video <id> en l silence # silence as long as reading the text takes
 just record <id> de          # record each German paragraph not recorded yet, then render
 just slides <id> de          # the German slides, a PDF with one page per block
 just talk 30-minutes de      # the German slides of a talk in talks/, one PDF
+just talk-serve               # serve generated talks at http://localhost:8000/
 just talk-watch 30-minutes de # rebuild the talk's PDF and HTML on source changes
 just slides-watch 01 de      # rebuild an episode's PDF on source changes
 just video-test              # test how an episode becomes blocks and a post
@@ -170,11 +171,20 @@ code example or image, with their narration preserved in the speaker notes.
 Closing narration stays with the last visual; questions for the comments
 are omitted. The opening cover includes the author; live demos show their commands.
 Beside the PDF, `media/talks/<talk>-<lang>/index.html` has the same
-slides as a web page that needs nothing but a browser, offline too. Open
-it, move the window to the projector and make it full screen (`F`).
-`P` opens the presenter view in a second window: the slide, the next
-one, a clock, and what I say over the slide as notes. Both windows go
-on with the arrow keys, Space or a clicker, and stay on the same slide.
+slides as a Reveal.js presentation, with all assets bundled for offline use.
+Run `just talk-serve` and open `http://localhost:8000/<talk>-<lang>/`.
+The local server is required for speaker view; it needs no internet connection.
+Move the presentation window to the projector and press `F` for full screen.
+`S` opens speaker view with notes, the next slide, and a timer. Arrow keys,
+Space, or a clicker advance the presentation. Press `Esc` or `O` for a
+grid overview, and select a slide to jump to it. The grid fits the slides
+into the window; use Preview size for larger thumbnails or Fit all to reset. Press `?` for shortcuts.
+
+The viewer bundles Reveal.js 6.0.2 (MIT) from the npm `reveal.js` release in
+`video/vendor/reveal.js`, including its license. To update it, replace
+`dist/reset.css`, `dist/reveal.css`, `dist/reveal.js`, `dist/plugin/notes.js`,
+and `LICENSE` from a pinned release, then rebuild the talks. The PDF export
+continues to use the rendered slide images.
 
 To record, `just record <id> <lang>` shows
 each paragraph not recorded yet: press Enter, wait a second, speak, and

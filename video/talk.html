@@ -4,131 +4,115 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
+<link rel="stylesheet" href="reveal.js/dist/reset.css">
+<link rel="stylesheet" href="reveal.js/dist/reveal.css">
 <style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; }
-  body { font: 16px/1.4 system-ui, sans-serif; background: #fff; color: #081421; }
-  img { display: block; width: 100%; height: 100%; object-fit: contain; }
-
-  /* The audience sees the slide and nothing else. */
-  .audience { background: #fff; cursor: none; }
-  .audience #stage { position: fixed; inset: 0; }
-  .audience .presenter-only { display: none; }
-
-  /* The presenter sees the slide, the next one, the time and the notes. */
-  .presenter { background: #1b2330; color: #e8edf3; }
-  .presenter #stage { display: none; }
-  .presenter .presenter-only {
-    display: grid; height: 100%; gap: 16px; padding: 16px;
-    grid-template-columns: 3fr 2fr; grid-template-rows: auto 1fr;
-    grid-template-areas: "current side" "notes notes";
-  }
-  .frame { background: #fff; border-radius: 4px; overflow: hidden; aspect-ratio: 16 / 9; }
-  #current { grid-area: current; }
-  #side { grid-area: side; display: flex; flex-direction: column; gap: 16px; }
-  #next { opacity: 0.85; }
-  #next.end { visibility: hidden; }
-  .label { color: #8a9bb0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; }
-  #clock { display: flex; justify-content: space-between; align-items: baseline; }
-  #elapsed { font-size: 48px; font-variant-numeric: tabular-nums; cursor: pointer; }
-  #position { font-size: 24px; font-variant-numeric: tabular-nums; color: #8a9bb0; }
-  #notes { grid-area: notes; overflow-y: auto; font-size: 26px; line-height: 1.45; max-width: 70ch; }
-  #notes p { margin: 0 0 0.7em; }
-  #notes:empty::before { content: "—"; color: #8a9bb0; }
-  #help { color: #8a9bb0; font-size: 14px; margin-top: auto; }
+  body { background: #fff; }
+  .reveal { font: 24px/1.4 system-ui, sans-serif; color: #081421; }
+  .reveal .slides > section { padding: 0; height: 100%; }
+  .reveal .slides img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  #overview { width: 100vw; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 16px; border: 0; box-sizing: border-box;
+    background: #1b2330; color: #e8edf3; font: 16px/1.4 system-ui, sans-serif; }
+  #overview[open] { display: flex; flex-direction: column; gap: 16px; }
+  #overview header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  #overview label { display: flex; align-items: center; gap: 8px; }
+  #overview button { font: inherit; cursor: pointer; }
+  #previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--preview-size), 100%), 1fr));
+    gap: 8px; overflow-y: auto; align-content: start; padding: 4px; }
+  #previews button { min-width: 0; padding: 3px; border: 2px solid transparent;
+    border-radius: 4px; background: #303c4e; color: #e8edf3; }
+  #previews button[aria-current="true"] { border-color: #69b5ff; }
+  #previews button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+  #previews img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #fff; }
+  #previews span { display: block; font-size: 12px; line-height: 20px; }
 </style>
 </head>
-<body class="audience">
-<div id="stage"><img id="slide" alt=""></div>
-
-<div class="presenter-only">
-  <div id="current" class="frame"><img alt=""></div>
-  <div id="side">
-    <div id="clock">
-      <span id="elapsed" title="Click or press T to restart">0:00</span>
-      <span id="position"></span>
-    </div>
-    <div class="label">Next</div>
-    <div id="next" class="frame"><img alt=""></div>
-    <div id="help">→ Space PageDown: next · ← PageUp: back · Home End · T: restart the clock · F: full screen</div>
-  </div>
-  <div id="notes"></div>
-</div>
-
+<body>
+<div class="reveal"><div class="slides"></div></div>
+<dialog id="overview" aria-label="Slide overview">
+  <header>
+    <strong>Slide overview</strong>
+    <label>Preview size <input id="preview-size" type="range" min="60" max="360" value="140"></label>
+    <button id="fit-previews" type="button">Fit all</button>
+    <button id="close-overview" type="button">Close (Esc)</button>
+  </header>
+  <div id="previews"></div>
+</dialog>
+<script src="reveal.js/dist/reveal.js"></script>
+<script src="reveal.js/dist/plugin/notes.js"></script>
 <script>
 const DECK = __DECK__;
-const presenter = new URLSearchParams(location.search).has("presenter");
-// The windows keep each other on the same slide: directly, from the window
-// that opened the presenter view to it and back, which works on file://
-// in every browser, and through a channel, which survives a reload.
-const channel = new BroadcastChannel("talk:" + location.pathname);
-let peer = presenter ? window.opener : null;
-let index = 0;
-// When the slide last changed, in either window. A change sent both ways
-// arrives twice, and a late copy of an older one must not turn back.
-let changed = 0;
-
-document.body.className = presenter ? "presenter" : "audience";
-
-function show(next, { broadcast = true, at = performance.timeOrigin + performance.now() } = {}) {
-  if (at < changed) return;
-  changed = at;
-  index = Math.max(0, Math.min(DECK.slides.length - 1, next));
-  const slide = DECK.slides[index];
-  const following = DECK.slides[index + 1];
-  document.querySelector("#slide").src = slide.image;
-  document.querySelector("#current img").src = slide.image;
-  document.querySelector("#next").classList.toggle("end", !following);
-  if (following) document.querySelector("#next img").src = following.image;
-  document.querySelector("#position").textContent = `${index + 1} / ${DECK.slides.length}`;
-  const notes = document.querySelector("#notes");
-  notes.replaceChildren(...slide.notes.map((paragraph) => Object.assign(document.createElement("p"), { textContent: paragraph })));
-  notes.scrollTop = 0;
-  history.replaceState(null, "", `${location.search}#${index + 1}`);
-  if (!broadcast) return;
-  channel.postMessage({ index, at });
-  if (peer && !peer.closed) peer.postMessage({ index, at }, "*");
+const slides = document.querySelector(".slides");
+for (const [index, slide] of DECK.slides.entries()) {
+  const section = document.createElement("section");
+  const image = Object.assign(document.createElement("img"), {
+    src: slide.image,
+    alt: `${DECK.title} — ${index + 1}`,
+  });
+  const notes = document.createElement("aside");
+  notes.className = "notes";
+  notes.replaceChildren(...slide.notes.map((paragraph) =>
+    Object.assign(document.createElement("p"), { textContent: paragraph })));
+  section.append(image, notes);
+  slides.append(section);
 }
-
-channel.onmessage = ({ data }) => show(data.index, { broadcast: false, at: data.at });
-window.addEventListener("message", ({ source, data }) => {
-  if (source === peer && Number.isInteger(data?.index)) show(data.index, { broadcast: false, at: data.at });
-});
-
-// Each window preloads every slide, so a slide is there the moment it's shown.
-for (const slide of DECK.slides) new Image().src = slide.image;
-
-let started = Date.now();
-function tick() {
-  const seconds = Math.floor((Date.now() - started) / 1000);
-  document.querySelector("#elapsed").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+const overview = document.querySelector("#overview");
+const previews = document.querySelector("#previews");
+const previewSize = document.querySelector("#preview-size");
+for (const [index, slide] of DECK.slides.entries()) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.setAttribute("aria-label", `Go to slide ${index + 1}`);
+  button.append(
+    Object.assign(document.createElement("img"), { src: slide.image, alt: "" }),
+    Object.assign(document.createElement("span"), { textContent: index + 1 }),
+  );
+  button.onclick = () => { Reveal.slide(index); overview.close(); };
+  previews.append(button);
 }
-setInterval(tick, 1000);
-document.querySelector("#elapsed").onclick = () => { started = Date.now(); tick(); };
-
-document.addEventListener("keydown", (event) => {
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
-  switch (event.key) {
-    case "ArrowRight": case "ArrowDown": case "PageDown": case " ": show(index + 1); break;
-    case "ArrowLeft": case "ArrowUp": case "PageUp": case "Backspace": show(index - 1); break;
-    case "Home": show(0); break;
-    case "End": show(DECK.slides.length - 1); break;
-    case "t": case "T": started = Date.now(); tick(); break;
-    case "f": case "F":
-      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-      break;
-    case "p": case "P":
-      if (!presenter) peer = window.open(`?presenter#${index + 1}`, "presenter");
-      break;
-    default: return;
+function resizePreviews() {
+  previews.style.setProperty("--preview-size", `${previewSize.value}px`);
+}
+function fitPreviews() {
+  const width = previews.clientWidth - 8;
+  const height = overview.clientHeight - previews.offsetTop - 20;
+  let size = 60;
+  for (let columns = 1; columns <= DECK.slides.length; columns++) {
+    const candidate = Math.min(360, (width - (columns - 1) * 8) / columns - 1);
+    const rows = Math.ceil(DECK.slides.length / columns);
+    if (rows * ((candidate - 10) * 9 / 16 + 30) + (rows - 1) * 8 <= height) {
+      size = Math.max(size, Math.floor(candidate));
+    }
   }
-  event.preventDefault();
+  previewSize.value = size;
+  resizePreviews();
+}
+previewSize.oninput = resizePreviews;
+document.querySelector("#fit-previews").onclick = fitPreviews;
+document.querySelector("#close-overview").onclick = () => overview.close();
+overview.addEventListener("close", () => Reveal.toggleOverview(false));
+overview.addEventListener("keydown", (event) => {
+  event.stopPropagation();
+  if (event.key === "o" || event.key === "O") overview.close();
 });
-
-// A click on the audience's slide goes on, as a clicker would.
-document.querySelector("#stage").addEventListener("click", () => show(index + 1));
-
-show((parseInt(location.hash.slice(1), 10) || 1) - 1, { broadcast: false });
+Reveal.on("overviewshown", () => {
+  for (const [index, button] of [...previews.children].entries()) {
+    button.setAttribute("aria-current", String(index === Reveal.getIndices().h));
+  }
+  overview.showModal();
+  fitPreviews();
+});
+Reveal.on("overviewhidden", () => { if (overview.open) overview.close(); });
+Reveal.initialize({
+  width: 1280,
+  height: 720,
+  margin: 0,
+  hash: true,
+  slideNumber: false,
+  transition: "none",
+  plugins: [RevealNotes],
+});
 </script>
 </body>
 </html>
