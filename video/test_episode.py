@@ -255,3 +255,22 @@ def test_a_block_that_is_no_console_session_is_all_mine():
 def test_a_docs_card_with_a_long_address_still_fits_the_frame_with_its_qr_code():
     url = "roschaefer.github.io/git-splice/docs/going-forward/package-managers"
     assert framed(Block("docs", f"More in the git-splice docs\nPackage managers\n{url}")).width <= FRAME_WIDTH
+
+
+@pytest.mark.parametrize("content", ["git status", "git status\n" * 12, "x" * 200])
+def test_headings_stay_at_the_same_height_for_different_content_sizes(content):
+    reference_heading, reference_content = framed(Block("code", "git status", heading="Example"))
+    heading, code = framed(Block("code", content, heading="A different heading"))
+    assert heading.get_center()[1] == pytest.approx(reference_heading.get_center()[1])
+    assert code.get_center()[1] == pytest.approx(reference_content.get_center()[1])
+    assert code.get_top()[1] < heading.get_bottom()[1]
+    assert code.get_bottom()[1] >= -3.5
+
+
+def test_a_reference_below_the_content_keeps_the_heading_in_its_fixed_area():
+    heading, _ = framed(Block("code", "git status", heading="Example"))
+    visual, corner = framed(Block("code", "# roschaefer.github.io/git-splice/docs/sandbox\ngit status", heading="Example"))
+    linked_heading, code = visual
+    assert linked_heading.get_center()[1] == pytest.approx(heading.get_center()[1])
+    assert code.get_top()[1] < linked_heading.get_bottom()[1]
+    assert corner.get_top()[1] < code.get_bottom()[1]

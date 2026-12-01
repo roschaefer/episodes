@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from episode import EPISODES, Block, find_episode, framed, parse
-from manim import Scene, tempconfig
+from manim import DOWN, RIGHT, BackgroundRectangle, Scene, Text, tempconfig
 from PIL import Image
 
 QUALITY = {"l": "low_quality", "m": "medium_quality", "h": "high_quality", "k": "fourk_quality"}
@@ -27,6 +27,8 @@ def stills(blocks: list[Block], name: str, quality: str = "h") -> list[Path]:
         class Slide(Scene):
             def construct(self) -> None:
                 self.add(framed(block))
+                label = Text(str(number), color="#081421", font_size=20).to_corner(DOWN + RIGHT, buff=0.15)
+                self.add(BackgroundRectangle(label, color="#ffffff", fill_opacity=1, buff=0.05), label)
 
         settings = {
             "quality": QUALITY[quality],

@@ -157,7 +157,8 @@ The video and its subtitles (`.srt`) are written to
 
 The slides for a talk are the video's blocks as stills, as the video shows
 them: `just slides <id> <lang>` writes `media/slides/<nn>-<id>-<lang>.pdf`,
-at 13.33 by 7.5 inches, the size of a widescreen slide.
+at 13.33 by 7.5 inches, the size of a widescreen slide. Slide numbers are
+rendered into each image, so they also appear in PDFs and the HTML viewer.
 
 A talk, `talks/<talk>.toml`, is a list of parts, each an episode (or, until
 it's written, a title), with its minutes. `just talk <talk> <lang>` writes

@@ -309,11 +309,14 @@ def with_link(block: Block, mobject: Mobject) -> Mobject:
         Text(shown_address(block), color="#5d7189", font_size=18),
         qr_code(link).scale_to_fit_height(1.4),
     ).arrange(RIGHT, buff=0.3, aligned_edge=DOWN)
-    corner.to_corner(DOWN + RIGHT, buff=0.3)
+    corner.to_corner(DOWN + RIGHT, buff=0.6)
     top, bottom = config.frame_height / 2 - 0.3, corner.get_top()[1] + 0.3
-    if mobject.height > top - bottom:
-        mobject.scale_to_fit_height(top - bottom)
-    mobject.move_to([0, (top + bottom) / 2, 0])
+    content = mobject[1] if block.heading else mobject
+    if block.heading:
+        top = FRAME_HEIGHT / 2 - 1.2
+    if content.height > top - bottom:
+        content.scale_to_fit_height(top - bottom)
+    content.move_to([0, (top + bottom) / 2, 0])
     return Group(mobject, corner)
 
 
@@ -363,12 +366,17 @@ def framed(block: Block) -> Mobject:
     mobject = drawing(block)
     if block.kind == "image":
         mobject.scale_to_fit_width(12)
-    if block.heading:
-        mobject = Group(drawing(Block("heading", block.heading)).scale(0.8), mobject).arrange(DOWN, buff=0.5)
-    if mobject.width > FRAME_WIDTH or mobject.height > FRAME_HEIGHT:
+    content_height = FRAME_HEIGHT - 1.6 if block.heading else FRAME_HEIGHT
+    if mobject.width > FRAME_WIDTH or mobject.height > content_height:
         if block.kind == "code" and drawing(Block("code", "\n".join(written(shown_code(block))))).width > FRAME_WIDTH:
             print(f"A code block doesn't fit the frame and shrinks; shorten its lines:\n{block.content}", file=sys.stderr)
-        mobject.scale(min(FRAME_WIDTH / mobject.width, FRAME_HEIGHT / mobject.height))
+        mobject.scale(min(FRAME_WIDTH / mobject.width, content_height / mobject.height))
+    if block.heading:
+        heading = drawing(Block("heading", block.heading)).scale(0.8)
+        heading.scale(min(1, FRAME_WIDTH / heading.width, 0.6 / heading.height))
+        heading.move_to([0, FRAME_HEIGHT / 2 - 0.4, 0])
+        mobject.move_to([0, -0.4, 0])
+        mobject = Group(heading, mobject)
     return with_link(block, mobject)
 
 
