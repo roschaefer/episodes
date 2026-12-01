@@ -382,13 +382,18 @@ def heading_line(text: str) -> Mobject:
 
 
 def wrapped(text: str) -> list[str]:
-    """The heading's words, as many on each line as fit the frame's width."""
+    """The heading's words, as many on each line as fit the frame's width;
+    a colon ends its line, so "Problem 1:" stands above what it introduces."""
     lines: list[str] = []
-    for word in text.split():
-        if lines and heading_line(f"{lines[-1]} {word}").width <= FRAME_WIDTH:
-            lines[-1] += f" {word}"
-        else:
-            lines.append(word)
+    for part in re.split(r"(?<=:) +", text):
+        lines.append("")
+        for word in part.split():
+            if lines[-1] and heading_line(f"{lines[-1]} {word}").width <= FRAME_WIDTH:
+                lines[-1] += f" {word}"
+            elif lines[-1]:
+                lines.append(word)
+            else:
+                lines[-1] = word
     return lines
 
 

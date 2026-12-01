@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
-from episode import FRAME_WIDTH, written, MIN_BLOCK_SECONDS, Block, append_new_take, drawing, framed, shown_code, shown_link, default_stroke_width, find_episode, parse, silent, spoken, still_to_show
+from episode import FRAME_WIDTH, written, MIN_BLOCK_SECONDS, Block, append_new_take, drawing, framed, shown_code, shown_link, default_stroke_width, find_episode, parse, silent, spoken, still_to_show, wrapped
 
 POST = """---
 slug: example
@@ -281,6 +281,15 @@ def test_a_heading_too_wide_for_one_line_wraps_at_the_same_font_size_and_baselin
     assert long[0][0].height == pytest.approx(short[0][0].height)
     assert code.get_top()[1] < long.get_bottom()[1]
     assert long.get_top()[1] <= 3.5
+
+
+@pytest.mark.parametrize("text", ["Problem 1: Eine Bibliothek vendoren", "Problem 1: Ein öffentlicher Ordner im privaten Monorepo"])
+def test_a_heading_breaks_after_a_colon(text):
+    assert wrapped(text)[0] == "Problem 1:"
+
+
+def test_a_colon_without_a_space_after_it_does_not_break_a_heading():
+    assert wrapped("git splice push --remote=origin:main") == ["git splice push --remote=origin:main"]
 
 
 def test_a_reference_below_the_content_keeps_the_heading_in_its_fixed_area():
