@@ -43,6 +43,11 @@ CODE_FONT_SIZE = 22
 CODE_LINE_SPACING = 0.8
 FRAME_WIDTH = 13
 FRAME_HEIGHT = 7
+# Slides with a heading share one layout: the heading stands on the bottom
+# of its area, the content hangs from the top of its own, so both stay put
+# from slide to slide, whatever their size.
+HEADING_BOTTOM = FRAME_HEIGHT / 2 - 0.8
+CONTENT_TOP = HEADING_BOTTOM - 0.4
 
 config.background_color = WHITE
 
@@ -314,10 +319,13 @@ def with_link(block: Block, mobject: Mobject) -> Mobject:
     top, bottom = config.frame_height / 2 - 0.3, corner.get_top()[1] + 0.3
     content = mobject[1] if block.heading else mobject
     if block.heading:
-        top = FRAME_HEIGHT / 2 - 1.2
+        top = CONTENT_TOP
     if content.height > top - bottom:
         content.scale_to_fit_height(top - bottom)
-    content.move_to([0, (top + bottom) / 2, 0])
+    if block.heading:
+        content.move_to([0, top - content.height / 2, 0])
+    else:
+        content.move_to([0, (top + bottom) / 2, 0])
     return Group(mobject, corner)
 
 
@@ -364,23 +372,30 @@ def still_to_show(shown_for: float) -> float:
     return max(0, MIN_BLOCK_SECONDS - shown_for)
 
 
+def heading(text: str) -> Mobject:
+    """The heading of a slide, standing on HEADING_BOTTOM by its baseline:
+    a trailing bar, as deep as any descender, makes every heading measure
+    the same below its baseline, and goes once the heading is in place."""
+    strut = drawing(Block("heading", f"{text}|")).scale(0.8)
+    strut.scale(min(1, FRAME_WIDTH / strut.width, 0.7 / strut.height))
+    strut.move_to([0, HEADING_BOTTOM + strut.height / 2, 0])
+    return VGroup(*strut[:-1]).set_x(0)
+
+
 def framed(block: Block) -> Mobject:
     """The block's visual, sized to fit the frame. Code keeps its font size,
     so every block reads the same, unless it doesn't fit."""
     mobject = drawing(block)
     if block.kind == "image":
         mobject.scale_to_fit_width(12)
-    content_height = FRAME_HEIGHT - 1.6 if block.heading else FRAME_HEIGHT
+    content_height = CONTENT_TOP + FRAME_HEIGHT / 2 if block.heading else FRAME_HEIGHT
     if mobject.width > FRAME_WIDTH or mobject.height > content_height:
         if block.kind == "code" and drawing(Block("code", "\n".join(written(shown_code(block))))).width > FRAME_WIDTH:
             print(f"A code block doesn't fit the frame and shrinks; shorten its lines:\n{block.content}", file=sys.stderr)
         mobject.scale(min(FRAME_WIDTH / mobject.width, content_height / mobject.height))
     if block.heading:
-        heading = drawing(Block("heading", block.heading)).scale(0.8)
-        heading.scale(min(1, FRAME_WIDTH / heading.width, 0.6 / heading.height))
-        heading.move_to([0, FRAME_HEIGHT / 2 - 0.4, 0])
-        mobject.move_to([0, -0.4, 0])
-        mobject = Group(heading, mobject)
+        mobject.move_to([0, CONTENT_TOP - mobject.height / 2, 0])
+        mobject = Group(heading(block.heading), mobject)
     return with_link(block, mobject)
 
 

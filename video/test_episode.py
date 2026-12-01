@@ -258,13 +258,18 @@ def test_a_docs_card_with_a_long_address_still_fits_the_frame_with_its_qr_code()
 
 
 @pytest.mark.parametrize("content", ["git status", "git status\n" * 12, "x" * 200])
-def test_headings_stay_at_the_same_height_for_different_content_sizes(content):
-    reference_heading, reference_content = framed(Block("code", "git status", heading="Example"))
-    heading, code = framed(Block("code", content, heading="A different heading"))
-    assert heading.get_center()[1] == pytest.approx(reference_heading.get_center()[1])
-    assert code.get_center()[1] == pytest.approx(reference_content.get_center()[1])
+def test_content_hangs_from_the_same_line_below_the_heading_whatever_its_size(content):
+    _, reference = framed(Block("code", "git status", heading="Example"))
+    heading, code = framed(Block("code", content, heading="Example"))
+    assert code.get_top()[1] == pytest.approx(reference.get_top()[1])
     assert code.get_top()[1] < heading.get_bottom()[1]
     assert code.get_bottom()[1] >= -3.5
+
+
+def test_headings_stand_on_the_same_baseline_with_or_without_descenders():
+    without, _ = framed(Block("code", "git status", heading="Ex"))
+    with_descender, _ = framed(Block("code", "git status", heading="Exp"))
+    assert without.get_top()[1] == pytest.approx(with_descender.get_top()[1])
 
 
 def test_a_reference_below_the_content_keeps_the_heading_in_its_fixed_area():
@@ -272,5 +277,5 @@ def test_a_reference_below_the_content_keeps_the_heading_in_its_fixed_area():
     visual, corner = framed(Block("code", "# roschaefer.github.io/git-splice/docs/sandbox\ngit status", heading="Example"))
     linked_heading, code = visual
     assert linked_heading.get_center()[1] == pytest.approx(heading.get_center()[1])
-    assert code.get_top()[1] < linked_heading.get_bottom()[1]
+    assert code.get_top()[1] == pytest.approx(framed(Block("code", "git status", heading="Example"))[1].get_top()[1])
     assert corner.get_top()[1] < code.get_bottom()[1]
