@@ -42,17 +42,19 @@ Der Neubau hat das Layout des Upstreams. Ich checke ihn in einem eigenen Worktre
 ```sh
 rebuilt=$(git splice rebuild vendor/pkg-a)
 git worktree add --detach ../edited "$rebuilt"
-git -C ../edited commit --amend -m "pkg-a: fix the parser"
+cd ../edited
+git commit --amend -m "pkg-a: fix the parser"
 ```
 
 Das ändert nur die neu gebaute Historie. Das Monorepo behält seine ursprünglichen Commits. Mit einem interaktiven Rebase könnte ich im Worktree auch noch nicht veröffentlichte Commits zusammenfassen, solange die Dateien am Ende gleich bleiben.
 
 ## Den bearbeiteten Commit pushen
 
-Zurück im Monorepo veröffentliche ich den bearbeiteten Commit des Worktrees statt des ursprünglichen Neubaus und halte ihn danach als neuen Synchronisationspunkt fest:
+Ich merke mir den bearbeiteten Commit und wechsle zurück ins Monorepo. Dort veröffentliche ich den bearbeiteten Commit des Worktrees statt des ursprünglichen Neubaus und halte ihn danach als neuen Synchronisationspunkt fest:
 
 ```sh
-edited=$(git -C ../edited rev-parse HEAD)
+edited=$(git rev-parse HEAD)
+cd -
 git splice push --rebuilt-commit "$edited" vendor/pkg-a
 git splice pull --bump vendor/pkg-a
 git worktree remove ../edited
