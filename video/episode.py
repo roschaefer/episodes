@@ -45,8 +45,11 @@ FRAME_WIDTH = 13
 FRAME_HEIGHT = 7
 # Slides with a heading share one layout: the heading stands on the bottom
 # of its area, the content hangs from the top of its own, so both stay put
-# from slide to slide, whatever their size.
-HEADING_BOTTOM = FRAME_HEIGHT / 2 - 0.8
+# from slide to slide, whatever their size. A heading too wide for one
+# line wraps, keeping its font size; its area has room for HEADING_LINES.
+HEADING_LINES = 2
+HEADING_LINE_PITCH = 0.65
+HEADING_BOTTOM = FRAME_HEIGHT / 2 - 0.8 - (HEADING_LINES - 1) * HEADING_LINE_PITCH
 CONTENT_TOP = HEADING_BOTTOM - 0.4
 
 config.background_color = WHITE
@@ -372,14 +375,37 @@ def still_to_show(shown_for: float) -> float:
     return max(0, MIN_BLOCK_SECONDS - shown_for)
 
 
+def heading_line(text: str) -> Mobject:
+    """One line of a heading, with a trailing bar as deep as any descender,
+    so every line measures the same below its baseline."""
+    return drawing(Block("heading", f"{text}|")).scale(0.8)
+
+
+def wrapped(text: str) -> list[str]:
+    """The heading's words, as many on each line as fit the frame's width."""
+    lines: list[str] = []
+    for word in text.split():
+        if lines and heading_line(f"{lines[-1]} {word}").width <= FRAME_WIDTH:
+            lines[-1] += f" {word}"
+        else:
+            lines.append(word)
+    return lines
+
+
 def heading(text: str) -> Mobject:
-    """The heading of a slide, standing on HEADING_BOTTOM by its baseline:
-    a trailing bar, as deep as any descender, makes every heading measure
-    the same below its baseline, and goes once the heading is in place."""
-    strut = drawing(Block("heading", f"{text}|")).scale(0.8)
-    strut.scale(min(1, FRAME_WIDTH / strut.width, 0.7 / strut.height))
-    strut.move_to([0, HEADING_BOTTOM + strut.height / 2, 0])
-    return VGroup(*strut[:-1]).set_x(0)
+    """The heading of a slide, its last line standing on HEADING_BOTTOM by
+    its baseline, the lines before it stacked above at the same font size."""
+    lines = wrapped(text)
+    if len(lines) > HEADING_LINES:
+        print(f"A heading takes more than {HEADING_LINES} lines and shrinks; shorten it:\n{text}", file=sys.stderr)
+    shown = VGroup()
+    for above, line in enumerate(reversed(lines)):
+        strut = heading_line(line)
+        strut.move_to([0, HEADING_BOTTOM + above * HEADING_LINE_PITCH + strut.height / 2, 0])
+        shown.add(VGroup(*strut[:-1]).set_x(0))
+    if shown.width > FRAME_WIDTH or shown.get_top()[1] > FRAME_HEIGHT / 2:
+        shown.scale(min(FRAME_WIDTH / shown.width, (FRAME_HEIGHT / 2 - HEADING_BOTTOM) / (shown.get_top()[1] - HEADING_BOTTOM)), about_point=[0, HEADING_BOTTOM, 0])
+    return shown
 
 
 def framed(block: Block) -> Mobject:

@@ -272,6 +272,17 @@ def test_headings_stand_on_the_same_baseline_with_or_without_descenders():
     assert without.get_top()[1] == pytest.approx(with_descender.get_top()[1])
 
 
+def test_a_heading_too_wide_for_one_line_wraps_at_the_same_font_size_and_baseline():
+    short, _ = framed(Block("code", "git status", heading="Exp"))
+    long, code = framed(Block("code", "git status", heading="Exp " * 12))
+    assert len(long) == 2
+    assert long.width <= FRAME_WIDTH
+    assert long[0].get_top()[1] == pytest.approx(short.get_top()[1])
+    assert long[0][0].height == pytest.approx(short[0][0].height)
+    assert code.get_top()[1] < long.get_bottom()[1]
+    assert long.get_top()[1] <= 3.5
+
+
 def test_a_reference_below_the_content_keeps_the_heading_in_its_fixed_area():
     heading, _ = framed(Block("code", "git status", heading="Example"))
     visual, corner = framed(Block("code", "# roschaefer.github.io/git-splice/docs/sandbox\ngit status", heading="Example"))
