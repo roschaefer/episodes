@@ -40,22 +40,11 @@ We add the other repository to the monorepo as a submodule and commit it. That w
 
 <!-- example: submodule-add -->
 
-## Gitlink and .gitmodules
-
-Let's take a closer look at both entries:
-
-<!-- example: submodule-gitlink -->
-
 ## Where a submodule keeps its state
 
-```text
-monorepo/
-├── .gitmodules      name, path and URL
-├── app/
-│   └── main.txt
-└── vendor/
-    └── lib          gitlink: 160000 commit bafd496
-```
+Let's take a closer look at the commit's tree and `.gitmodules`:
+
+<!-- example: submodule-gitlink -->
 
 - At the submodule's folder path, the monorepo's commit holds only a so-called gitlink, with the ID of the submodule's checked-out commit. The commit itself isn't stored in the monorepo.
 
