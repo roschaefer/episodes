@@ -8,7 +8,16 @@ docs: ../git-splice/docs/03-concepts/README.md
 
 Neither Git submodules nor `git subtree` are a good way to keep two repositories in sync continuously.
 
+## The best of both worlds
+
 To combine the best of both worlds, we need separate histories, as with submodules. At the same time, the monorepo should contain the sub-repository's files, as with `git subtree`. That way, the standard commands like `git status` and `git log` keep working the way you're used to.
+
+```text
+              separate histories   files in the monorepo
+submodules            ✓                      ✗
+git subtree           ✗                      ✓
+wanted                ✓                      ✓
+```
 
 ## Just the files
 
