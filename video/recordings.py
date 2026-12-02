@@ -8,7 +8,8 @@ import sys
 import tomllib
 from pathlib import Path
 
-from episode import content_area
+from episode import CODE_INSET, content_area
+from manim import config
 from examples import commands, example, example_config
 from post import EPISODES
 
@@ -19,6 +20,12 @@ def size() -> tuple[int, int]:
     """The content area of a full HD slide, in even pixels, as video encoders need."""
     _, _, width, height = content_area()
     return 2 * round(960 * width), 2 * round(540 * height)
+
+
+def padding() -> int:
+    """A code block's inset in pixels of a full HD slide, so the terminal's
+    text starts where code and headings do."""
+    return round(CODE_INSET * 1920 / config.frame_width)
 
 
 def type_commands(body: str, *, hidden: bool = False) -> list[str]:
@@ -41,7 +48,7 @@ def tape(name: str) -> str:
     if "font_size" in options:
         settings = re.sub(r"^Set FontSize .*$", f"Set FontSize {options['font_size']}", settings, flags=re.MULTILINE)
     width, height = size()
-    lines = [f"Output talks/recordings/{name}.mp4", settings, f"Set Width {width}", f"Set Height {height}",
+    lines = [f"Output talks/recordings/{name}.mp4", settings, f"Set Width {width}", f"Set Height {height}", f"Set Padding {padding()}",
              "Hide", 'Type@1ms `bash talks/recordings/comparison-shell.sh`', "Enter", "Wait"]
     for preparation in options.get("prepare", []):
         lines.extend(type_commands(example(preparation), hidden=True))

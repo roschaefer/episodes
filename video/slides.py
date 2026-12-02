@@ -8,12 +8,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from episode import EPISODES, FRAME_WIDTH, Block, content_area, find_episode, framed, heading, parse
-from manim import DOWN, RIGHT, BackgroundRectangle, Scene, Text, config, tempconfig
+from episode import EPISODES, TEXT_LEFT, Block, content_area, find_episode, framed, heading, parse
+from manim import DOWN, RIGHT, BackgroundRectangle, Scene, Text, tempconfig
 from PIL import Image, ImageOps
 
-# Set Padding in talks/recordings/terminal.tape, in pixels of a full HD slide.
-TERMINAL_PADDING = 20
 QUALITY = {"l": "low_quality", "m": "medium_quality", "h": "high_quality", "k": "fourk_quality"}
 
 
@@ -33,8 +31,7 @@ def stills(blocks: list[Block], name: str, quality: str = "h") -> list[Path]:
                 if not block.video:
                     self.add(framed(block))
                 elif block.heading:
-                    # Left-aligned with the recording's text, which starts at its padding.
-                    self.add(heading(block.heading, left=-FRAME_WIDTH / 2 + TERMINAL_PADDING * config.frame_width / 1920))
+                    self.add(heading(block.heading, left=TEXT_LEFT))
                 label = Text(str(number), color="#081421", font_size=20).to_corner(DOWN + RIGHT, buff=0.15)
                 self.add(BackgroundRectangle(label, color="#ffffff", fill_opacity=1, buff=0.05), label)
 

@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
-from episode import FRAME_WIDTH, heading, written, MIN_BLOCK_SECONDS, Block, append_new_take, drawing, framed, shown_code, shown_link, default_stroke_width, find_episode, parse, silent, spoken, still_to_show, wrapped
+from episode import CONTENT_LEFT, FRAME_WIDTH, TEXT_LEFT, heading, written, MIN_BLOCK_SECONDS, Block, append_new_take, drawing, framed, shown_code, shown_link, default_stroke_width, find_episode, parse, silent, spoken, still_to_show, wrapped
 
 POST = """---
 slug: example
@@ -306,6 +306,13 @@ def test_a_left_aligned_heading_starts_every_line_at_the_same_edge_on_the_centre
     assert len(lines) == 2
     assert all(line.get_left()[0] == pytest.approx(-6) for line in lines)
     assert lines[0].get_bottom()[1] == pytest.approx(centred[0].get_bottom()[1])
+
+
+def test_headings_start_where_the_text_in_the_code_block_below_them_starts():
+    title, code = framed(Block("code", "git status", heading="Exp"))
+    assert code.get_left()[0] == pytest.approx(CONTENT_LEFT)
+    assert title.get_left()[0] == pytest.approx(TEXT_LEFT, abs=0.05)
+    assert code[1].get_left()[0] == pytest.approx(TEXT_LEFT, abs=0.05)
 
 
 def test_a_heading_that_fits_on_one_line_stays_on_one():

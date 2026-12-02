@@ -55,6 +55,12 @@ HEADING_LINES = 2
 HEADING_LINE_PITCH = 0.65
 HEADING_BOTTOM = FRAME_HEIGHT / 2 - 0.8 - (HEADING_LINES - 1) * HEADING_LINE_PITCH
 CONTENT_TOP = HEADING_BOTTOM - 0.4
+# Headings, code and diagrams start at the content area's left edge; text
+# starts CODE_INSET further in, inside a code block's box, and headings
+# and terminal recordings start there too.
+CONTENT_LEFT = -FRAME_WIDTH / 2
+CODE_INSET = 0.3
+TEXT_LEFT = CONTENT_LEFT + CODE_INSET
 
 
 def content_area() -> tuple[float, float, float, float]:
@@ -344,7 +350,7 @@ def with_link(block: Block, mobject: Mobject) -> Mobject:
     if content.height > top - bottom:
         content.scale_to_fit_height(top - bottom)
     if hangs:
-        content.move_to([0, top - content.height / 2, 0])
+        content.align_to([CONTENT_LEFT, 0, 0], LEFT).set_y(top - content.height / 2)
     else:
         content.move_to([0, (top + bottom) / 2, 0])
     return Group(mobject, corner)
@@ -382,7 +388,7 @@ def drawing(block: Block) -> Mobject:
         language="console",
         formatter_style="default",
         background="rectangle",
-        background_config={"fill_color": "#F3F5F8", "fill_opacity": 1, "stroke_color": "#C9D1DB", "stroke_width": 1.5, "buff": 0.3},
+        background_config={"fill_color": "#F3F5F8", "fill_opacity": 1, "stroke_color": "#C9D1DB", "stroke_width": 1.5, "buff": CODE_INSET},
         add_line_numbers=False,
         paragraph_config={"font_size": CODE_FONT_SIZE, "line_spacing": CODE_LINE_SPACING},
     )
@@ -444,7 +450,7 @@ def framed(block: Block) -> Mobject:
     so every block reads the same, unless it doesn't fit. Headings, code and
     diagrams keep to their areas; title and closing cards are centred."""
     if block.kind == "heading":
-        return heading(block.content)
+        return heading(block.content, left=TEXT_LEFT)
     mobject = drawing(block)
     if block.kind == "image":
         mobject.scale_to_fit_width(12)
@@ -455,9 +461,9 @@ def framed(block: Block) -> Mobject:
             print(f"A code block doesn't fit the frame and shrinks; shorten its lines:\n{block.content}", file=sys.stderr)
         mobject.scale(min(FRAME_WIDTH / mobject.width, content_height / mobject.height))
     if hangs:
-        mobject.move_to([0, CONTENT_TOP - mobject.height / 2, 0])
+        mobject.align_to([CONTENT_LEFT, 0, 0], LEFT).set_y(CONTENT_TOP - mobject.height / 2)
     if block.heading:
-        mobject = Group(heading(block.heading), mobject)
+        mobject = Group(heading(block.heading, left=TEXT_LEFT), mobject)
     return with_link(block, mobject)
 
 
