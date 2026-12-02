@@ -68,16 +68,11 @@ Für diese eine Änderung brauche ich zwei Commits in zwei Repositories. Erst de
 
 Das hat Folgen. Ich kann zum Beispiel das Monorepo pushen und den dazugehörigen Commit vom Submodul vergessen. Dann bekommen meine Kollegen beim Klonen einen Fehler:
 
-```console
-$ git clone --recurse-submodules ../origin.git ../colleague
-fatal: remote error: upload-pack: not our ref a6152f5cee8b2bfd6b5dfc7bbb2bf5d8a7562325
-```
+<!-- example: submodule-clone -->
 
 Auch andere Befehle wie `git log` schauen nicht über die Grenze des Submoduls, weil das Monorepo nur den Zeiger kennt. Die Historie einer Datei im Submodul ist im Monorepo leer:
 
-```console
-git log --oneline -- vendor/lib/src/parse.txt
-```
+<!-- example: submodule-log -->
 
 Und warum steht der Pfad des Submoduls noch einmal in `.gitmodules`? Der Gitlink liegt doch schon an diesem Pfad:
 

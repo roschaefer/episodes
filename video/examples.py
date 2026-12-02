@@ -32,7 +32,10 @@ def scrut_example(name: str, root: Path = EPISODES) -> str:
 
 
 def example(name: str, root: Path = EPISODES) -> str:
-    return "\n".join(re.findall(r"```scrut\n(.*?)\n```", scrut_example(name, root), re.DOTALL))
+    """The example as a console shows it: scrut's expected exit codes, like
+    [128], are for the test, not the reader."""
+    body = "\n".join(re.findall(r"```scrut\n(.*?)\n```", scrut_example(name, root), re.DOTALL))
+    return "\n".join(line for line in body.splitlines() if not re.fullmatch(r"\[\d+\]", line))
 
 
 def expand_examples(text: str, *, metadata: bool = False, root: Path = EPISODES) -> str:

@@ -233,8 +233,7 @@ build against.
 
 ### Shared documentation examples and terminal recordings
 
-Five examples, `submodule-add`, `submodule-gitlink`, `submodule-status`,
-`subtree-add` and `subtree-history`, share their code
+The examples in `examples.toml`, such as `submodule-add`, share their code
 and expected output between the tested documentation, both languages of
 the blog posts, and the slides. `examples.toml` names their docs pages.
 In each page, markers enclose the complete example's scrut blocks:
@@ -258,6 +257,7 @@ The slide parser preserves its name so the talk can attach the recording.
 Edit commands and expected output in the documentation, not in generated
 tapes or posts. Scrut still needs a separate fenced block for each command;
 the post and slide combine these blocks into one visible example.
+Expected exit codes such as `[128]` are tested but not shown.
 
 `just terminal-record` generates and records the VHS tapes; pass an
 example name to record only that example. `just talk 30-minutes de`
@@ -268,8 +268,9 @@ Blog builds do not run VHS.
 
 The examples start in the comparisons' common setup, built in a temporary
 directory by `talks/recordings/comparison-shell.sh`. An example's `prepare`
-list names other examples whose commands run hidden first; `submodule-gitlink`
-and `submodule-status` use `submodule-add`, `subtree-history` uses `subtree-add`. This does not replay arbitrary earlier sections.
+list names other examples whose commands run hidden first, in order;
+`submodule-status` uses `submodule-add`. Prepared examples aren't prepared
+in turn, so list every one needed. This does not replay arbitrary earlier sections.
 A recording fills a slide's content area, below its heading, where code
 blocks hang too: `terminal.tape` sets their type size and line pitch and a
 white theme, and the recordings script sets the area's size. That leaves

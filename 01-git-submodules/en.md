@@ -68,16 +68,11 @@ For this one change I need two commits in two repositories. First the bugfix *f*
 
 That has consequences. For example, I can push the monorepo and forget the submodule's commit that goes with it. Then my colleagues get an error when they clone:
 
-```console
-$ git clone --recurse-submodules ../origin.git ../colleague
-fatal: remote error: upload-pack: not our ref a6152f5cee8b2bfd6b5dfc7bbb2bf5d8a7562325
-```
+<!-- example: submodule-clone -->
 
 Other commands like `git log` don't look past the submodule's border either, because the monorepo only knows the pointer. The history of a file in the submodule is empty in the monorepo:
 
-```console
-git log --oneline -- vendor/lib/src/parse.txt
-```
+<!-- example: submodule-log -->
 
 And why is the submodule's path in `.gitmodules` again? The gitlink already sits at that path:
 

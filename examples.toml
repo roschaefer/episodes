@@ -15,3 +15,15 @@ prepare = ["submodule-add"]
 [submodule-gitlink]
 source = "git-splice/docs/05-comparisons/01-git/01-git-submodule.md"
 prepare = ["submodule-add"]
+
+[submodule-commit]
+source = "git-splice/docs/05-comparisons/01-git/01-git-submodule.md"
+prepare = ["submodule-add", "submodule-status"]
+
+[submodule-log]
+source = "git-splice/docs/05-comparisons/01-git/01-git-submodule.md"
+prepare = ["submodule-add", "submodule-status", "submodule-commit"]
+
+[submodule-clone]
+source = "git-splice/docs/05-comparisons/01-git/01-git-submodule.md"
+prepare = ["submodule-add", "submodule-status", "submodule-commit"]

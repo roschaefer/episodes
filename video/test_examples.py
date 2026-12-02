@@ -45,7 +45,7 @@ def test_tapes_type_commands_and_continuations_without_typing_expected_output():
     assert commands(body) == ['printf "%s" \\\n  "hello"', 'git status']
 
 
-@pytest.mark.parametrize('name,folder', [('subtree-add', '02-git-subtree'), ('subtree-history', '02-git-subtree'), ('submodule-add', '01-git-submodules'), ('submodule-gitlink', '01-git-submodules'), ('submodule-status', '01-git-submodules')])
+@pytest.mark.parametrize('name,folder', [('subtree-add', '02-git-subtree'), ('subtree-history', '02-git-subtree'), ('submodule-add', '01-git-submodules'), ('submodule-gitlink', '01-git-submodules'), ('submodule-log', '01-git-submodules'), ('submodule-clone', '01-git-submodules'), ('submodule-status', '01-git-submodules')])
 @pytest.mark.parametrize('lang', ['de', 'en'])
 def test_both_languages_use_the_same_documentation_example_in_posts_and_slides(name, folder, lang):
     source = EPISODES / folder / f'{lang}.md'
@@ -105,6 +105,12 @@ def test_multiple_scrut_cases_become_one_visible_example(tmp_path):
     assert example('demo', tmp_path) == '$ echo "hello"\nhello\n$ echo next\nnext'
 
 
+def test_an_expected_exit_code_is_tested_but_not_shown(tmp_path):
+    source = fixture_example(tmp_path)
+    source.write_text(source.read_text().replace('hello\n```', 'hello\n[1]\n```'))
+    assert example('demo', tmp_path) == '$ echo "hello"\nhello'
+
+
 def test_a_region_with_prose_is_rejected_instead_of_typing_it_as_code(tmp_path):
     source = fixture_example(tmp_path)
     source.write_text(source.read_text().replace('<!-- /example -->', 'Some prose.\n<!-- /example -->'))
@@ -125,8 +131,8 @@ def test_a_talk_automatically_attaches_the_recordings_to_the_named_examples(tmp_
 
     monkeypatch.setattr(talk, 'record_example', recorded)
     blocks = talk.talk_blocks(plan, 'de')
-    assert names == ['submodule-add', 'submodule-gitlink', 'submodule-status', 'subtree-add', 'subtree-history']
-    assert [block.video.name for block in blocks if block.video] == ['submodule-add.mp4', 'submodule-gitlink.mp4', 'submodule-status.mp4', 'subtree-add.mp4', 'subtree-history.mp4']
+    assert names == ['submodule-add', 'submodule-gitlink', 'submodule-status', 'submodule-clone', 'submodule-log', 'subtree-add', 'subtree-history']
+    assert [block.video.name for block in blocks if block.video] == ['submodule-add.mp4', 'submodule-gitlink.mp4', 'submodule-status.mp4', 'submodule-clone.mp4', 'submodule-log.mp4', 'subtree-add.mp4', 'subtree-history.mp4']
 
 
 def test_the_status_recording_prepares_the_submodule_hidden_and_fills_the_content_area_with_code_sized_type():
