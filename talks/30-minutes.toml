@@ -1,7 +1,8 @@
 # A 30-minute live presentation of splicing and git-splice, made of
 # episodes in the series' order. Minutes are budgets, at about 140
 # spoken words per minute plus time for diagrams and the demo.
-# An entry without `episode` supplies live-demo commands in `code`.
+# An entry without `episode` supplies live-demo commands in `code`, one
+# per line; with `record`, a recording runs them in an empty folder.
 
 author = "Robert Schäfer"
 
@@ -30,13 +31,14 @@ episode = "04-splicing"
 minutes = 2
 
 [[part]]
-title = { de = "Ein erster Spleiß", en = "A first splice" }
+title = { de = "Ein Repository mit Spleißen", en = "A repository with splices" }
 code = """
-git splice clone https://git.example.com/pkg-b.git vendor/pkg-b
-git splice pull --all
-git splice push --all
+git clone -q https://github.com/roschaefer/episodes && cd episodes
+git splice fetch --all
+git splice status
 """
-about = "clone, pull and push, live in the sandbox, after test/walkthrough/; may grow out of 13-pulling-commits-into-a-splice"
+record = "episodes-status"
+about = "the episodes behind this talk splice git-splice, which splices scrut: fetch their upstreams and see how far each side has moved"
 minutes = 4
 
 [[part]]
