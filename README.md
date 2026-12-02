@@ -266,9 +266,9 @@ The fingerprint includes the commands, expected output, theme and setup.
 Unchanged recordings are reused; a failed render preserves the last video.
 Blog builds do not run VHS.
 
-An example starts in its docs page's setup, the script the page's
-hidden first block sources, built in a temporary directory by
-`talks/recordings/docs-shell.sh`. An example's `prepare`
+An example starts in its docs page's setup: the page's first command
+that sources a script from `$TESTDIR`, with the `>` lines continuing it,
+run in a temporary directory by `talks/recordings/docs-shell.sh`. An example's `prepare`
 list names other examples whose commands run hidden first, in order;
 `submodule-status` uses `submodule-add`. Prepared examples aren't prepared
 in turn, so list every one needed. This does not replay arbitrary earlier sections.

@@ -48,7 +48,7 @@ def tape(name: str, body: str | None = None, shell: str | None = None, options: 
     if "font_size" in options:
         settings = re.sub(r"^Set FontSize .*$", f"Set FontSize {options['font_size']}", settings, flags=re.MULTILINE)
     if shell is None:
-        shell = f"docs-shell.sh {setup(name).relative_to(EPISODES)}"
+        shell = f"docs-shell.sh {example_config(name)['source']}"
     width, height = size()
     lines = [f"Output talks/recordings/{name}.mp4", settings, f"Set Width {width}", f"Set Height {height}", f"Set Padding {padding()}",
              "Hide", f"Type@1ms `bash talks/recordings/{shell}`", "Enter", "Wait"]
@@ -60,25 +60,32 @@ def tape(name: str, body: str | None = None, shell: str | None = None, options: 
     return "\n".join(lines) + "\n"
 
 
-SETUP = re.compile(r'^\$ source "\$TESTDIR/([^"]+)"$', re.MULTILINE)
+SETUP = re.compile(r'^\$ (source "\$TESTDIR/.*(?:\n> .*)*)', re.MULTILINE)
+SOURCED = re.compile(r'"\$TESTDIR/([^"]+)"')
 
 
-def setup(name: str) -> Path:
-    """The script that builds the repositories of the example's docs page,
-    as named by the page's first `source "$TESTDIR/…"`."""
+def setup(name: str) -> str:
+    """The command that builds the repositories of the example's docs
+    page: its first `source "$TESTDIR/…"`, with the lines continuing it."""
     page = EPISODES / example_config(name)["source"]
     found = SETUP.search(page.read_text())
     if not found:
         raise ValueError(f"{page} sources no setup script for example {name}")
-    return (page.parent / found.group(1)).resolve()
+    return re.sub(r"^> ", "", found.group(1), flags=re.MULTILINE)
+
+
+def setup_scripts(name: str) -> list[Path]:
+    """The scripts the setup command sources, with a setup.sh beside one."""
+    page = EPISODES / example_config(name)["source"]
+    scripts = [(page.parent / path).resolve() for path in SOURCED.findall(setup(name))]
+    helpers = [script.with_name("setup.sh") for script in scripts if script.with_name("setup.sh").is_file()]
+    return scripts + helpers
 
 
 def recording(name: str) -> Path:
     """A documentation example, run in its docs page's sandbox."""
-    script = setup(name)
-    helpers = [script.with_name("setup.sh")] if script.with_name("setup.sh").is_file() else []
-    return record(name, tape(name), example(name),
-                  [RECORDINGS / "docs-shell.sh", RECORDINGS / "terminal.fish", script, *helpers])
+    return record(name, tape(name), setup(name) + example(name),
+                  [RECORDINGS / "docs-shell.sh", RECORDINGS / "terminal.fish", *setup_scripts(name)])
 
 
 def live_recording(name: str, code: str) -> Path:
