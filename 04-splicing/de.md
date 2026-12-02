@@ -14,13 +14,16 @@ Ein Spleiß verbindet zwei Dinge zu einem: zwei Seile, zwei Filmstücke, zwei Ka
 
 Genau das machen wir mit einem anderen Repository. Seine Dateien werden als ganz normaler Ordner in das Monorepo eingeflochten, ohne Gitlink und ohne etwas zusätzlich auszuchecken. Von der Verbindungsstelle sieht man nur eine kleine Datei in diesem Ordner.
 
-## RNA-Spleißen
+## `Array.prototype.splice`
 
-Auch Zellen spleißen. Beim RNA-Spleißen schneiden sie die Introns aus der Abschrift eines Gens heraus und fügen die Exons zu einem durchgehenden Strang zusammen:
+Auch JavaScript kennt `splice`. Es entfernt und fügt Elemente an Ort und Stelle ein. Anders als `slice` ändert es das Array, auf dem es aufgerufen wird:
 
-![RNA-Spleißen: Das Spleißosom schneidet das Intron heraus und verbindet die Exons zur reifen RNA](../git-splice/docs/images/rna-splicing-ladyofhats.png)
+```js
+const files = ["app", "lib", "docs"];
+files.splice(1, 1, "lib v2");  // files ist jetzt ["app", "lib v2", "docs"]
+```
 
-Ein Spleiß kann also verbinden oder herausschneiden. git-splice macht beides: Es flicht die Dateien ins Monorepo ein, und beim Push schneidet es aus der Historie alles heraus, was den Ordner nicht betrifft.
+Auch git-splice ändert das Repository, in dem es läuft. `pull` merget die Änderungen des anderen Repos direkt in den Ordner, als ganz normalen Commit auf deinem Branch.
 
 ## Substantiv und Verb
 

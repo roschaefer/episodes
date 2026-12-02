@@ -14,13 +14,16 @@ A splice joins two things into one: two ropes, two pieces of film, two cables. I
 
 That's what we do with another repository. Its files are woven into the monorepo as an ordinary folder, with no gitlink and nothing extra to check out. The only trace of the joint is one small file in that folder.
 
-## RNA splicing
+## `Array.prototype.splice`
 
-Cells splice, too. In RNA splicing, they cut the introns out of a gene's transcript and join the exons into one continuous strand:
+JavaScript has a `splice`, too. It removes and inserts elements in place: unlike `slice`, it changes the array it is called on:
 
-![RNA splicing: the spliceosome cuts the intron out and joins the exons into mature RNA](../git-splice/docs/images/rna-splicing-ladyofhats.png)
+```js
+const files = ["app", "lib", "docs"];
+files.splice(1, 1, "lib v2");  // files is now ["app", "lib v2", "docs"]
+```
 
-So a splice can join or cut out. git-splice does both: it weaves the files into the monorepo, and when pushing, it cuts everything out of the history that doesn't touch the folder.
+git-splice changes the repository it runs in, too. `pull` merges the other repository's changes into the folder in place, as an ordinary commit on your branch.
 
 ## Noun and verb
 
