@@ -22,9 +22,13 @@ DESCRIPTION
 
 That's a promising concept too, because all commits then live in the same monorepo. So the standard commands like `git status` and `git log` work just the way you're used to.
 
+### Adding a subtree
+
 Let's look at an example. The monorepo has 40 commits, the other repository 30. We add the other repository with `git subtree`:
 
 <!-- example: subtree-add -->
+
+### The whole history comes along
 
 `git subtree` pulls the other repository's whole history into the monorepo. Afterwards, the monorepo has 71 commits:
 
@@ -41,9 +45,13 @@ git subtree add --squash --prefix=vendor/lib \
   https://git.example.com/lib.git main
 ```
 
+### Two commits instead of one
+
 However, `git subtree` has a peculiar idea of what `--squash` means. Instead of a single commit, it squashes only the other repository into a commit *q*, and a merge commit *s* of the monorepo joins it in. So you always get two commits instead of one:
 
 ![The monorepo's commits a and s in a line, and q, a commit without parents, as the second parent of s](../git-splice/docs/05-comparisons/01-git/git-subtree-squash-add.drawio.svg)
+
+### Split walks the whole history
 
 Because the history is missing then, `git subtree` has to work out again on every push which commits the other repository doesn't know yet. It remembers its sync points in the commit messages. But *q*'s message names only the other repository's commit, no commit of the monorepo.
 
@@ -60,6 +68,8 @@ Another flag is meant to solve this problem: `--rejoin`. With it, `git subtree` 
 ![The monorepo's commits a, s, b, c, d, e, j, g and h in a line. Below it, q as the second parent of s, and r, on top of q, as the second parent of j. e, r, j, g and h are grey, as split walks them, and h is outlined orange, as it finds it. j's message names e](../git-splice/docs/05-comparisons/01-git/git-subtree-rejoin-walks.drawio.svg)
 
 The price for it: much like with submodules, you get lots of commits that feel completely unnecessary. With `--squash`, pulling makes two commits, and with `--rejoin`, every push makes two more.
+
+### A tangled history
 
 The history looks just as messy. Here with three sub-repositories, pushed twice in the same order:
 

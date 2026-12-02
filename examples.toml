@@ -27,3 +27,15 @@ prepare = ["submodule-add", "submodule-status", "submodule-commit"]
 [submodule-clone]
 source = "git-splice/docs/05-comparisons/01-git/01-git-submodule.md"
 prepare = ["submodule-add", "submodule-status", "submodule-commit"]
+
+[submodule-push-first]
+source = "git-splice/docs/05-comparisons/01-git/01-git-submodule.md"
+prepare = ["submodule-add", "submodule-status", "submodule-commit", "submodule-clone"]
+
+[submodule-worktree]
+source = "git-splice/docs/05-comparisons/01-git/01-git-submodule.md"
+prepare = ["submodule-add", "submodule-status", "submodule-commit", "submodule-clone", "submodule-push-first"]
+
+[submodule-worktree-shared]
+source = "git-splice/docs/05-comparisons/01-git/01-git-submodule.md"
+prepare = ["submodule-add", "submodule-status", "submodule-commit", "submodule-clone", "submodule-push-first", "submodule-worktree"]

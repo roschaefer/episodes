@@ -45,4 +45,16 @@ Type `git log --oneline -- vendor/lib/src/parse.txt`
 Enter
 Wait
 Sleep 2s
+Type `git ls-files vendor/lib`
+Enter
+Wait
+Sleep 2s
+Type `git grep -c line`
+Enter
+Wait
+Sleep 2s
+Type `git blame vendor/lib/src/parse.txt`
+Enter
+Wait
+Sleep 2s
 Sleep 2s

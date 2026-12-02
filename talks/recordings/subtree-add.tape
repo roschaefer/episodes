@@ -19,6 +19,10 @@ Enter
 Wait
 Show
 Sleep 1s
+Type `git rev-list --count HEAD`
+Enter
+Wait
+Sleep 2s
 Type `git subtree add --prefix=vendor/lib \`
 Enter
 Type `  https://git.example.com/lib.git main`

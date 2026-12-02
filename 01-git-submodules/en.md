@@ -62,17 +62,25 @@ Because the monorepo stores only the submodule's commit ID, it doesn't see the s
 
 `git status` shows the changed file in the monorepo, but only the folder of the submodule. It does not show which file changed inside it.
 
+### One change, two commits
+
 For this one change I need two commits in two repositories. First the bugfix *f* in the submodule, then *b* in the monorepo, which records nothing but the new pointer to *f*:
 
 ![The monorepo's a and b in a line. Below it, the submodule's l and f, each under the monorepo commit that records it](../git-splice/docs/05-comparisons/01-git/git-submodule-fix.drawio.svg)
+
+### Two commits, two pushes
 
 That has consequences. For example, I can push the monorepo and forget the submodule's commit that goes with it. Then my colleagues get an error when they clone:
 
 <!-- example: submodule-clone -->
 
-Other commands like `git log` don't look past the submodule's border either, because the monorepo only knows the pointer. The history of a file in the submodule is empty in the monorepo:
+### Git doesn't look into the submodule
+
+Other commands like `git log`, `git ls-files`, `git grep` or `git blame` don't look past the submodule's border either, because the monorepo only knows the pointer. The history of a file in the submodule is empty in the monorepo, and it doesn't know the file itself:
 
 <!-- example: submodule-log -->
+
+### The path, twice
 
 And why is the submodule's path in `.gitmodules` again? The gitlink already sits at that path:
 
@@ -89,21 +97,11 @@ monorepo/
 
 "Shared mutable state is the root of all evil" – that's a well-known trap in programming, and submodules run right into it.
 
-Submodules also keep global state outside the worktree, for example in the monorepo's `.git/config`. All worktrees share that file. I often use several worktrees to work in parallel. If I change the configuration in one worktree, for example the upstream URL, I've changed it *in all worktrees*:
+Submodules also keep global state outside the worktree, for example in the monorepo's `.git/config`. All worktrees share that file. I often use several worktrees to work in parallel. If I change the configuration in one worktree, for example the upstream URL, I've changed it *in all worktrees*. And if you want to remove a worktree with submodules again, you get a scary error:
 
-```console
-$ git -C ../feature config submodule.vendor/lib.url \
-    https://git.example.com/lib-fork.git
-$ git config submodule.vendor/lib.url
-https://git.example.com/lib-fork.git
-```
+<!-- example: submodule-worktree-shared -->
 
-A classic case of shared mutable state. According to the Git documentation, the support for submodules in worktrees is incomplete. If you try anyway and want to remove a worktree with submodules again, you get a scary error:
-
-```console
-$ git worktree remove ../feature
-fatal: working trees containing submodules cannot be moved or removed
-```
+A classic case of shared mutable state. According to the Git documentation, the support for submodules in worktrees is incomplete.
 
 ## What I want instead
 

@@ -14,6 +14,9 @@ Hide
 Type@1ms `bash talks/recordings/comparison-shell.sh`
 Enter
 Wait
+Type@1ms `git rev-list --count HEAD`
+Enter
+Wait
 Type@1ms `git subtree add --prefix=vendor/lib \`
 Enter
 Type@1ms `  https://git.example.com/lib.git main`

@@ -22,9 +22,13 @@ DESCRIPTION
 
 Auch das ist ein vielversprechendes Konzept, denn dadurch leben alle Commits im selben Monorepo. Die Standardbefehle wie `git status` und `git log` funktionieren also so, wie man es gewohnt ist.
 
+### Einen Subtree hinzufügen
+
 Wir schauen uns das an einem Beispiel an. Das Monorepo hat 40 Commits, das andere Repository 30. Wir fügen das andere Repository mit `git subtree` hinzu:
 
 <!-- example: subtree-add -->
+
+### Die ganze Historie kommt mit
 
 `git subtree` zieht dabei die gesamte Historie des anderen Repos mit ins Monorepo. Danach hat das Monorepo 71 Commits:
 
@@ -41,9 +45,13 @@ git subtree add --squash --prefix=vendor/lib \
   https://git.example.com/lib.git main
 ```
 
+### Zwei Commits statt einem
+
 Allerdings versteht `git subtree` unter `--squash` etwas Eigenartiges. Statt eines einzigen Commits squasht es nur das andere Repository zu einem Commit *q*, und ein Merge-Commit *s* des Monorepos joint ihn ein. Es entstehen also immer zwei Commits statt einem:
 
 ![Die Commits a und s des Monorepos in einer Reihe, und q, ein Commit ohne Eltern, als zweiter Elternteil von s](../git-splice/docs/05-comparisons/01-git/git-subtree-squash-add.drawio.svg)
+
+### Split durchsucht die ganze Historie
 
 Weil dann die Historie fehlt, muss `git subtree` bei jedem Push neu berechnen, welche Commits das andere Repository noch nicht kennt. Seine Synchronisationspunkte merkt es sich in den Commit-Nachrichten. Die Nachricht von *q* nennt aber nur den Commit des anderen Repos, keinen Commit des Monorepos.
 
@@ -60,6 +68,8 @@ Dieses Problem soll ein weiteres Flag lösen, `--rejoin`. Damit legt `git subtre
 ![Die Commits a, s, b, c, d, e, j, g und h des Monorepos in einer Reihe. Darunter q als zweiter Elternteil von s, und r, auf q aufbauend, als zweiter Elternteil von j. e, r, j, g und h sind grau, weil split sie durchläuft, und h ist orange umrandet, weil es ihn findet. Die Nachricht von j nennt e](../git-splice/docs/05-comparisons/01-git/git-subtree-rejoin-walks.drawio.svg)
 
 Der Preis dafür: Ähnlich wie bei Submodulen entstehen viele Commits, die sich völlig überflüssig anfühlen. Mit `--squash` entstehen zwei Commits beim Pullen, mit `--rejoin` zwei weitere bei jedem Push.
+
+### Durcheinander in der Historie
 
 Die Historie sieht entsprechend durcheinander aus. Hier sind es drei Sub-Repositories, zweimal in derselben Reihenfolge gepusht:
 
