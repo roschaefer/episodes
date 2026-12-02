@@ -39,3 +39,14 @@ prepare = ["submodule-add", "submodule-status", "submodule-commit", "submodule-c
 [submodule-worktree-shared]
 source = "git-splice/docs/05-comparisons/01-git/01-git-submodule.md"
 prepare = ["submodule-add", "submodule-status", "submodule-commit", "submodule-clone", "submodule-push-first", "submodule-worktree"]
+
+[subtree-squash]
+source = "git-splice/docs/05-comparisons/01-git/02-git-subtree.md"
+
+[subtree-fixes]
+source = "git-splice/docs/05-comparisons/01-git/02-git-subtree.md"
+prepare = ["subtree-squash"]
+
+[subtree-rejoin]
+source = "git-splice/docs/05-comparisons/01-git/02-git-subtree.md"
+prepare = ["subtree-squash", "subtree-fixes"]

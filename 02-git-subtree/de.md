@@ -38,12 +38,9 @@ Aber will ich das überhaupt? In einem Monorepo, in das ich ein anderes Reposito
 
 ## `--squash`
 
-`git subtree` bringt auch eine Option mit, die Historie des anderen Repos zu squashen:
+`git subtree` bringt auch eine Option mit, die Historie des anderen Repos zu squashen. Statt 71 hat das Monorepo danach nur 42 Commits:
 
-```console
-git subtree add --squash --prefix=vendor/lib \
-  https://git.example.com/lib.git main
-```
+<!-- example: subtree-squash -->
 
 ### Zwei Commits statt einem
 
@@ -63,7 +60,13 @@ Nur mit `--squash` skaliert das nicht.
 
 ## `--rejoin`
 
-Dieses Problem soll ein weiteres Flag lösen, `--rejoin`. Damit legt `git subtree` bei jedem Push einen Synchronisationspunkt in der Historie ab, wieder einen gesquashten Commit *r* und einen Merge *j*. Die Nachricht von *j* nennt *e*, den Commit des Monorepos, von dem aus gesplittet wurde. Danach durchläuft `split` nur noch die Commits ab dort. Nach zwei weiteren Commits *g* und *h* sind das fünf:
+Dieses Problem soll ein weiteres Flag lösen, `--rejoin`. Damit legt `git subtree` bei jedem Push einen Synchronisationspunkt in der Historie ab, wieder einen gesquashten Commit *r* und einen Merge *j*. Die Nachricht von *j* nennt *e*, den Commit des Monorepos, von dem aus gesplittet wurde:
+
+<!-- example: subtree-rejoin -->
+
+### Split startet bei e
+
+Danach durchläuft `split` nur noch die Commits ab *e*. Nach zwei weiteren Commits *g* und *h* sind das fünf:
 
 ![Die Commits a, s, b, c, d, e, j, g und h des Monorepos in einer Reihe. Darunter q als zweiter Elternteil von s, und r, auf q aufbauend, als zweiter Elternteil von j. e, r, j, g und h sind grau, weil split sie durchläuft, und h ist orange umrandet, weil es ihn findet. Die Nachricht von j nennt e](../git-splice/docs/05-comparisons/01-git/git-subtree-rejoin-walks.drawio.svg)
 

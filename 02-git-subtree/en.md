@@ -38,12 +38,9 @@ But do I even want that? In a monorepo that I vendor another repository into, I 
 
 ## `--squash`
 
-`git subtree` also comes with an option to squash the other repository's history:
+`git subtree` also comes with an option to squash the other repository's history. Instead of 71, the monorepo then has only 42 commits:
 
-```console
-git subtree add --squash --prefix=vendor/lib \
-  https://git.example.com/lib.git main
-```
+<!-- example: subtree-squash -->
 
 ### Two commits instead of one
 
@@ -63,7 +60,13 @@ With only `--squash`, that doesn't scale.
 
 ## `--rejoin`
 
-Another flag is meant to solve this problem: `--rejoin`. With it, `git subtree` leaves a sync point in the history on every push, again a squashed commit *r* and a merge *j*. *j*'s message names *e*, the monorepo commit it was split from. After that, `split` only walks the commits from there on. After two more commits *g* and *h*, that's five:
+Another flag is meant to solve this problem: `--rejoin`. With it, `git subtree` leaves a sync point in the history on every push, again a squashed commit *r* and a merge *j*. *j*'s message names *e*, the monorepo commit it was split from:
+
+<!-- example: subtree-rejoin -->
+
+### Split starts at e
+
+After that, `split` only walks the commits from *e* on. After two more commits *g* and *h*, that's five:
 
 ![The monorepo's commits a, s, b, c, d, e, j, g and h in a line. Below it, q as the second parent of s, and r, on top of q, as the second parent of j. e, r, j, g and h are grey, as split walks them, and h is outlined orange, as it finds it. j's message names e](../git-splice/docs/05-comparisons/01-git/git-subtree-rejoin-walks.drawio.svg)
 
