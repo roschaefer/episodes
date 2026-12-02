@@ -7,3 +7,7 @@ source = "git-splice/docs/05-comparisons/01-git/01-git-submodule.md"
 [submodule-status]
 source = "git-splice/docs/05-comparisons/01-git/01-git-submodule.md"
 prepare = ["submodule-add"]
+
+[submodule-gitlink]
+source = "git-splice/docs/05-comparisons/01-git/01-git-submodule.md"
+prepare = ["submodule-add"]

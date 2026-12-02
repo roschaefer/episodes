@@ -32,9 +32,19 @@ nix develop -c just sandbox 05-comparisons/01-git/01-git-submodule
 
 Übrigens: Ihr könnt das Beispiel selbst ausführen. Diese Befehle öffnen eine Sandbox mit dem Submodul und dem Monorepo, und jeder Befehl gibt aus, was ihr hier seht. Wie das geht, steht in der [Dokumentation von git-splice](https://git-splice.roschaefer.de/docs/getting-started/sandbox/#any-page-in-a-sandbox).
 
-Das Beispiel baut ein Monorepo und ein weiteres Repository mit 30 Commits. Danach fügen wir das andere Repository als Submodul zum Monorepo hinzu und committen es. Das schreibt an insgesamt sechs Stellen. Anschließend schauen wir uns den Gitlink und die mitgecommittete `.gitmodules` an:
+Das Beispiel baut ein Monorepo und ein weiteres Repository mit 30 Commits.
+
+## Ein Submodul hinzufügen
+
+Wir fügen das andere Repository als Submodul zum Monorepo hinzu und committen es. Das schreibt an insgesamt sechs Stellen. Der Commit selbst legt zwei Einträge an: die Datei `.gitmodules` und `vendor/lib` mit dem Modus `160000`:
 
 <!-- example: submodule-add -->
+
+## Gitlink und .gitmodules
+
+Schauen wir uns die beiden Einträge genauer an:
+
+<!-- example: submodule-gitlink -->
 
 ## Wo ein Submodul seinen Zustand ablegt
 

@@ -13,18 +13,12 @@ Hide
 Type@1ms `bash talks/recordings/comparison-shell.sh`
 Enter
 Wait
-Type@1ms `git submodule add -q \`
+Type@1ms `git submodule add \`
 Enter
 Type@1ms `  https://git.example.com/lib.git vendor/lib`
 Enter
 Wait
-Type@1ms `git commit -q -m "add lib as a submodule"`
-Enter
-Wait
-Type@1ms `git ls-tree --abbrev=7 HEAD vendor/lib`
-Enter
-Wait
-Type@1ms `cat .gitmodules`
+Type@1ms `git commit -m "add lib as a submodule"`
 Enter
 Wait
 Type@1ms `clear`

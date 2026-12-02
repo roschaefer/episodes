@@ -18,21 +18,13 @@ Enter
 Wait
 Show
 Sleep 1s
-Type `git submodule add -q \`
+Type `git submodule add \`
 Enter
 Type `  https://git.example.com/lib.git vendor/lib`
 Enter
 Wait
 Sleep 2s
-Type `git commit -q -m "add lib as a submodule"`
-Enter
-Wait
-Sleep 2s
-Type `git ls-tree --abbrev=7 HEAD vendor/lib`
-Enter
-Wait
-Sleep 2s
-Type `cat .gitmodules`
+Type `git commit -m "add lib as a submodule"`
 Enter
 Wait
 Sleep 2s

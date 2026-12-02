@@ -233,7 +233,7 @@ build against.
 
 ### Shared documentation examples and terminal recordings
 
-Three examples, `submodule-add`, `subtree-add` and `submodule-status`, share their code
+Four examples, `submodule-add`, `submodule-gitlink`, `submodule-status` and `subtree-add`, share their code
 and expected output between the tested documentation, both languages of
 the blog posts, and the slides. `examples.toml` names their docs pages.
 In each page, markers enclose the complete example's scrut blocks:
@@ -267,8 +267,8 @@ Blog builds do not run VHS.
 
 The examples start in the comparisons' common setup, built in a temporary
 directory by `talks/recordings/comparison-shell.sh`. An example's `prepare`
-list names other examples whose commands run hidden first; `submodule-status`
-uses `submodule-add`. This does not replay arbitrary earlier sections.
+list names other examples whose commands run hidden first; `submodule-gitlink`
+and `submodule-status` use `submodule-add`. This does not replay arbitrary earlier sections.
 The shared `terminal.tape` uses 48-pixel text at 1920 × 1080 and a white
 theme. An optional `font_size` can override this per example.
 `terminal.fish` sets highlighting and the prompt.

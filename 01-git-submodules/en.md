@@ -34,9 +34,17 @@ By the way: you can run the example yourself. These commands open a sandbox with
 
 The example builds a monorepo and another repository with 30 commits.
 
-Then we add the other repository to the monorepo as a submodule and commit it. That writes to six places in total. We then inspect the gitlink and the committed `.gitmodules`:
+## Adding a submodule
+
+We add the other repository to the monorepo as a submodule and commit it. That writes to six places in total. The commit itself creates two entries: the file `.gitmodules`, and `vendor/lib` with mode `160000`:
 
 <!-- example: submodule-add -->
+
+## Gitlink and .gitmodules
+
+Let's take a closer look at both entries:
+
+<!-- example: submodule-gitlink -->
 
 ## Where a submodule keeps its state
 
