@@ -50,3 +50,34 @@ prepare = ["subtree-squash"]
 [subtree-rejoin]
 source = "git-splice/docs/05-comparisons/01-git/02-git-subtree.md"
 prepare = ["subtree-squash", "subtree-fixes"]
+
+[rebuild-local-fix]
+source = "git-splice/docs/06-command-reference/10-rebuild.md"
+
+[rebuild-log]
+source = "git-splice/docs/06-command-reference/10-rebuild.md"
+prepare = ["rebuild-local-fix"]
+
+[push-pull]
+source = "git-splice/docs/06-command-reference/07-push.md"
+
+[push-local-fix]
+source = "git-splice/docs/06-command-reference/07-push.md"
+
+[push-first]
+source = "git-splice/docs/06-command-reference/07-push.md"
+
+[push-internal-commit]
+source = "git-splice/docs/06-command-reference/07-push.md"
+
+[push-edit-worktree]
+source = "git-splice/docs/06-command-reference/07-push.md"
+prepare = ["push-pull", "push-local-fix", "push-first", "push-internal-commit"]
+
+[push-rebuilt-commit]
+source = "git-splice/docs/06-command-reference/07-push.md"
+prepare = ["push-pull", "push-local-fix", "push-first", "push-internal-commit", "push-edit-worktree"]
+
+[push-bump]
+source = "git-splice/docs/06-command-reference/07-push.md"
+prepare = ["push-pull", "push-local-fix", "push-first", "push-internal-commit", "push-edit-worktree", "push-rebuilt-commit"]

@@ -28,34 +28,26 @@ That's also why `.splice` never records a monorepo commit. A rebase or a squash 
 
 R is an ordinary commit, so I can look at it with ordinary Git, before anything leaves my machine:
 
-```console
-$ git log --oneline "$(git splice rebuild vendor/pkg-a)"
-2d02eb8 pkg-a: a local fix
-703b936 pkg-a: a second commit, after the clone
-9bb866a pkg-a: seed
-```
+<!-- example: rebuild-log -->
 
 ## Rewrite the history in a worktree
 
-The rebuild has the upstream's layout. I check it out in a detached worktree and reword the latest commit there, leaving its files unchanged:
+Say my latest commit names an internal ticket, `INTERNAL-123`, which shouldn't go upstream. The rebuild has the upstream's layout, so I check it out in a detached worktree and reword the commit there, leaving its files unchanged:
 
-```sh
-rebuilt=$(git splice rebuild vendor/pkg-a)
-git worktree add --detach ../edited "$rebuilt"
-git -C ../edited commit --amend -m "pkg-a: fix the parser"
-```
+<!-- example: push-edit-worktree -->
 
 This changes only the rebuilt history. The monorepo keeps its original commits. I could also squash unpublished commits with an interactive rebase in this worktree, as long as the final files stay the same.
 
 ## Push the edited commit
 
-Back in the monorepo, I publish the worktree's edited commit instead of the original rebuild, then record it as the new sync point:
+Back in the monorepo, I publish the worktree's edited commit instead of the original rebuild:
 
-```sh
-edited=$(git -C ../edited rev-parse HEAD)
-git splice push --rebuilt-commit "$edited" vendor/pkg-a
-git splice pull --bump vendor/pkg-a
-git worktree remove ../edited
-```
+<!-- example: push-rebuilt-commit -->
 
-The push checks that the edited commit has the splice's files and contains the synced commit. Before the next change, `pull --bump` records what I pushed so future rebuilds start there instead of publishing the original history again.
+The push checks that the edited commit has the splice's files and contains the synced commit. The upstream gets the new message.
+
+## Record the pushed commit
+
+Like every push, this one records no sync point, and the monorepo still has the original commit. Before the next change, `pull --bump` records what I pushed, so future rebuilds start there instead of publishing the original history again:
+
+<!-- example: push-bump -->

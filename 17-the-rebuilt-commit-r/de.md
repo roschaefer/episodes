@@ -28,36 +28,26 @@ Deshalb hält `.splice` auch nie einen Commit des Monorepos fest. Ein Rebase ode
 
 R ist ein ganz normaler Commit, also kann ich ihn mit normalem Git anschauen, bevor irgendetwas meinen Rechner verlässt:
 
-```console
-$ git log --oneline "$(git splice rebuild vendor/pkg-a)"
-2d02eb8 pkg-a: a local fix
-703b936 pkg-a: a second commit, after the clone
-9bb866a pkg-a: seed
-```
+<!-- example: rebuild-log -->
 
 ## Die Historie im Worktree umschreiben
 
-Der Neubau hat das Layout des Upstreams. Ich checke ihn in einem eigenen Worktree ohne Branch aus und formuliere dort die letzte Commit-Nachricht um. Die Dateien bleiben gleich:
+Sagen wir, mein letzter Commit nennt ein internes Ticket, `INTERNAL-123`, das nicht upstream landen soll. Der Neubau hat das Layout des Upstreams, also checke ich ihn in einem eigenen Worktree ohne Branch aus und formuliere den Commit dort um. Die Dateien bleiben gleich:
 
-```sh
-rebuilt=$(git splice rebuild vendor/pkg-a)
-git worktree add --detach ../edited "$rebuilt"
-cd ../edited
-git commit --amend -m "pkg-a: fix the parser"
-```
+<!-- example: push-edit-worktree -->
 
 Das ändert nur die neu gebaute Historie. Das Monorepo behält seine ursprünglichen Commits. Mit einem interaktiven Rebase könnte ich im Worktree auch noch nicht veröffentlichte Commits zusammenfassen, solange die Dateien am Ende gleich bleiben.
 
 ## Den bearbeiteten Commit pushen
 
-Ich merke mir den bearbeiteten Commit und wechsle zurück ins Monorepo. Dort veröffentliche ich den bearbeiteten Commit des Worktrees statt des ursprünglichen Neubaus und halte ihn danach als neuen Synchronisationspunkt fest:
+Zurück im Monorepo veröffentliche ich den bearbeiteten Commit des Worktrees statt des ursprünglichen Neubaus:
 
-```sh
-edited=$(git rev-parse HEAD)
-cd -
-git splice push --rebuilt-commit "$edited" vendor/pkg-a
-git splice pull --bump vendor/pkg-a
-git worktree remove ../edited
-```
+<!-- example: push-rebuilt-commit -->
 
-Der Push prüft, dass der bearbeitete Commit die Dateien des Splices hat und den synchronisierten Commit enthält. Vor der nächsten Änderung hält `pull --bump` den gepushten Commit fest. Künftige Neubauten setzen dort an, statt die ursprüngliche Historie erneut zu veröffentlichen.
+Der Push prüft, dass der bearbeitete Commit die Dateien des Splices hat und den synchronisierten Commit enthält. Der Upstream bekommt die neue Nachricht.
+
+## Den gepushten Commit festhalten
+
+Wie jeder Push hält auch dieser keinen Synchronisationspunkt fest, und das Monorepo hat weiterhin den ursprünglichen Commit. Vor der nächsten Änderung hält `pull --bump` den gepushten Commit fest. Künftige Neubauten setzen dort an, statt die ursprüngliche Historie erneut zu veröffentlichen:
+
+<!-- example: push-bump -->

@@ -42,11 +42,13 @@ def type_commands(body: str, *, hidden: bool = False) -> list[str]:
     return lines
 
 
-def tape(name: str, body: str | None = None, shell: str = "comparison-shell.sh", options: dict | None = None) -> str:
+def tape(name: str, body: str | None = None, shell: str | None = None, options: dict | None = None) -> str:
     options = example_config(name) if options is None else options
     settings = (RECORDINGS / "terminal.tape").read_text().rstrip()
     if "font_size" in options:
         settings = re.sub(r"^Set FontSize .*$", f"Set FontSize {options['font_size']}", settings, flags=re.MULTILINE)
+    if shell is None:
+        shell = f"docs-shell.sh {setup(name).relative_to(EPISODES)}"
     width, height = size()
     lines = [f"Output talks/recordings/{name}.mp4", settings, f"Set Width {width}", f"Set Height {height}", f"Set Padding {padding()}",
              "Hide", f"Type@1ms `bash talks/recordings/{shell}`", "Enter", "Wait"]
@@ -58,11 +60,25 @@ def tape(name: str, body: str | None = None, shell: str = "comparison-shell.sh",
     return "\n".join(lines) + "\n"
 
 
+SETUP = re.compile(r'^\$ source "\$TESTDIR/([^"]+)"$', re.MULTILINE)
+
+
+def setup(name: str) -> Path:
+    """The script that builds the repositories of the example's docs page,
+    as named by the page's first `source "$TESTDIR/…"`."""
+    page = EPISODES / example_config(name)["source"]
+    found = SETUP.search(page.read_text())
+    if not found:
+        raise ValueError(f"{page} sources no setup script for example {name}")
+    return (page.parent / found.group(1)).resolve()
+
+
 def recording(name: str) -> Path:
-    """A documentation example, run in the docs' sandbox."""
-    return record(name, tape(name), example(name), [
-        RECORDINGS / "comparison-shell.sh", RECORDINGS / "terminal.fish",
-        EPISODES / "git-splice" / "docs" / "05-comparisons" / "scrut-setup.sh"])
+    """A documentation example, run in its docs page's sandbox."""
+    script = setup(name)
+    helpers = [script.with_name("setup.sh")] if script.with_name("setup.sh").is_file() else []
+    return record(name, tape(name), example(name),
+                  [RECORDINGS / "docs-shell.sh", RECORDINGS / "terminal.fish", script, *helpers])
 
 
 def live_recording(name: str, code: str) -> Path:

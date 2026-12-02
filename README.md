@@ -266,8 +266,9 @@ The fingerprint includes the commands, expected output, theme and setup.
 Unchanged recordings are reused; a failed render preserves the last video.
 Blog builds do not run VHS.
 
-The examples start in the comparisons' common setup, built in a temporary
-directory by `talks/recordings/comparison-shell.sh`. An example's `prepare`
+An example starts in its docs page's setup, the script the page's
+hidden first block sources, built in a temporary directory by
+`talks/recordings/docs-shell.sh`. An example's `prepare`
 list names other examples whose commands run hidden first, in order;
 `submodule-status` uses `submodule-add`. Prepared examples aren't prepared
 in turn, so list every one needed. This does not replay arbitrary earlier sections.
@@ -279,6 +280,12 @@ room for about eleven lines; split a longer example in two. An optional
 `terminal.fish` sets highlighting and the prompt.
 The per-example `.tape`, `.mp4` and `.sha256` files are generated artifacts.
 The tape generator currently rejects commands containing literal backticks.
+
+A talk's live-demo part with `record = "<name>"` is recorded too: its
+`code`, one command per line, runs in an empty temporary directory with
+the network, by `talks/recordings/live-shell.sh`. Its output isn't
+tested and may change; the recording keeps the output from when the
+commands last changed.
 
 HTML bundles each video for offline use. Press **D** (for demo; Reveal.js
 binds K to navigation) or click the play button or the video to play or

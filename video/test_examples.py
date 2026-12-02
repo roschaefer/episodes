@@ -45,7 +45,7 @@ def test_tapes_type_commands_and_continuations_without_typing_expected_output():
     assert commands(body) == ['printf "%s" \\\n  "hello"', 'git status']
 
 
-@pytest.mark.parametrize('name,folder', [('subtree-add', '02-git-subtree'), ('subtree-history', '02-git-subtree'), ('subtree-squash', '02-git-subtree'), ('subtree-rejoin', '02-git-subtree'), ('submodule-add', '01-git-submodules'), ('submodule-gitlink', '01-git-submodules'), ('submodule-log', '01-git-submodules'), ('submodule-clone', '01-git-submodules'), ('submodule-worktree-shared', '01-git-submodules'), ('submodule-status', '01-git-submodules')])
+@pytest.mark.parametrize('name,folder', [('subtree-add', '02-git-subtree'), ('subtree-history', '02-git-subtree'), ('subtree-squash', '02-git-subtree'), ('subtree-rejoin', '02-git-subtree'), ('submodule-add', '01-git-submodules'), ('submodule-gitlink', '01-git-submodules'), ('submodule-log', '01-git-submodules'), ('submodule-clone', '01-git-submodules'), ('submodule-worktree-shared', '01-git-submodules'), ('submodule-status', '01-git-submodules'), ('rebuild-log', '17-the-rebuilt-commit-r'), ('push-edit-worktree', '17-the-rebuilt-commit-r'), ('push-rebuilt-commit', '17-the-rebuilt-commit-r'), ('push-bump', '17-the-rebuilt-commit-r')])
 @pytest.mark.parametrize('lang', ['de', 'en'])
 def test_both_languages_use_the_same_documentation_example_in_posts_and_slides(name, folder, lang):
     source = EPISODES / folder / f'{lang}.md'
@@ -64,14 +64,17 @@ def test_a_changed_example_refreshes_the_recording_and_a_failed_render_keeps_the
     directory.mkdir(parents=True)
     monkeypatch.setattr(recordings, 'RECORDINGS', directory)
     (directory / 'terminal.tape').write_text('Set Shell bash\n')
-    for name in ['comparison-shell.sh', 'terminal.fish']:
+    for name in ['docs-shell.sh', 'terminal.fish']:
         (directory / name).write_text('setup')
     setup = tmp_path / 'git-splice/docs/05-comparisons/scrut-setup.sh'
     setup.parent.mkdir(parents=True)
     setup.write_text('setup')
+    page = setup.parent / '01-git/page.md'
+    page.parent.mkdir()
+    page.write_text('```scrut\n$ source "$TESTDIR/../scrut-setup.sh"\n```\n')
     body = ['$ echo first\nfirst']
     monkeypatch.setattr(recordings, 'example', lambda name: body[0])
-    monkeypatch.setattr(recordings, 'example_config', lambda name: {})
+    monkeypatch.setattr(recordings, 'example_config', lambda name: {'source': 'git-splice/docs/05-comparisons/01-git/page.md'})
     calls = []
 
     def render(args, **kwargs):
@@ -156,3 +159,12 @@ def test_a_live_demo_types_each_line_as_a_command_in_an_empty_folder(tmp_path, m
     assert 'Type@1ms `bash talks/recordings/live-shell.sh`' in content
     assert 'Type `git clone -q x && cd x`' in content
     assert 'Type `git splice status`' in content
+
+
+def test_an_example_records_in_the_setup_its_docs_page_sources(tmp_path, monkeypatch):
+    monkeypatch.setattr(recordings, 'EPISODES', tmp_path)
+    page = tmp_path / 'git-splice/docs/06-command-reference/07-push.md'
+    page.parent.mkdir(parents=True)
+    page.write_text('<!--\n```scrut\n$ source "$TESTDIR/../tests/walkthrough/scrut-setup.sh"\n```\n-->\n')
+    monkeypatch.setattr(recordings, 'example_config', lambda name: {'source': 'git-splice/docs/06-command-reference/07-push.md'})
+    assert recordings.setup('demo') == tmp_path / 'git-splice/docs/tests/walkthrough/scrut-setup.sh'

@@ -12,7 +12,7 @@ Set Width 1756
 Set Height 696
 Set Padding 40
 Hide
-Type@1ms `bash talks/recordings/comparison-shell.sh`
+Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/05-comparisons/scrut-setup.sh`
 Enter
 Wait
 Type@1ms `git rev-list --count HEAD`
