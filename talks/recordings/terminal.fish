@@ -11,6 +11,10 @@ set -g fish_color_quote 247044
 set -g fish_autosuggestion_enabled 0
 set -g fish_color_error 081421
 function git
+    if test -z "$COMPARISON"
+        command git $argv 2>&1
+        return
+    end
     command git $argv 2>&1 | string replace --all -- "$COMPARISON" '$COMPARISON'
     # git's status, not string replace's, which fails when nothing matched,
     # so that && after a quiet command goes on.

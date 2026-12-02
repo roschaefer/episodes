@@ -145,3 +145,14 @@ def test_the_status_recording_prepares_the_submodule_hidden_and_fills_the_conten
     assert 'Type `echo "fix" >>vendor/lib/src/parse.txt`' in visible
     assert 'Type `git status --short`' in visible
     assert 'git submodule add' not in visible
+
+
+def test_a_live_demo_types_each_line_as_a_command_in_an_empty_folder(tmp_path, monkeypatch):
+    directory = tmp_path / 'talks/recordings'
+    directory.mkdir(parents=True)
+    monkeypatch.setattr(recordings, 'RECORDINGS', directory)
+    (directory / 'terminal.tape').write_text('Set Shell bash\n')
+    content = recordings.tape('demo', '$ git clone -q x && cd x\n$ git splice status', 'live-shell.sh', {})
+    assert 'Type@1ms `bash talks/recordings/live-shell.sh`' in content
+    assert 'Type `git clone -q x && cd x`' in content
+    assert 'Type `git splice status`' in content

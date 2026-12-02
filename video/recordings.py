@@ -42,27 +42,40 @@ def type_commands(body: str, *, hidden: bool = False) -> list[str]:
     return lines
 
 
-def tape(name: str) -> str:
-    options = example_config(name)
+def tape(name: str, body: str | None = None, shell: str = "comparison-shell.sh", options: dict | None = None) -> str:
+    options = example_config(name) if options is None else options
     settings = (RECORDINGS / "terminal.tape").read_text().rstrip()
     if "font_size" in options:
         settings = re.sub(r"^Set FontSize .*$", f"Set FontSize {options['font_size']}", settings, flags=re.MULTILINE)
     width, height = size()
     lines = [f"Output talks/recordings/{name}.mp4", settings, f"Set Width {width}", f"Set Height {height}", f"Set Padding {padding()}",
-             "Hide", 'Type@1ms `bash talks/recordings/comparison-shell.sh`', "Enter", "Wait"]
+             "Hide", f"Type@1ms `bash talks/recordings/{shell}`", "Enter", "Wait"]
     for preparation in options.get("prepare", []):
         lines.extend(type_commands(example(preparation), hidden=True))
     lines.extend(["Type@1ms `clear`", "Enter", "Wait", "Show", "Sleep 1s"])
-    lines.extend(type_commands(example(name)))
+    lines.extend(type_commands(example(name) if body is None else body))
     lines.append("Sleep 2s")
     return "\n".join(lines) + "\n"
 
 
 def recording(name: str) -> Path:
-    content = tape(name)
-    dependencies = [RECORDINGS / "comparison-shell.sh", RECORDINGS / "terminal.fish",
-                    EPISODES / "git-splice" / "docs" / "05-comparisons" / "scrut-setup.sh"]
-    fingerprint = hashlib.sha256(content.encode() + example(name).encode() +
+    """A documentation example, run in the docs' sandbox."""
+    return record(name, tape(name), example(name), [
+        RECORDINGS / "comparison-shell.sh", RECORDINGS / "terminal.fish",
+        EPISODES / "git-splice" / "docs" / "05-comparisons" / "scrut-setup.sh"])
+
+
+def live_recording(name: str, code: str) -> Path:
+    """A talk's live-demo commands, one per line, run in an empty folder
+    with the network: their output may change, so a recording keeps the
+    output of the day the commands last changed."""
+    body = "\n".join(f"$ {line}" for line in code.strip().splitlines())
+    return record(name, tape(name, body, "live-shell.sh", {}), body,
+                  [RECORDINGS / "live-shell.sh", RECORDINGS / "terminal.fish"])
+
+
+def record(name: str, content: str, source: str, dependencies: list[Path]) -> Path:
+    fingerprint = hashlib.sha256(content.encode() + source.encode() +
                                  b"".join(path.read_bytes() for path in dependencies)).hexdigest()
     video = RECORDINGS / f"{name}.mp4"
     stamp = RECORDINGS / f"{name}.sha256"
@@ -71,7 +84,7 @@ def recording(name: str) -> Path:
         tape_file.write_text(content)
     if video.is_file() and stamp.is_file() and stamp.read_text().strip() == fingerprint:
         return video
-    print(f"Recording {name} from the documentation…", flush=True)
+    print(f"Recording {name}…", flush=True)
     # Keep the last working recording if VHS fails partway through encoding.
     output = EPISODES / "media" / "recordings" / name
     output.mkdir(parents=True, exist_ok=True)

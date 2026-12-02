@@ -17,7 +17,7 @@ from pathlib import Path
 
 from episode import EPISODES, Block, content_area, find_episode, parse
 from post import DOCS_SITE
-from recordings import recording as record_example
+from recordings import live_recording as record_live, recording as record_example
 
 QUESTIONS = {"en": "Questions?", "de": "Fragen?"}
 
@@ -66,6 +66,8 @@ def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]
             if isinstance(title, dict):
                 title = title[lang]
             blocks.append(Block("code", part["code"], [part["about"]] if "about" in part else [], heading=title))
+            if "record" in part:
+                blocks[-1].video = record_live(part["record"], part["code"])
     blocks.append(Block("docs", f"{plan['title'][lang]}\n{QUESTIONS[lang]}\n{DOCS_SITE}"))
     return blocks
 

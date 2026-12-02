@@ -159,3 +159,15 @@ def test_a_recording_with_outdated_commands_fails_instead_of_showing_the_wrong_v
         'minutes = 2\n[[part.recording]]\ncode = "old command"\nvideo = "example.mp4"', 1))
     with pytest.raises(ValueError, match="exactly one code block"):
         talk_blocks(path, "en", tmp_path)
+
+
+def test_a_recorded_live_demo_plays_its_commands_on_the_slide(tmp_path, monkeypatch):
+    import talk as talk_module
+
+    path = talk(tmp_path)
+    path.write_text(path.read_text() + 'record = "npm-demo"\n')
+    calls = []
+    monkeypatch.setattr(talk_module, "record_live", lambda name, code: calls.append((name, code)) or tmp_path / "npm-demo.mp4")
+    blocks = talk_blocks(path, "en", tmp_path)
+    assert calls == [("npm-demo", "npm install")]
+    assert blocks[2].video == tmp_path / "npm-demo.mp4"
