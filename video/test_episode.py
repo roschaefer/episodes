@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
-from episode import FRAME_WIDTH, written, MIN_BLOCK_SECONDS, Block, append_new_take, drawing, framed, shown_code, shown_link, default_stroke_width, find_episode, parse, silent, spoken, still_to_show, wrapped
+from episode import FRAME_WIDTH, heading, written, MIN_BLOCK_SECONDS, Block, append_new_take, drawing, framed, shown_code, shown_link, default_stroke_width, find_episode, parse, silent, spoken, still_to_show, wrapped
 
 POST = """---
 slug: example
@@ -298,6 +298,14 @@ def test_a_heading_too_wide_for_one_line_wraps_at_the_same_font_size_and_baselin
     assert long[0][0].height == pytest.approx(short[0][0].height)
     assert code.get_top()[1] < long.get_bottom()[1]
     assert long.get_top()[1] <= 3.5
+
+
+def test_a_left_aligned_heading_starts_every_line_at_the_same_edge_on_the_centred_baseline():
+    centred = heading("Exp")
+    lines = heading("Exp " * 12, left=-6)
+    assert len(lines) == 2
+    assert all(line.get_left()[0] == pytest.approx(-6) for line in lines)
+    assert lines[0].get_bottom()[1] == pytest.approx(centred[0].get_bottom()[1])
 
 
 def test_a_heading_that_fits_on_one_line_stays_on_one():

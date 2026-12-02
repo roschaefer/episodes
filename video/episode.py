@@ -20,7 +20,7 @@ from itertools import combinations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from manim import BLACK, DOWN, RIGHT, WHITE, Code, FadeIn, FadeOut, Group, ImageMobject, Mobject, SVGMobject, Text, VGroup, config
+from manim import BLACK, DOWN, LEFT, RIGHT, WHITE, Code, FadeIn, FadeOut, Group, ImageMobject, Mobject, SVGMobject, Text, VGroup, config
 from manim_voiceover import VoiceoverScene
 import manim_voiceover.services.base as voiceover_base
 from manim_voiceover.services.base import SpeechService
@@ -421,9 +421,10 @@ def wrapped(text: str) -> list[str]:
     return words
 
 
-def heading(text: str) -> Mobject:
+def heading(text: str, left: float | None = None) -> Mobject:
     """The heading of a slide, its last line standing on HEADING_BOTTOM by
-    its baseline, the lines before it stacked above at the same font size."""
+    its baseline, the lines before it stacked above at the same font size.
+    Centred, or with its lines starting at x = left."""
     lines = wrapped(text)
     if len(lines) > HEADING_LINES:
         print(f"A heading takes more than {HEADING_LINES} lines and shrinks; shorten it:\n{text}", file=sys.stderr)
@@ -431,9 +432,10 @@ def heading(text: str) -> Mobject:
     for above, line in enumerate(reversed(lines)):
         strut = heading_line(line)
         strut.move_to([0, HEADING_BOTTOM + above * HEADING_LINE_PITCH + strut.height / 2, 0])
-        shown.add(VGroup(*strut[:-1]).set_x(0))
+        line_shown = VGroup(*strut[:-1])
+        shown.add(line_shown.set_x(0) if left is None else line_shown.align_to([left, 0, 0], LEFT))
     if shown.width > FRAME_WIDTH or shown.get_top()[1] > FRAME_HEIGHT / 2:
-        shown.scale(min(FRAME_WIDTH / shown.width, (FRAME_HEIGHT / 2 - HEADING_BOTTOM) / (shown.get_top()[1] - HEADING_BOTTOM)), about_point=[0, HEADING_BOTTOM, 0])
+        shown.scale(min(FRAME_WIDTH / shown.width, (FRAME_HEIGHT / 2 - HEADING_BOTTOM) / (shown.get_top()[1] - HEADING_BOTTOM)), about_point=[left or 0, HEADING_BOTTOM, 0])
     return shown
 
 
