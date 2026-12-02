@@ -27,15 +27,23 @@ Wait
 Type@1ms `echo "a parser fix" >>vendor/pkg-a/file.txt && git commit -qam "pkg-a: fix INTERNAL-123"`
 Enter
 Wait
-Type@1ms `git worktree add -q --detach ../edited "$(git splice rebuild vendor/pkg-a)" &&`
+Type@1ms `git worktree add -q --detach ../edited \`
 Enter
-Type@1ms `  git -C ../edited commit -q --amend -m "pkg-a: fix the parser"`
-Enter
-Wait
-Type@1ms `git splice push --rebuilt-commit "$(git -C ../edited rev-parse HEAD)" vendor/pkg-a`
+Type@1ms `  "$(git splice rebuild vendor/pkg-a)"`
 Enter
 Wait
-Type@1ms `git -C "$WALKTHROUGH/upstream/pkg-a.git" log -1 --format=%s main`
+Type@1ms `git -C ../edited commit -q --amend -m "pkg-a: fix the parser"`
+Enter
+Wait
+Type@1ms `git splice log vendor/pkg-a`
+Enter
+Wait
+Type@1ms `git splice push --rebuilt-commit \`
+Enter
+Type@1ms `  "$(git -C ../edited rev-parse HEAD)" vendor/pkg-a`
+Enter
+Wait
+Type@1ms `git splice log vendor/pkg-a`
 Enter
 Wait
 Type@1ms `clear`

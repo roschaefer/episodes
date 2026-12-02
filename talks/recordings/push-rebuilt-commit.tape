@@ -1,7 +1,7 @@
 Output talks/recordings/push-rebuilt-commit.mp4
 Set Shell bash
 Set FontFamily "DejaVu Sans Mono"
-Set FontSize 38
+Set FontSize 36
 Set LineHeight 1.25
 Set TypingSpeed 45ms
 Set CursorBlink false
@@ -27,9 +27,12 @@ Wait
 Type@1ms `echo "a parser fix" >>vendor/pkg-a/file.txt && git commit -qam "pkg-a: fix INTERNAL-123"`
 Enter
 Wait
-Type@1ms `git worktree add -q --detach ../edited "$(git splice rebuild vendor/pkg-a)" &&`
+Type@1ms `git worktree add -q --detach ../edited \`
 Enter
-Type@1ms `  git -C ../edited commit -q --amend -m "pkg-a: fix the parser"`
+Type@1ms `  "$(git splice rebuild vendor/pkg-a)"`
+Enter
+Wait
+Type@1ms `git -C ../edited commit -q --amend -m "pkg-a: fix the parser"`
 Enter
 Wait
 Type@1ms `clear`
@@ -37,11 +40,17 @@ Enter
 Wait
 Show
 Sleep 1s
-Type `git splice push --rebuilt-commit "$(git -C ../edited rev-parse HEAD)" vendor/pkg-a`
+Type `git splice log vendor/pkg-a`
 Enter
 Wait
 Sleep 2s
-Type `git -C "$WALKTHROUGH/upstream/pkg-a.git" log -1 --format=%s main`
+Type `git splice push --rebuilt-commit \`
+Enter
+Type `  "$(git -C ../edited rev-parse HEAD)" vendor/pkg-a`
+Enter
+Wait
+Sleep 2s
+Type `git splice log vendor/pkg-a`
 Enter
 Wait
 Sleep 2s

@@ -32,9 +32,13 @@ Enter
 Wait
 Show
 Sleep 1s
-Type `git worktree add -q --detach ../edited "$(git splice rebuild vendor/pkg-a)" &&`
+Type `git worktree add -q --detach ../edited \`
 Enter
-Type `  git -C ../edited commit -q --amend -m "pkg-a: fix the parser"`
+Type `  "$(git splice rebuild vendor/pkg-a)"`
+Enter
+Wait
+Sleep 2s
+Type `git -C ../edited commit -q --amend -m "pkg-a: fix the parser"`
 Enter
 Wait
 Sleep 2s

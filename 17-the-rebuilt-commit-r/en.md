@@ -40,11 +40,11 @@ This changes only the rebuilt history. The monorepo keeps its original commits. 
 
 ## Push the edited commit
 
-Back in the monorepo, I publish the worktree's edited commit instead of the original rebuild:
+Back in the monorepo, `git splice log` lists the commit with the ticket, which a plain push would publish. I push the worktree's edited commit instead:
 
 <!-- example: push-rebuilt-commit -->
 
-The push checks that the edited commit has the splice's files and contains the synced commit. The upstream gets the new message.
+The push checks that the edited commit has the splice's files and contains the synced commit. The upstream gets the new message, and `git splice log` has nothing left to publish.
 
 ## Record the pushed commit
 

@@ -77,6 +77,7 @@ prepare = ["push-pull", "push-local-fix", "push-first", "push-internal-commit"]
 [push-rebuilt-commit]
 source = "git-splice/docs/06-command-reference/07-push.md"
 prepare = ["push-pull", "push-local-fix", "push-first", "push-internal-commit", "push-edit-worktree"]
+font_size = 36
 
 [push-bump]
 source = "git-splice/docs/06-command-reference/07-push.md"

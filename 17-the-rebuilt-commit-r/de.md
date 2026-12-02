@@ -40,11 +40,11 @@ Das ändert nur die neu gebaute Historie. Das Monorepo behält seine ursprüngli
 
 ## Den bearbeiteten Commit pushen
 
-Zurück im Monorepo veröffentliche ich den bearbeiteten Commit des Worktrees statt des ursprünglichen Neubaus:
+Zurück im Monorepo zeigt `git splice log` den Commit mit dem Ticket, den ein einfacher Push veröffentlichen würde. Stattdessen pushe ich den bearbeiteten Commit des Worktrees:
 
 <!-- example: push-rebuilt-commit -->
 
-Der Push prüft, dass der bearbeitete Commit die Dateien des Splices hat und den synchronisierten Commit enthält. Der Upstream bekommt die neue Nachricht.
+Der Push prüft, dass der bearbeitete Commit die Dateien des Splices hat und den synchronisierten Commit enthält. Der Upstream bekommt die neue Nachricht, und `git splice log` hat nichts mehr zu veröffentlichen.
 
 ## Den gepushten Commit festhalten
 
