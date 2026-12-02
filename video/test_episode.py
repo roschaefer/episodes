@@ -357,3 +357,14 @@ def test_a_diagram_beside_code_fills_the_width_the_code_leaves_with_tops_aligned
     assert slide.width <= FRAME_WIDTH + 1e-6
     assert image.get_top()[1] == pytest.approx(shown.get_top()[1])
     assert image.get_left()[0] == pytest.approx(CONTENT_LEFT)
+
+
+def test_code_in_a_programming_language_is_named_above_its_box(tmp_path):
+    episode = tmp_path / "en.md"
+    episode.write_text('---\ntitle: "Splicing"\n---\n\nIn JavaScript:\n\n```js\nfiles.splice(1, 1)\n```\n\nIn a terminal:\n\n```console\n$ git status\n```\n')
+    js, console = parse(episode)[1:]
+    label, box = drawing(js)
+    assert label.text == "JavaScript"
+    assert label.get_bottom()[1] > box.get_top()[1]
+    assert label.get_right()[0] == pytest.approx(box.get_right()[0])
+    assert not isinstance(drawing(console)[0], type(label))

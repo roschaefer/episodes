@@ -87,6 +87,8 @@ class Block:
     author: str | None = None
     video: Path | None = None
     example: str | None = None
+    # The code fence's language, e.g. "js".
+    language: str | None = field(default=None, compare=False)
     # A diagram or code block shown to the right of this one.
     beside: "Block | None" = None
 
@@ -101,6 +103,9 @@ def spoken(markdown: str) -> str:
 
 # Room between a diagram and the code block beside it.
 BESIDE_GAP = 0.5
+# Code in a programming language, not a terminal session, is highlighted
+# as such and named above its box, so the viewer knows what they read.
+LANGUAGE_NAMES = {"js": "JavaScript"}
 
 
 def parse(path: Path) -> list[Block]:
@@ -144,7 +149,8 @@ def parse(path: Path) -> list[Block]:
                     break
                 code.append(code_line)
             name = re.search(r" example=([a-z0-9-]+)$", line)
-            start(Block("code", "\n".join(code), example=name.group(1) if name else None))
+            language = line[3:].split()[0] if line[3:].strip() else None
+            start(Block("code", "\n".join(code), example=name.group(1) if name else None, language=language))
         elif image := re.fullmatch(r"!\[[^\]]*\]\(([^)]+)\)", line.strip()):
             start(Block("image", str((path.parent / image.group(1)).resolve())))
         elif heading := re.fullmatch(r"#+ +(.*)", line):
@@ -397,15 +403,20 @@ def drawing(block: Block) -> Mobject:
         return ImageMobject(block.content)
     if block.kind == "image":
         return SVGMobject(plain_svg(Path(block.content)))
-    return Code(
+    named = LANGUAGE_NAMES.get(block.language)
+    code = Code(
         code_string=shown_code(block),
-        language="console",
+        language=block.language if named else "console",
         formatter_style="default",
         background="rectangle",
         background_config={"fill_color": "#F3F5F8", "fill_opacity": 1, "stroke_color": "#C9D1DB", "stroke_width": 1.5, "buff": CODE_INSET},
         add_line_numbers=False,
         paragraph_config={"font_size": CODE_FONT_SIZE, "line_spacing": CODE_LINE_SPACING},
     )
+    if not named:
+        return code
+    label = Text(named, color="#5d7189", font_size=18)
+    return VGroup(label, code).arrange(DOWN, buff=0.12, aligned_edge=RIGHT)
 
 
 def still_to_show(shown_for: float) -> float:
