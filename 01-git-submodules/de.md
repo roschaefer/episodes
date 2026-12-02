@@ -76,7 +76,7 @@ Das hat Folgen. Ich kann zum Beispiel das Monorepo pushen und den dazugehörigen
 
 ### Git schaut nicht ins Submodul
 
-Auch andere Befehle wie `git log`, `git ls-files`, `git grep` oder `git blame` schauen nicht über die Grenze des Submoduls, weil das Monorepo nur den Zeiger kennt. Die Historie einer Datei im Submodul ist im Monorepo leer, und die Datei selbst kennt es nicht:
+Auch andere Befehle wie `git log`, `git grep` oder `git blame` schauen nicht über die Grenze des Submoduls, weil das Monorepo nur den Zeiger kennt. Die Historie einer Datei im Submodul ist im Monorepo leer, obwohl das Submodul sie kennt. `git grep` findet die Zeilen der Bibliothek nur mit `--recurse-submodules`, und `git blame` kennt die Datei gar nicht:
 
 <!-- example: submodule-log -->
 

@@ -76,7 +76,7 @@ That has consequences. For example, I can push the monorepo and forget the submo
 
 ### Git doesn't look into the submodule
 
-Other commands like `git log`, `git ls-files`, `git grep` or `git blame` don't look past the submodule's border either, because the monorepo only knows the pointer. The history of a file in the submodule is empty in the monorepo, and it doesn't know the file itself:
+Other commands like `git log`, `git grep` or `git blame` don't look past the submodule's border either, because the monorepo only knows the pointer. The history of a file in the submodule is empty in the monorepo, though the submodule has one. `git grep` finds the library's lines only with `--recurse-submodules`, and `git blame` doesn't know the file at all:
 
 <!-- example: submodule-log -->
 

@@ -46,11 +46,15 @@ Type `git log --oneline -- vendor/lib/src/parse.txt`
 Enter
 Wait
 Sleep 2s
-Type `git ls-files vendor/lib`
+Type `git -C vendor/lib log --oneline -1 -- src/parse.txt`
 Enter
 Wait
 Sleep 2s
 Type `git grep -c line`
+Enter
+Wait
+Sleep 2s
+Type `git grep --recurse-submodules -c line`
 Enter
 Wait
 Sleep 2s
