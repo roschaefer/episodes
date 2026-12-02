@@ -82,3 +82,18 @@ font_size = 36
 [push-bump]
 source = "git-splice/docs/06-command-reference/07-push.md"
 prepare = ["push-pull", "push-local-fix", "push-first", "push-internal-commit", "push-edit-worktree", "push-rebuilt-commit"]
+
+[sync-status]
+source = "git-splice/docs/03-concepts/02-sync-model.md"
+font_size = 34
+
+[sync-pull]
+source = "git-splice/docs/03-concepts/02-sync-model.md"
+
+[sync-pull-log]
+source = "git-splice/docs/03-concepts/02-sync-model.md"
+prepare = ["sync-pull"]
+
+[sync-push-bump]
+source = "git-splice/docs/03-concepts/02-sync-model.md"
+prepare = ["sync-pull"]

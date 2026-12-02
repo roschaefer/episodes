@@ -12,7 +12,7 @@ Set Width 1756
 Set Height 696
 Set Padding 40
 Hide
-Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/tests/walkthrough/scrut-setup.sh`
+Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/06-command-reference/10-rebuild.md`
 Enter
 Wait
 Type@1ms `git splice pull vendor/pkg-a >/dev/null &&`

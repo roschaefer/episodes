@@ -12,7 +12,7 @@ Set Width 1756
 Set Height 696
 Set Padding 40
 Hide
-Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/05-comparisons/scrut-setup.sh`
+Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/05-comparisons/01-git/01-git-submodule.md`
 Enter
 Wait
 Type@1ms `clear`

@@ -46,6 +46,10 @@ episode = "17-the-rebuilt-commit-r"
 minutes = 3
 
 [[part]]
+episode = "18-the-sync-model"
+minutes = 3
+
+[[part]]
 episode = "19-nesting-splices"
 minutes = 3
 
