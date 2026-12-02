@@ -331,3 +331,29 @@ def test_a_reference_below_the_content_keeps_the_heading_in_its_fixed_area():
     assert linked_heading.get_center()[1] == pytest.approx(heading.get_center()[1])
     assert code.get_top()[1] == pytest.approx(framed(Block("code", "git status", heading="Example"))[1].get_top()[1])
     assert corner.get_top()[1] < code.get_bottom()[1]
+
+
+def test_code_right_after_a_diagram_with_nothing_said_between_shares_its_slide(tmp_path):
+    from PIL import Image
+
+    Image.new("RGB", (40, 30)).save(tmp_path / "rope.png")
+    episode = tmp_path / "en.md"
+    episode.write_text('---\ntitle: "Splicing"\n---\n\nA splice joins two things:\n\n![Rope](rope.png)\n\n```js\nfiles.splice(1, 1)\n```\n\nThat is what we do.\n\n```text\nlater\n```\n')
+    blocks = parse(episode)
+    assert [block.kind for block in blocks] == ["title", "image", "code"]
+    assert blocks[1].beside.content == "files.splice(1, 1)"
+    assert blocks[1].narration == ["A splice joins two things:", "That is what we do."]
+    assert blocks[2].beside is None
+
+
+def test_a_diagram_beside_code_fills_the_width_the_code_leaves_with_tops_aligned(tmp_path):
+    from PIL import Image
+
+    Image.new("RGB", (40, 30)).save(tmp_path / "rope.png")
+    code = Block("code", 'const files = ["app", "lib", "docs"];')
+    slide = framed(Block("image", str(tmp_path / "rope.png"), beside=code))
+    image, shown = slide
+    assert shown.width == pytest.approx(drawing(code).width)
+    assert slide.width <= FRAME_WIDTH + 1e-6
+    assert image.get_top()[1] == pytest.approx(shown.get_top()[1])
+    assert image.get_left()[0] == pytest.approx(CONTENT_LEFT)

@@ -2,7 +2,8 @@
 
 A block starts at each heading, diagram, or code block, and its narration is
 the prose up to the next one. A paragraph ending in a colon introduces the
-next block, so it plays over that one. A heading with nothing said over it
+next block, so it plays over that one. A code block right after a diagram,
+with nothing said between them, shares its slide, beside it. A heading with nothing said over it
 heads the diagram or code block after it instead. The prose before the first
 block plays over a title card. Every block has something said over it. Each language's <lang>.md makes its own video. See ../README.md.
 
@@ -20,7 +21,7 @@ from itertools import combinations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from manim import BLACK, DOWN, LEFT, RIGHT, WHITE, Code, FadeIn, FadeOut, Group, ImageMobject, Mobject, SVGMobject, Text, VGroup, config
+from manim import BLACK, DOWN, LEFT, RIGHT, UP, WHITE, Code, FadeIn, FadeOut, Group, ImageMobject, Mobject, SVGMobject, Text, VGroup, config
 from manim_voiceover import VoiceoverScene
 import manim_voiceover.services.base as voiceover_base
 from manim_voiceover.services.base import SpeechService
@@ -86,6 +87,8 @@ class Block:
     author: str | None = None
     video: Path | None = None
     example: str | None = None
+    # A diagram or code block shown to the right of this one.
+    beside: "Block | None" = None
 
 
 def spoken(markdown: str) -> str:
@@ -94,6 +97,10 @@ def spoken(markdown: str) -> str:
     text = re.sub(r"[`*_]", "", text)
     text = re.sub(r"^\s*[-+] ", "", text, flags=re.MULTILINE)
     return " ".join(text.split())
+
+
+# Room between a diagram and the code block beside it.
+BESIDE_GAP = 0.5
 
 
 def parse(path: Path) -> list[Block]:
@@ -106,9 +113,11 @@ def parse(path: Path) -> list[Block]:
     paragraph: list[str] = []
 
     lead_in: list[str] = []
+    said = [True]
 
     def end_paragraph() -> None:
         if paragraph:
+            said[0] = True
             blocks[-1].narration.extend(lead_in)
             lead_in.clear()
             text = spoken("\n".join(paragraph))
@@ -117,6 +126,11 @@ def parse(path: Path) -> list[Block]:
 
     def start(block: Block) -> None:
         end_paragraph()
+        previous = blocks[-1]
+        if not said[0] and block.kind == "code" and previous.kind == "image" and previous.beside is None:
+            previous.beside = block
+            return
+        said[0] = False
         block.narration.extend(lead_in)
         lead_in.clear()
         blocks.append(block)
@@ -445,14 +459,32 @@ def heading(text: str, left: float | None = None) -> Mobject:
     return shown
 
 
+def side_by_side(left: Block, right: Block) -> Mobject:
+    """Two visuals in a row, tops aligned: code keeps its font size, and a
+    diagram fills the width the code leaves."""
+    parts = [drawing(left), drawing(right)]
+    content_height = CONTENT_TOP + FRAME_HEIGHT / 2
+    fixed = sum(part.width for block, part in zip((left, right), parts) if block.kind == "code")
+    images = [part for block, part in zip((left, right), parts) if block.kind == "image"]
+    for part in images:
+        part.scale(min((FRAME_WIDTH - BESIDE_GAP - fixed) / len(images) / part.width, content_height / part.height))
+    row = Group(*parts).arrange(RIGHT, buff=BESIDE_GAP, aligned_edge=UP)
+    if row.width > FRAME_WIDTH:
+        row.scale(FRAME_WIDTH / row.width)
+    return row
+
+
 def framed(block: Block) -> Mobject:
     """The block's visual, sized to fit the frame. Code keeps its font size,
     so every block reads the same, unless it doesn't fit. Headings, code and
     diagrams keep to their areas; title and closing cards are centred."""
     if block.kind == "heading":
         return heading(block.content, left=TEXT_LEFT)
-    mobject = drawing(block)
-    if block.kind == "image":
+    if block.beside:
+        mobject = side_by_side(block, block.beside)
+    else:
+        mobject = drawing(block)
+    if block.kind == "image" and not block.beside:
         mobject.scale_to_fit_width(12)
     hangs = block.kind in ("code", "image")
     content_height = CONTENT_TOP + FRAME_HEIGHT / 2 if hangs else FRAME_HEIGHT

@@ -8,22 +8,19 @@ docs: ../git-splice/docs/07-design/01-name.md
 
 In der letzten Folge haben wir drei Dinge zusammengesetzt: Wir kopieren die Dateien des anderen Repos in einen Ordner, merken uns den zuletzt synchronisierten Commit und bringen beide Seiten mit einem Three-Way-Merge zusammen. Dieses Konzept braucht einen Namen. Ich nenne es Spleißen.
 
-Ein Spleiß verbindet zwei Dinge zu einem: zwei Seile, zwei Filmstücke, zwei Kabel. Beim Langspleiß werden die Litzen zweier Seile ineinander verflochten. Anders als ein Knoten hinterlässt er keine Verdickung, und das Seil läuft weiter durch eine Rolle:
+Ein Spleiß verbindet zwei Dinge zu einem: zwei Seile, zwei Filmstücke, zwei Kabel. Beim Langspleiß werden die Litzen zweier Seile ineinander verflochten. Anders als ein Knoten hinterlässt er keine Verdickung, und das Seil läuft weiter durch eine Rolle. Auch JavaScript kennt `splice`:
 
 ![Seilspleiße aus dem Nordisk familjebok, links ein Langspleiß](../git-splice/docs/images/rope-splices-nordisk-familjebok.png)
 
-Genau das machen wir mit einem anderen Repository. Seine Dateien werden als ganz normaler Ordner in das Monorepo eingeflochten, ohne Gitlink und ohne etwas zusätzlich auszuchecken. Von der Verbindungsstelle sieht man nur eine kleine Datei in diesem Ordner.
-
-## `Array.prototype.splice`
-
-Auch JavaScript kennt `splice`. Es entfernt und fügt Elemente an Ort und Stelle ein. Anders als `slice` ändert es das Array, auf dem es aufgerufen wird:
-
 ```js
 const files = ["app", "lib", "docs"];
-files.splice(1, 1, "lib v2");  // files ist jetzt ["app", "lib v2", "docs"]
+files.splice(1, 1, "lib v2");
+// ["app", "lib v2", "docs"]
 ```
 
-Auch git-splice ändert das Repository, in dem es läuft. `pull` merget die Änderungen des anderen Repos direkt in den Ordner, als ganz normalen Commit auf deinem Branch.
+Genau das machen wir mit einem anderen Repository. Seine Dateien werden als ganz normaler Ordner in das Monorepo eingeflochten, ohne Gitlink und ohne etwas zusätzlich auszuchecken. Von der Verbindungsstelle sieht man nur eine kleine Datei in diesem Ordner.
+
+Und wie `splice` in JavaScript, das anders als `slice` das Array selbst ändert, ändert git-splice das Repository, in dem es läuft: `pull` merget die Änderungen des anderen Repos direkt in den Ordner, als ganz normalen Commit auf deinem Branch.
 
 ## Substantiv und Verb
 

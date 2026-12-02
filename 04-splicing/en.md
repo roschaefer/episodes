@@ -8,22 +8,19 @@ docs: ../git-splice/docs/07-design/01-name.md
 
 In the last episode, we put three things together: we copy the other repository's files into a folder, remember the last synced commit, and bring both sides together with a three-way merge. That concept needs a name. I call it splicing.
 
-A splice joins two things into one: two ropes, two pieces of film, two cables. In a long splice, the strands of two ropes are woven into each other. Unlike a knot, it leaves no lump, and the rope still runs through a pulley:
+A splice joins two things into one: two ropes, two pieces of film, two cables. In a long splice, the strands of two ropes are woven into each other. Unlike a knot, it leaves no lump, and the rope still runs through a pulley. JavaScript has a `splice`, too:
 
 ![Rope splices from the Nordisk familjebok, a long splice on the left](../git-splice/docs/images/rope-splices-nordisk-familjebok.png)
 
-That's what we do with another repository. Its files are woven into the monorepo as an ordinary folder, with no gitlink and nothing extra to check out. The only trace of the joint is one small file in that folder.
-
-## `Array.prototype.splice`
-
-JavaScript has a `splice`, too. It removes and inserts elements in place: unlike `slice`, it changes the array it is called on:
-
 ```js
 const files = ["app", "lib", "docs"];
-files.splice(1, 1, "lib v2");  // files is now ["app", "lib v2", "docs"]
+files.splice(1, 1, "lib v2");
+// ["app", "lib v2", "docs"]
 ```
 
-git-splice changes the repository it runs in, too. `pull` merges the other repository's changes into the folder in place, as an ordinary commit on your branch.
+That's what we do with another repository. Its files are woven into the monorepo as an ordinary folder, with no gitlink and nothing extra to check out. The only trace of the joint is one small file in that folder.
+
+And like JavaScript's `splice`, which unlike `slice` changes the array itself, git-splice changes the repository it runs in: `pull` merges the other repository's changes into the folder in place, as an ordinary commit on your branch.
 
 ## Noun and verb
 
