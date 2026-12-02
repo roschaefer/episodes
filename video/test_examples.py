@@ -45,7 +45,7 @@ def test_tapes_type_commands_and_continuations_without_typing_expected_output():
     assert commands(body) == ['printf "%s" \\\n  "hello"', 'git status']
 
 
-@pytest.mark.parametrize('name,folder', [('subtree-add', '02-git-subtree'), ('submodule-add', '01-git-submodules'), ('submodule-gitlink', '01-git-submodules'), ('submodule-status', '01-git-submodules')])
+@pytest.mark.parametrize('name,folder', [('subtree-add', '02-git-subtree'), ('subtree-history', '02-git-subtree'), ('submodule-add', '01-git-submodules'), ('submodule-gitlink', '01-git-submodules'), ('submodule-status', '01-git-submodules')])
 @pytest.mark.parametrize('lang', ['de', 'en'])
 def test_both_languages_use_the_same_documentation_example_in_posts_and_slides(name, folder, lang):
     source = EPISODES / folder / f'{lang}.md'
@@ -125,14 +125,15 @@ def test_a_talk_automatically_attaches_the_recordings_to_the_named_examples(tmp_
 
     monkeypatch.setattr(talk, 'record_example', recorded)
     blocks = talk.talk_blocks(plan, 'de')
-    assert names == ['submodule-add', 'submodule-gitlink', 'submodule-status', 'subtree-add']
-    assert [block.video.name for block in blocks if block.video] == ['submodule-add.mp4', 'submodule-gitlink.mp4', 'submodule-status.mp4', 'subtree-add.mp4']
+    assert names == ['submodule-add', 'submodule-gitlink', 'submodule-status', 'subtree-add', 'subtree-history']
+    assert [block.video.name for block in blocks if block.video] == ['submodule-add.mp4', 'submodule-gitlink.mp4', 'submodule-status.mp4', 'subtree-add.mp4', 'subtree-history.mp4']
 
 
-def test_the_status_recording_prepares_the_submodule_hidden_and_uses_large_type():
+def test_the_status_recording_prepares_the_submodule_hidden_and_fills_the_content_area_with_code_sized_type():
     content = recordings.tape('submodule-status')
     hidden, visible = content.split('Show\n', 1)
-    assert 'Set FontSize 48' in hidden
+    assert 'Set FontSize 38' in hidden
+    assert 'Set Width 1756' in hidden and 'Set Height 696' in hidden
     assert 'Type@1ms `git submodule add' in hidden
     assert 'Type@1ms `git commit' in hidden
     assert 'Type `echo "fix" >>vendor/lib/src/parse.txt`' in visible

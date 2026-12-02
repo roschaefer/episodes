@@ -3,7 +3,9 @@ from pathlib import Path
 from post import GIT_SPLICE
 import json
 
-from episode import Block
+from PIL import Image
+
+from episode import Block, content_area
 from talk import deck, live, talk_blocks
 
 EPISODE = f"""---
@@ -138,13 +140,17 @@ def test_a_recording_replaces_only_the_matching_code_slide_and_is_bundled(tmp_pa
     assert blocks[2].video is None
     images = [tmp_path / f"still-{i}.png" for i in range(len(blocks))]
     for image in images:
-        image.write_bytes(b"png")
+        Image.new("RGB", (1920, 1080), "white").save(image)
     index = deck(blocks, images, tmp_path / "deck", "git-splice", "en")
-    slides = deck_data(index)["slides"]
+    data = deck_data(index)
+    slides = data["slides"]
     assert slides[1]["video"] == "02.mp4"
     assert slides[1]["image"] == "02.png"
     assert (index.parent / "02.mp4").read_bytes() == b"video"
     assert "video" not in slides[2]
+    assert data["area"] == list(content_area())
+    with Image.open(index.parent / slides[1]["poster"]) as poster:
+        assert poster.size == (1755, 695)
 
 
 def test_a_recording_with_outdated_commands_fails_instead_of_showing_the_wrong_video(tmp_path):

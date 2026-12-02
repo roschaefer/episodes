@@ -56,6 +56,14 @@ HEADING_LINE_PITCH = 0.65
 HEADING_BOTTOM = FRAME_HEIGHT / 2 - 0.8 - (HEADING_LINES - 1) * HEADING_LINE_PITCH
 CONTENT_TOP = HEADING_BOTTOM - 0.4
 
+
+def content_area() -> tuple[float, float, float, float]:
+    """Where code and diagrams hang below a heading, as fractions of the
+    frame: left, top, width and height. Terminal recordings fill it."""
+    width, height = config.frame_width, config.frame_height
+    return ((width - FRAME_WIDTH) / 2 / width, (height / 2 - CONTENT_TOP) / height,
+            FRAME_WIDTH / width, (CONTENT_TOP + FRAME_HEIGHT / 2) / height)
+
 config.background_color = WHITE
 
 

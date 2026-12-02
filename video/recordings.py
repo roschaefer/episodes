@@ -8,10 +8,17 @@ import sys
 import tomllib
 from pathlib import Path
 
+from episode import content_area
 from examples import commands, example, example_config
 from post import EPISODES
 
 RECORDINGS = EPISODES / "talks" / "recordings"
+
+
+def size() -> tuple[int, int]:
+    """The content area of a full HD slide, in even pixels, as video encoders need."""
+    _, _, width, height = content_area()
+    return 2 * round(960 * width), 2 * round(540 * height)
 
 
 def type_commands(body: str, *, hidden: bool = False) -> list[str]:
@@ -33,7 +40,8 @@ def tape(name: str) -> str:
     settings = (RECORDINGS / "terminal.tape").read_text().rstrip()
     if "font_size" in options:
         settings = re.sub(r"^Set FontSize .*$", f"Set FontSize {options['font_size']}", settings, flags=re.MULTILINE)
-    lines = [f"Output talks/recordings/{name}.mp4", settings,
+    width, height = size()
+    lines = [f"Output talks/recordings/{name}.mp4", settings, f"Set Width {width}", f"Set Height {height}",
              "Hide", 'Type@1ms `bash talks/recordings/comparison-shell.sh`', "Enter", "Wait"]
     for preparation in options.get("prepare", []):
         lines.extend(type_commands(example(preparation), hidden=True))

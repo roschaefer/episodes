@@ -233,7 +233,8 @@ build against.
 
 ### Shared documentation examples and terminal recordings
 
-Four examples, `submodule-add`, `submodule-gitlink`, `submodule-status` and `subtree-add`, share their code
+Five examples, `submodule-add`, `submodule-gitlink`, `submodule-status`,
+`subtree-add` and `subtree-history`, share their code
 and expected output between the tested documentation, both languages of
 the blog posts, and the slides. `examples.toml` names their docs pages.
 In each page, markers enclose the complete example's scrut blocks:
@@ -268,9 +269,12 @@ Blog builds do not run VHS.
 The examples start in the comparisons' common setup, built in a temporary
 directory by `talks/recordings/comparison-shell.sh`. An example's `prepare`
 list names other examples whose commands run hidden first; `submodule-gitlink`
-and `submodule-status` use `submodule-add`. This does not replay arbitrary earlier sections.
-The shared `terminal.tape` uses 48-pixel text at 1920 × 1080 and a white
-theme. An optional `font_size` can override this per example.
+and `submodule-status` use `submodule-add`, `subtree-history` uses `subtree-add`. This does not replay arbitrary earlier sections.
+A recording fills a slide's content area, below its heading, where code
+blocks hang too: `terminal.tape` sets their type size and line pitch and a
+white theme, and the recordings script sets the area's size. That leaves
+room for about eleven lines; split a longer example in two. An optional
+`font_size` can override the type size per example.
 `terminal.fish` sets highlighting and the prompt.
 The per-example `.tape`, `.mp4` and `.sha256` files are generated artifacts.
 The tape generator currently rejects commands containing literal backticks.
@@ -278,7 +282,7 @@ The tape generator currently rejects commands containing literal backticks.
 HTML bundles each video for offline use. Press **K** to play or pause the
 current slide's video, or use its playback controls. Playback starts
 manually and pauses when leaving the slide. PDF slides and overview
-thumbnails show its final frame. Notes and numbering remain available.
+thumbnails show its final frame below the heading. Notes and numbering remain available.
 The idea and original Subtree recording came from the `vhs-tapes` branch,
 commit `6a2315c1`.
 

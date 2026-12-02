@@ -15,9 +15,12 @@ import tomllib
 from dataclasses import replace
 from pathlib import Path
 
-from episode import EPISODES, Block, find_episode, parse
+from PIL import Image
+
+from episode import EPISODES, Block, content_area, find_episode, parse
 from post import DOCS_SITE
 from recordings import recording as record_example
+from slides import area
 
 QUESTIONS = {"en": "Questions?", "de": "Fragen?"}
 
@@ -89,9 +92,14 @@ def deck(blocks: list[Block], images: list[Path], out: Path, title: str, lang: s
             video_name = f"{number:02}{block.video.suffix}"
             shutil.copyfile(block.video, out / video_name)
             slide["video"] = video_name
+            # Until it plays, the video shows the still's content area, its last frame.
+            with Image.open(image) as still:
+                left, top, width, height = area(still.size)
+                still.crop((left, top, left + width, top + height)).save(out / f"{number:02}-poster.png")
+            slide["poster"] = f"{number:02}-poster.png"
         slides.append(slide)
     # Inside <script>, "</" could end the script early.
-    data = json.dumps({"title": title, "slides": slides}, ensure_ascii=False).replace("</", "<\\/")
+    data = json.dumps({"title": title, "area": content_area(), "slides": slides}, ensure_ascii=False).replace("</", "<\\/")
     page = TEMPLATE.read_text().replace("__LANG__", lang).replace("__TITLE__", html.escape(title)).replace("__DECK__", data)
     (out / "index.html").write_text(page)
     return out / "index.html"
