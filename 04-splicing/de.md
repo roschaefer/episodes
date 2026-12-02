@@ -14,6 +14,14 @@ Ein Spleiß verbindet zwei Dinge zu einem: zwei Seile, zwei Filmstücke, zwei Ka
 
 Genau das machen wir mit einem anderen Repository. Seine Dateien werden als ganz normaler Ordner in das Monorepo eingeflochten, ohne Gitlink und ohne etwas zusätzlich auszuchecken. Von der Verbindungsstelle sieht man nur eine kleine Datei in diesem Ordner.
 
+## RNA-Spleißen
+
+Auch Zellen spleißen. Beim RNA-Spleißen schneiden sie die Introns aus der Abschrift eines Gens heraus und fügen die Exons zu einem durchgehenden Strang zusammen:
+
+![RNA-Spleißen: Das Spleißosom schneidet das Intron heraus und verbindet die Exons zur reifen RNA](../git-splice/docs/images/rna-splicing-ladyofhats.png)
+
+Ein Spleiß kann also verbinden oder herausschneiden. git-splice macht beides: Es flicht die Dateien ins Monorepo ein, und beim Push schneidet es aus der Historie alles heraus, was den Ordner nicht betrifft.
+
 ## Substantiv und Verb
 
 Das Wort funktioniert als Substantiv und als Verb:
