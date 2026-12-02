@@ -22,9 +22,13 @@ DESCRIPTION
 
 That's a promising concept too, because all commits then live in the same monorepo. So the standard commands like `git status` and `git log` work just the way you're used to.
 
-Let's look at an example. The monorepo has 40 commits, the other repository 30. `git subtree` pulls the other repository's whole history into the monorepo. Afterwards, the monorepo has 71 commits:
+Let's look at an example. The monorepo has 40 commits, the other repository 30. We add the other repository with `git subtree`:
 
 <!-- example: subtree-add -->
+
+`git subtree` pulls the other repository's whole history into the monorepo. Afterwards, the monorepo has 71 commits:
+
+<!-- example: subtree-history -->
 
 But do I even want that? In a monorepo that I vendor another repository into, I don't need its commits at all. I just want to copy the repository in. Maybe I then add some code that wires it into my app. That part belongs in the monorepo's history, because it's the integration.
 

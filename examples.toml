@@ -1,6 +1,10 @@
 [subtree-add]
 source = "git-splice/docs/05-comparisons/01-git/02-git-subtree.md"
 
+[subtree-history]
+source = "git-splice/docs/05-comparisons/01-git/02-git-subtree.md"
+prepare = ["subtree-add"]
+
 [submodule-add]
 source = "git-splice/docs/05-comparisons/01-git/01-git-submodule.md"
 
