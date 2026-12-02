@@ -32,13 +32,27 @@ Enter
 Wait
 Show
 Sleep 1s
-Type `git worktree add -q --detach ../edited \`
-Enter
-Type `  "$(git splice rebuild vendor/pkg-a)"`
+Type `export rebuilt=$(git splice rebuild vendor/pkg-a)`
 Enter
 Wait
 Sleep 2s
-Type `git -C ../edited commit -q --amend -m "pkg-a: fix the parser"`
+Type `git worktree add -q --detach ../edited $rebuilt`
+Enter
+Wait
+Sleep 2s
+Type `cd ../edited`
+Enter
+Wait
+Sleep 2s
+Type `git commit -q --amend -m "pkg-a: fix the parser"`
+Enter
+Wait
+Sleep 2s
+Type `export edited=$(git rev-parse HEAD)`
+Enter
+Wait
+Sleep 2s
+Type `cd ../monorepo`
 Enter
 Wait
 Sleep 2s
