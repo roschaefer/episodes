@@ -11,7 +11,11 @@
   .reveal { font: 24px/1.4 system-ui, sans-serif; color: #081421; }
   .reveal .slides > section { padding: 0; height: 100%; }
   .reveal .slides img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .reveal .slides video { position: absolute; object-fit: contain; background: #fff; }
+  .reveal .slides video { position: absolute; object-fit: contain; background: #fff; cursor: pointer; }
+  .play { position: absolute; transform: translate(-50%, -50%); width: 96px; height: 96px;
+    padding: 0; border: 0; border-radius: 50%; background: #0a6b9c; cursor: pointer; }
+  .play svg { display: block; width: 100%; height: 100%; }
+  .play[hidden] { display: none; }
   #overview { width: 100vw; height: 100dvh; max-width: none; max-height: none;
     margin: 0; padding: 16px; border: 0; box-sizing: border-box;
     background: #1b2330; color: #e8edf3; font: 16px/1.4 system-ui, sans-serif; }
@@ -58,17 +62,35 @@ for (const [index, slide] of DECK.slides.entries()) {
   section.append(image);
   if (slide.video) {
     // The recording plays in the content area, below the still's heading.
+    // No controls or timeline: a play button reminds me to start it, until it ends.
     const video = Object.assign(document.createElement("video"), {
-      src: slide.video, poster: slide.poster, controls: true,
-      muted: true, playsInline: true, preload: "none",
+      src: slide.video, muted: true, playsInline: true, preload: "auto",
     });
     const [left, top, width, height] = DECK.area.map((fraction) => `${fraction * 100}%`);
     Object.assign(video.style, { left, top, width, height });
     video.setAttribute("aria-label", image.alt);
-    section.append(video);
+    const play = Object.assign(document.createElement("button"), { type: "button", className: "play" });
+    play.setAttribute("aria-label", "Play video (D)");
+    play.innerHTML = '<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M38 28v40l32-20z" fill="#fff"/></svg>';
+    Object.assign(play.style, {
+      left: `${(DECK.area[0] + DECK.area[2] / 2) * 100}%`,
+      top: `${(DECK.area[1] + DECK.area[3] / 2) * 100}%`,
+    });
+    const update = () => { play.hidden = !video.paused || video.ended; };
+    for (const event of ["play", "pause", "ended"]) video.addEventListener(event, update);
+    video.onclick = play.onclick = () => toggle(video);
+    section.append(video, play);
   }
   section.append(notes);
   slides.append(section);
+}
+function toggle(video) {
+  if (video.paused) {
+    if (video.ended) video.currentTime = 0;
+    video.play().catch(() => {});
+  } else {
+    video.pause();
+  }
 }
 Reveal.on("slidechanged", (event) => {
   event.previousSlide?.querySelectorAll("video").forEach((video) => video.pause());
@@ -126,18 +148,15 @@ Reveal.initialize({
   margin: 0,
   hash: true,
   slideNumber: false,
+  progress: false,
   transition: "none",
   plugins: [RevealNotes],
 }).then(() => {
-  Reveal.addKeyBinding({ keyCode: 75, key: "K", description: "Play/pause slide video" }, () => {
+  // D for demo: Reveal.js already binds K, like H, J and L, to navigation.
+  Reveal.addKeyBinding({ keyCode: 68, key: "D", description: "Play/pause slide video" }, () => {
     if (overview.open || Reveal.isPaused()) return;
     const video = Reveal.getCurrentSlide()?.querySelector("video");
-    if (!video) return;
-    if (video.paused) {
-      video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
+    if (video) toggle(video);
   });
 });
 </script>

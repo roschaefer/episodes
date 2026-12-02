@@ -149,8 +149,6 @@ def test_a_recording_replaces_only_the_matching_code_slide_and_is_bundled(tmp_pa
     assert (index.parent / "02.mp4").read_bytes() == b"video"
     assert "video" not in slides[2]
     assert data["area"] == list(content_area())
-    with Image.open(index.parent / slides[1]["poster"]) as poster:
-        assert poster.size == (1755, 695)
 
 
 def test_a_recording_with_outdated_commands_fails_instead_of_showing_the_wrong_video(tmp_path):

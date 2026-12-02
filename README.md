@@ -279,9 +279,11 @@ room for about eleven lines; split a longer example in two. An optional
 The per-example `.tape`, `.mp4` and `.sha256` files are generated artifacts.
 The tape generator currently rejects commands containing literal backticks.
 
-HTML bundles each video for offline use. Press **K** to play or pause the
-current slide's video, or use its playback controls. Playback starts
-manually and pauses when leaving the slide. PDF slides and overview
+HTML bundles each video for offline use. Press **D** (for demo; Reveal.js
+binds K to navigation) or click the play button or the video to play or
+pause the current slide's video. It has no playback controls or timeline;
+the play button shows until it plays and again when paused. Playback
+starts manually and pauses when leaving the slide. PDF slides and overview
 thumbnails show its final frame below the heading. Notes and numbering remain available.
 The idea and original Subtree recording came from the `vhs-tapes` branch,
 commit `6a2315c1`.
