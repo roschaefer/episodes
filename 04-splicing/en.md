@@ -15,7 +15,7 @@ A splice joins two things into one: two ropes, two pieces of film, two cables. I
 ```js
 const files = ["app", "lib", "docs"];
 files.splice(1, 1, "lib v2");
-// ["app", "lib v2", "docs"]
+console.log(files);
 ```
 
 That's what we do with another repository. Its files are woven into the monorepo as an ordinary folder, with no gitlink and nothing extra to check out. The only trace of the joint is one small file in that folder.
