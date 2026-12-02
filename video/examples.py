@@ -48,14 +48,20 @@ def expand_examples(text: str, *, metadata: bool = False, root: Path = EPISODES)
 
 
 def commands(body: str) -> list[str]:
+    """The commands to type: each "$ " line with the "> " lines right
+    after it. A "> " line after output is output, as in scrut."""
     result = []
+    continues = False
     for line in body.splitlines():
         if line.startswith("$ "):
             result.append(line[2:])
-        elif line.startswith("> "):
-            if not result:
-                raise EpisodeError("example continuation without a command")
+            continues = True
+        elif line.startswith("> ") and continues:
             result[-1] += "\n" + line[2:]
+        elif line.startswith("> ") and not result:
+            raise EpisodeError("example continuation without a command")
+        else:
+            continues = False
     if not result:
         raise EpisodeError("example has no commands")
     return result

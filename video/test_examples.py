@@ -45,7 +45,12 @@ def test_tapes_type_commands_and_continuations_without_typing_expected_output():
     assert commands(body) == ['printf "%s" \\\n  "hello"', 'git status']
 
 
-@pytest.mark.parametrize('name,folder', [('subtree-add', '02-git-subtree'), ('subtree-history', '02-git-subtree'), ('subtree-squash', '02-git-subtree'), ('subtree-rejoin', '02-git-subtree'), ('submodule-add', '01-git-submodules'), ('submodule-gitlink', '01-git-submodules'), ('submodule-log', '01-git-submodules'), ('submodule-clone', '01-git-submodules'), ('submodule-worktree-shared', '01-git-submodules'), ('submodule-status', '01-git-submodules'), ('rebuild-log', '17-the-rebuilt-commit-r'), ('push-edit-worktree', '17-the-rebuilt-commit-r'), ('push-rebuilt-commit', '17-the-rebuilt-commit-r'), ('push-bump', '17-the-rebuilt-commit-r')])
+def test_output_lines_starting_like_a_continuation_are_output_not_typed():
+    body = '$ git splice log lib\n===  lib (main)\n< d4da194 d\n> df79a48 n\n$ git splice status'
+    assert commands(body) == ['git splice log lib', 'git splice status']
+
+
+@pytest.mark.parametrize('name,folder', [('subtree-add', '02-git-subtree'), ('subtree-history', '02-git-subtree'), ('subtree-squash', '02-git-subtree'), ('subtree-rejoin', '02-git-subtree'), ('submodule-add', '01-git-submodules'), ('submodule-gitlink', '01-git-submodules'), ('submodule-log', '01-git-submodules'), ('submodule-clone', '01-git-submodules'), ('submodule-worktree-shared', '01-git-submodules'), ('submodule-status', '01-git-submodules'), ('rebuild-log', '17-the-rebuilt-commit-r'), ('push-edit-worktree', '17-the-rebuilt-commit-r'), ('push-rebuilt-commit', '17-the-rebuilt-commit-r'), ('push-bump', '17-the-rebuilt-commit-r'), ('sync-status', '18-the-sync-model'), ('sync-pull', '18-the-sync-model'), ('sync-pull-log', '18-the-sync-model'), ('sync-push-bump', '18-the-sync-model')])
 @pytest.mark.parametrize('lang', ['de', 'en'])
 def test_both_languages_use_the_same_documentation_example_in_posts_and_slides(name, folder, lang):
     source = EPISODES / folder / f'{lang}.md'
@@ -163,8 +168,12 @@ def test_a_live_demo_types_each_line_as_a_command_in_an_empty_folder(tmp_path, m
 
 def test_an_example_records_in_the_setup_its_docs_page_sources(tmp_path, monkeypatch):
     monkeypatch.setattr(recordings, 'EPISODES', tmp_path)
-    page = tmp_path / 'git-splice/docs/06-command-reference/07-push.md'
+    page = tmp_path / 'git-splice/docs/03-concepts/02-sync-model.md'
     page.parent.mkdir(parents=True)
-    page.write_text('<!--\n```scrut\n$ source "$TESTDIR/../tests/walkthrough/scrut-setup.sh"\n```\n-->\n')
-    monkeypatch.setattr(recordings, 'example_config', lambda name: {'source': 'git-splice/docs/06-command-reference/07-push.md'})
-    assert recordings.setup('demo') == tmp_path / 'git-splice/docs/tests/walkthrough/scrut-setup.sh'
+    page.write_text('<!--\n```scrut\n$ source "$TESTDIR/../readme-setup.sh" &&\n>   source "$TESTDIR/setup.bash" &&\n>   cd monorepo\n```\n-->\n\n```scrut\n$ git splice status\n```\n')
+    for script in ['git-splice/docs/readme-setup.sh', 'git-splice/docs/03-concepts/setup.bash']:
+        (tmp_path / script).write_text('setup')
+    monkeypatch.setattr(recordings, 'example_config', lambda name: {'source': 'git-splice/docs/03-concepts/02-sync-model.md'})
+    assert recordings.setup('demo') == 'source "$TESTDIR/../readme-setup.sh" &&\n  source "$TESTDIR/setup.bash" &&\n  cd monorepo'
+    assert recordings.setup_scripts('demo') == [tmp_path / 'git-splice/docs/readme-setup.sh', tmp_path / 'git-splice/docs/03-concepts/setup.bash']
+    assert 'Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/03-concepts/02-sync-model.md`' in recordings.tape('demo', '$ true', None, {})
