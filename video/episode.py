@@ -276,13 +276,21 @@ def plain_svg(path: Path) -> Path:
     can't parse, over plain fill and stroke attributes for light mode, so
     the CSS goes, and so does the background, which Manim sizes as if
     100% were 100 units. Manim doesn't draw <text>, so Inkscape turns it
-    into paths.
+    into paths, nor dashed strokes, so Inkscape turns those into their
+    dashes, filled.
     """
     svg = path.read_text()
     svg = re.sub(r"<style[^>]*>.*?</style>", "", svg, flags=re.DOTALL)
     svg = re.sub(r' style="[^"]*"', "", svg)
     svg = re.sub(r'<rect [^>]*width="100%"[^>]*/>', "", svg)
     svg = default_stroke_width(svg)
+    dashed: list[str] = []
+
+    def name_dashed(element: re.Match) -> str:
+        dashed.append(f"dashed-{len(dashed) + 1}")
+        return f'<{element.group(1)} id="{dashed[-1]}"{element.group(2)}'
+
+    svg = re.sub(r'<(\w+)((?![^>]*\bid=)[^>]*\bstroke-dasharray=)', name_dashed, svg)
     out_dir = EPISODES / "media" / "svg"
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{path.stem}-{hashlib.sha256(svg.encode()).hexdigest()[:8]}.svg"
@@ -290,7 +298,8 @@ def plain_svg(path: Path) -> Path:
         stripped = out.with_suffix(".in.svg")
         stripped.write_text(svg)
         subprocess.run(
-            ["inkscape", "--export-text-to-path", "--export-plain-svg", f"--export-filename={out}", stripped],
+            ["inkscape", *([f"--actions=select-by-id:{','.join(dashed)};object-stroke-to-path"] if dashed else []),
+             "--export-text-to-path", "--export-plain-svg", f"--export-filename={out}", stripped],
             check=True,
             capture_output=True,
         )

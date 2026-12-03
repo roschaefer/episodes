@@ -368,3 +368,15 @@ def test_code_in_a_programming_language_is_named_above_its_box(tmp_path):
     assert label.get_bottom()[1] > box.get_top()[1]
     assert label.get_right()[0] == pytest.approx(box.get_right()[0])
     assert not isinstance(drawing(console)[0], type(label))
+
+
+def test_a_dashed_circle_in_a_diagram_stays_dashed_where_manim_draws_only_solid_strokes(tmp_path):
+    from manim import SVGMobject
+    from episode import plain_svg
+
+    def circle(dashes: str) -> int:
+        svg = tmp_path / f"circle{len(dashes)}.svg"
+        svg.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="18" ry="18" fill="#ffffff" stroke="#000000" stroke-width="2"{dashes}/></svg>')
+        return len(SVGMobject(plain_svg(svg)).family_members_with_points()[-1].get_subpaths())
+
+    assert circle(' stroke-dasharray="6 6"') > 5 * circle("")
