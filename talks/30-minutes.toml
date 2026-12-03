@@ -43,16 +43,25 @@ about = "the episodes behind this talk splice git-splice, which splices scrut: f
 minutes = 4
 
 [[part]]
-title = { de = "Git sieht alles", en = "Git sees everything" }
-setup = "git clone -q https://github.com/roschaefer/episodes && cd episodes"
+title = { de = "Anschauen wie mit Git", en = "Looking, as with Git" }
 code = """
-git log --oneline -3 -- git-splice/README.md
-git grep -c splice -- git-splice/README.md
-echo "A fix." >>git-splice/README.md && git status --short
-git diff --stat
+git splice status -h | head -1
+git splice log -h | head -1
+git splice diff -h | head -1
+git splice fetch -h | head -1
 """
-record = "episodes-git"
-about = "a splice is an ordinary folder, so log, grep, status and diff see into it, unlike a submodule's"
+record = "commands-looking"
+about = "git-splice's commands are named after Git's and take a splice's path where Git takes a file's: status, log, diff and fetch look at every splice unless paths are given"
+minutes = 1
+
+[[part]]
+title = { de = "Ein- und ausspleißen", en = "Splicing in and out" }
+code = """
+git splice pull -h | head -1
+git splice push -h | head -1
+"""
+record = "commands-splicing"
+about = "pull and push move changes in and out, for the named splices or --all"
 minutes = 1
 
 [[part]]

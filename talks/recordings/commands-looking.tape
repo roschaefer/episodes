@@ -1,4 +1,4 @@
-Output talks/recordings/episodes-git.mp4
+Output talks/recordings/commands-looking.mp4
 Set Shell bash
 Set FontFamily "DejaVu Sans Mono"
 Set FontSize 38
@@ -15,27 +15,24 @@ Hide
 Type@1ms `bash talks/recordings/live-shell.sh`
 Enter
 Wait
-Type@1ms `git clone -q https://github.com/roschaefer/episodes && cd episodes`
-Enter
-Wait
 Type@1ms `clear`
 Enter
 Wait
 Show
 Sleep 1s
-Type `git log --oneline -3 -- git-splice/README.md`
+Type `git splice status -h | head -1`
 Enter
 Wait
 Sleep 2s
-Type `git grep -c splice -- git-splice/README.md`
+Type `git splice log -h | head -1`
 Enter
 Wait
 Sleep 2s
-Type `echo "A fix." >>git-splice/README.md && git status --short`
+Type `git splice diff -h | head -1`
 Enter
 Wait
 Sleep 2s
-Type `git diff --stat`
+Type `git splice fetch -h | head -1`
 Enter
 Wait
 Sleep 2s
