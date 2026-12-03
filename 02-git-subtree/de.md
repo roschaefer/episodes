@@ -74,9 +74,9 @@ Der Preis dafür: Ähnlich wie bei Submodulen entstehen viele Commits, die sich 
 
 ### Durcheinander in der Historie
 
-Die Historie sieht entsprechend durcheinander aus. Hier sind es drei Sub-Repositories, zweimal in derselben Reihenfolge gepusht:
+Die Historie sieht entsprechend durcheinander aus. Hier sind es drei Sub-Repositories, zweimal in derselben Reihenfolge gepullt oder gepusht. Dafür braucht es kein `--rejoin`: Schon regelmäßige Pulls mit `--squash` flechten die Historie genauso:
 
-![Die Historie des Monorepos mit Merges für drei Sub-Repositories x, y und z, zweimal in derselben Reihenfolge rejoined. Die gesquashten Commits jedes Sub-Repos bilden eine eigene Reihe, und die Pfeile von y und z zu ihren Merges kreuzen die Reihen darüber](../git-splice/docs/05-comparisons/01-git/git-subtree-rejoin-three.drawio.svg)
+![Die Historie des Monorepos mit Merges für drei Sub-Repositories x, y und z, zweimal in derselben Reihenfolge gepullt oder rejoined. Die gesquashten Commits jedes Sub-Repos bilden eine eigene Reihe, und die Pfeile von y und z zu ihren Merges kreuzen die Reihen darüber](../git-splice/docs/05-comparisons/01-git/git-subtree-rejoin-three.drawio.svg)
 
 Dieses Muster habe ich gesehen, als ich mein Tool zunächst auf `git subtree` aufgebaut hatte.
 

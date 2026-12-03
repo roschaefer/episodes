@@ -74,9 +74,9 @@ The price for it: much like with submodules, you get lots of commits that feel c
 
 ### A tangled history
 
-The history looks just as messy. Here with three sub-repositories, pushed twice in the same order:
+The history looks just as messy. Here with three sub-repositories, pulled or pushed twice in the same order. It doesn't take `--rejoin`: regular pulls with `--squash` braid the history just the same:
 
-![The monorepo's history with merges for three sub-repositories x, y and z, rejoined twice in the same order. Each sub-repository's squashed commits form their own line, and the arrows from y and z to their merges cross the rows above them](../git-splice/docs/05-comparisons/01-git/git-subtree-rejoin-three.drawio.svg)
+![The monorepo's history with merges for three sub-repositories x, y and z, pulled or rejoined twice in the same order. Each sub-repository's squashed commits form their own line, and the arrows from y and z to their merges cross the rows above them](../git-splice/docs/05-comparisons/01-git/git-subtree-rejoin-three.drawio.svg)
 
 I saw this pattern when I first built my tool on top of `git subtree`.
 
