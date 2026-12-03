@@ -47,7 +47,7 @@ Scrut runs the command and compares. If git-splice prints anything else, the tes
 
 The scenarios also draw the commit graphs. A drawing goes stale without anyone noticing, so a check reads it, looks up every commit and arrow in the real repositories, and names every difference:
 
-```console
+```console untested
 $ check_drawing <drawing>
 !!   R points at d', the code says e'
 !!   b' is solid, but no upstream branch has it: dash it

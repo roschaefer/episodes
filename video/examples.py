@@ -1,53 +1,109 @@
-"""Named, tested documentation examples shared by posts, slides and recordings."""
+"""An episode's console blocks are examples the git-splice docs run as scrut
+tests: each must appear in a docs page, as one or more scrut blocks right
+after one another, so the commands and output shown are the tested ones.
+A console block that no docs page runs says so: ```console untested."""
 
+import hashlib
 import re
-import tomllib
+from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 from post import EPISODES, EpisodeError
 
-REFERENCE = re.compile(r"^<!-- example: ([a-z0-9-]+) -->$", re.MULTILINE)
+UNTESTED = "console untested"
+FENCE = re.compile(r"^```scrut[^\n]*\n(.*?)\n?^```$", re.MULTILINE | re.DOTALL)
+COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+# The code fence of a console block: console, or console untested.
+CONSOLE = re.compile(r"^```console( untested)?\n(.*?)\n?^```$", re.MULTILINE | re.DOTALL)
 
 
-def example_config(name: str, root: Path = EPISODES) -> dict:
-    entries = tomllib.loads((root / "examples.toml").read_text())
-    if name not in entries:
-        raise EpisodeError(f"unknown example: {name}")
-    return entries[name]
+@dataclass(frozen=True)
+class Scrut:
+    body: str
+    # Shown on the page, not inside an HTML comment.
+    visible: bool
+    # Only blank lines between it and the visible block before it.
+    follows: bool
 
 
-def scrut_example(name: str, root: Path = EPISODES) -> str:
-    source = (root / example_config(name, root)["source"]).resolve()
-    if not source.is_relative_to((root / "git-splice" / "docs").resolve()):
-        raise EpisodeError(f"example {name} must come from git-splice/docs")
-    regions = re.findall(rf"^<!-- example: {re.escape(name)} -->\n(.*?)^<!-- /example -->$",
-                         source.read_text(), re.MULTILINE | re.DOTALL)
-    if len(regions) != 1:
-        raise EpisodeError(f"example {name} needs exactly one marked region in {source}")
-    region = regions[0].strip()
-    fences = re.compile(r"```scrut\n(.*?)\n```", re.DOTALL)
-    if not fences.findall(region) or fences.sub("", region).strip():
-        raise EpisodeError(f"example {name} must contain only scrut blocks")
-    return region
+@dataclass(frozen=True)
+class Example:
+    """Where a console block runs in the docs."""
+
+    # The docs page, relative to the episodes.
+    page: str
+    body: str
+    # The commands of the page's scrut blocks before the example, hidden or
+    # not, which bring a sandbox to the example's state, as scrut does.
+    before: str
+
+    @property
+    def name(self) -> str:
+        """Its recordings' name: the page and a hash of what it shows."""
+        page = Path(self.page)
+        stem = page.parent.name if page.stem == "README" else page.stem
+        return f"{stem}-{hashlib.sha256(self.body.encode()).hexdigest()[:8]}"
 
 
-def example(name: str, root: Path = EPISODES) -> str:
-    """The example as a console shows it: scrut's expected exit codes, like
-    [128], are for the test, not the reader."""
-    body = "\n".join(re.findall(r"```scrut\n(.*?)\n```", scrut_example(name, root), re.DOTALL))
-    return "\n".join(line for line in body.splitlines() if not re.fullmatch(r"\[\d+\]", line))
+def shown(body: str) -> str:
+    """A scrut block as a console shows it: scrut's expected exit codes,
+    like [128], are for the test, not the reader."""
+    # split, not splitlines: a block can end on a blank line of output.
+    return "\n".join(line for line in body.split("\n") if not re.fullmatch(r"\[\d+\]", line))
 
 
-def expand_examples(text: str, *, metadata: bool = False, root: Path = EPISODES) -> str:
-    def expand(match: re.Match) -> str:
-        name = match.group(1)
-        language = f"console example={name}" if metadata else "console"
-        return f"```{language}\n{example(name, root)}\n```"
+def scrut_blocks(text: str) -> list[Scrut]:
+    hidden = [match.span() for match in COMMENT.finditer(text)]
+    blocks = []
+    end = None
+    for match in FENCE.finditer(text):
+        visible = not any(start <= match.start() < stop for start, stop in hidden)
+        follows = visible and bool(blocks) and blocks[-1].visible and not text[end:match.start()].strip()
+        blocks.append(Scrut(match.group(1), visible, follows))
+        end = match.end()
+    return blocks
 
-    return REFERENCE.sub(expand, text)
+
+@cache
+def docs_pages(root: Path) -> tuple[tuple[str, tuple[Scrut, ...]], ...]:
+    docs = root / "git-splice"
+    pages = [docs / "README.md", *sorted((docs / "docs").rglob("*.md"))]
+    return tuple((str(page.relative_to(root)), tuple(scrut_blocks(page.read_text()))) for page in pages if page.is_file())
 
 
-def commands(body: str) -> list[str]:
+def find_example(body: str, root: Path = EPISODES) -> Example:
+    """The first place in the docs that runs body: blocks right after one
+    another whose shown text, joined, is body."""
+    found = []
+    for page, blocks in docs_pages(root):
+        for first, block in enumerate(blocks):
+            if not block.visible:
+                continue
+            joined = []
+            for last in range(first, len(blocks)):
+                if last > first and not blocks[last].follows:
+                    break
+                joined.append(shown(blocks[last].body))
+                if "\n".join(joined) == body:
+                    before = "\n".join(command for earlier in blocks[:first] for command in commands(earlier.body, empty=True))
+                    found.append(Example(page, body, before))
+    if not found:
+        raise EpisodeError(f"no docs page runs this console block; mark it ```{UNTESTED} if none should:\n{body}")
+    # Where several places run it, any of them tests it; the first records it.
+    return found[0]
+
+
+def check_console(text: str, root: Path = EPISODES) -> str:
+    """The text with each console block checked against the docs, and no
+    untested marks, which are for the build, not the reader."""
+    for match in CONSOLE.finditer(text):
+        if not match.group(1):
+            find_example(match.group(2), root)
+    return text.replace(f"```{UNTESTED}\n", "```console\n")
+
+
+def commands(body: str, *, empty: bool = False) -> list[str]:
     """The commands to type: each "$ " line with the "> " lines right
     after it. A "> " line after output is output, as in scrut."""
     result = []
@@ -62,6 +118,6 @@ def commands(body: str) -> list[str]:
             raise EpisodeError("example continuation without a command")
         else:
             continues = False
-    if not result:
+    if not result and not empty:
         raise EpisodeError("example has no commands")
     return result

@@ -15,7 +15,7 @@ The intro, read over the title card.
 
 Read over the heading.
 
-```console
+```console untested
 $ git status --short
  M app/main.txt
 ```
@@ -256,7 +256,7 @@ def test_no_block_of_an_episode_is_silent_but_a_code_block_whose_next_paragraph_
     assert silent(blocks(tmp_path)) == []
     post = tmp_path / "silent" / "en.md"
     post.parent.mkdir()
-    post.write_text('---\ntitle: "T"\n---\n\nIntro.\n\n```console\n$ one\n```\n\nNext:\n\n```console\n$ two\n```\n\nDone.\n')
+    post.write_text('---\ntitle: "T"\n---\n\nIntro.\n\n```console untested\n$ one\n```\n\nNext:\n\n```console untested\n$ two\n```\n\nDone.\n')
     assert [block.content for block in silent(parse(post))] == ["$ one"]
 
 
@@ -361,7 +361,7 @@ def test_a_diagram_beside_code_fills_the_width_the_code_leaves_with_tops_aligned
 
 def test_code_in_a_programming_language_is_named_above_its_box(tmp_path):
     episode = tmp_path / "en.md"
-    episode.write_text('---\ntitle: "Splicing"\n---\n\nIn JavaScript:\n\n```js\nfiles.splice(1, 1)\n```\n\nIn a terminal:\n\n```console\n$ git status\n```\n')
+    episode.write_text('---\ntitle: "Splicing"\n---\n\nIn JavaScript:\n\n```js\nfiles.splice(1, 1)\n```\n\nIn a terminal:\n\n```console untested\n$ git status\n```\n')
     js, console = parse(episode)[1:]
     label, box = drawing(js)
     assert label.text == "JavaScript"

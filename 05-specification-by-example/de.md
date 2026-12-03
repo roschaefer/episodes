@@ -47,7 +47,7 @@ Scrut führt den Befehl aus und vergleicht. Gibt git-splice etwas anderes aus, s
 
 Die Szenarien zeichnen auch die Commit-Graphen. Eine Zeichnung veraltet, ohne dass es jemand merkt. Deshalb liest eine Prüfung sie, schlägt jeden Commit und jeden Pfeil in den echten Repositories nach und nennt jeden Unterschied:
 
-```console
+```console untested
 $ check_drawing <drawing>
 !!   R points at d', the code says e'
 !!   b' is solid, but no upstream branch has it: dash it

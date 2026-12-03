@@ -29,7 +29,7 @@ import qrcode
 import qrcode.image.svg
 from pydub import AudioSegment
 
-from examples import expand_examples
+from examples import Example, find_example
 from post import ADDRESS, COMMENT_PROMPT, DOCS_SITE, EPISODES, docs_chapter
 
 WORDS_PER_MINUTE = 150
@@ -86,7 +86,8 @@ class Block:
     address: str | None = None
     author: str | None = None
     video: Path | None = None
-    example: str | None = None
+    # Where the docs run it, for a console block.
+    example: Example | None = None
     # The code fence's language, e.g. "js".
     language: str | None = field(default=None, compare=False)
     # A diagram or code block shown to the right of this one.
@@ -110,7 +111,7 @@ LANGUAGE_NAMES = {"js": "JavaScript"}
 
 def parse(path: Path) -> list[Block]:
     lang = path.stem
-    _, frontmatter, body = expand_examples(path.read_text(), metadata=True).split("---\n", 2)
+    _, frontmatter, body = path.read_text().split("---\n", 2)
     title = re.search(r'^title: *"?(.*?)"?$', frontmatter, re.MULTILINE).group(1)
     blocks = [Block("title", title)]
     docs = re.search(r"^docs: *(\S+)$", frontmatter, re.MULTILINE)
@@ -148,9 +149,10 @@ def parse(path: Path) -> list[Block]:
                 if code_line.startswith("```"):
                     break
                 code.append(code_line)
-            name = re.search(r" example=([a-z0-9-]+)$", line)
             language = line[3:].split()[0] if line[3:].strip() else None
-            start(Block("code", "\n".join(code), example=name.group(1) if name else None, language=language))
+            content = "\n".join(code)
+            example = find_example(content) if line == "```console" else None
+            start(Block("code", content, example=example, language=language))
         elif image := re.fullmatch(r"!\[[^\]]*\]\(([^)]+)\)", line.strip()):
             start(Block("image", str((path.parent / image.group(1)).resolve())))
         elif heading := re.fullmatch(r"#+ +(.*)", line):

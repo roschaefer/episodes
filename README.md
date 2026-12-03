@@ -220,8 +220,8 @@ the title slide doesn't link, e.g. episode 01's sandbox. The video
 shows it small, by its QR code, not as code; the post leaves it out, as
 its prose links there anyway.
 
-Ordinary code blocks are shown, not run. Named examples below are also
-recorded with VHS; scrut checks their commands in the git-splice docs.
+Ordinary code blocks are shown, not run, except `console` blocks: the
+git-splice docs run them, see below.
 
 Diagrams from draw.io work, but `video/episode.py` has to strip their CSS
 and turn their text into paths with Inkscape first.
@@ -231,55 +231,49 @@ everything uv doesn't install: ffmpeg, Inkscape, SoX, the diagrams' font,
 Piper's English and German voices, and the libraries the Python packages
 build against.
 
-### Shared documentation examples and terminal recordings
+### Documentation examples and terminal recordings
 
-The examples in `examples.toml`, such as `submodule-add`, share their code
-and expected output between the tested documentation, both languages of
-the blog posts, and the slides. `examples.toml` names their docs pages.
-In each page, markers enclose the complete example's scrut blocks:
+A `console` block in an episode is an example the git-splice docs run as
+scrut tests. The build finds it in the docs, so the commands and output
+it shows are the tested ones, and the docs need no marks for it:
 
 ````markdown
-<!-- example: submodule-add -->
-```scrut
+```console
 $ git status --short
+ M app/main.txt
+ m vendor/lib
 ```
-<!-- /example -->
 ````
 
-An episode includes the example in place of its own code block:
+It must appear in a docs page as one or more scrut blocks with only blank
+lines between them, which shown one after another give the console
+block. Expected exit codes such as `[128]` are tested but not shown. If
+the docs change the commands or their output, the post, the video and the
+talk stop building until the episode shows the docs' version again. A
+console block no docs page runs, like a man page or a placeholder, says
+so: `` ```console untested ``; the post shows it as `console`.
 
-```markdown
-<!-- example: submodule-add -->
-```
+The talk records each example with VHS, named after its page and a hash
+of what it shows. `just talk 30-minutes de` records missing or stale
+examples before rendering; `just terminal-record` records every talk's
+examples and removes recordings no talk shows any more. The fingerprint
+includes the commands, expected output, theme and setup. Unchanged
+recordings are reused; a failed render preserves the last video. Blog
+builds do not run VHS.
 
-The blog build expands that reference to an ordinary `console` block.
-The slide parser preserves its name so the talk can attach the recording.
-Edit commands and expected output in the documentation, not in generated
-tapes or posts. Scrut still needs a separate fenced block for each command;
-the post and slide combine these blocks into one visible example.
-Expected exit codes such as `[128]` are tested but not shown.
-
-`just terminal-record` generates and records the VHS tapes; pass an
-example name to record only that example. `just talk 30-minutes de`
-also records missing or stale examples automatically before rendering.
-The fingerprint includes the commands, expected output, theme and setup.
-Unchanged recordings are reused; a failed render preserves the last video.
-Blog builds do not run VHS.
-
-An example starts in its docs page's setup: the page's first command
-that sources a script from `$TESTDIR`, with the `>` lines continuing it,
-run in a temporary directory by `talks/recordings/docs-shell.sh`. An example's `prepare`
-list names other examples whose commands run hidden first, in order;
-`submodule-status` uses `submodule-add`. Prepared examples aren't prepared
-in turn, so list every one needed. This does not replay arbitrary earlier sections.
+A recording runs where its docs page runs the example: the commands of
+every scrut block before it on the page, hidden ones too, run in bash in
+a temporary directory, as scrut does, by `talks/recordings/docs-shell.sh`;
+`<name>.prepare.sh` holds them. Then the example is typed in fish.
 A recording fills a slide's content area, below its heading, where code
 blocks hang too: `terminal.tape` sets their type size and line pitch and a
-white theme, and the recordings script sets the area's size. That leaves
-room for about eleven lines; split a longer example in two. An optional
-`font_size` can override the type size per example.
+white theme, and the recordings script sets the area's size. An example
+gets the largest type size up to the slides' code size at which it fits;
+split a longer one in two.
 `terminal.fish` sets highlighting and the prompt.
-The per-example `.tape`, `.mp4` and `.sha256` files are generated artifacts.
-The tape generator currently rejects commands containing literal backticks.
+The per-example `.tape`, `.prepare.sh`, `.mp4` and `.sha256` files are
+generated artifacts. The tape generator currently rejects commands
+containing literal backticks.
 
 A talk's live-demo part with `record = "<name>"` is recorded too: its
 `code`, one command per line, runs in an empty temporary directory with

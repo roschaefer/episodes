@@ -8,7 +8,7 @@ docs: ../git-splice/docs/05-comparisons/01-git/01-git-submodule.md
 
 Git has its own implementation of nested repositories: submodules.
 
-```console
+```console untested
 $ man git-submodule
 NAME
      git-submodule - Initialize, update or inspect submodules
@@ -23,7 +23,7 @@ DESCRIPTION
 
 So let's build an example:
 
-```console
+```console untested
 # git-splice.roschaefer.de/docs/getting-started/sandbox
 git clone https://github.com/roschaefer/git-splice.git
 cd git-splice
@@ -38,13 +38,32 @@ The example builds a monorepo and another repository with 30 commits.
 
 We add the other repository to the monorepo as a submodule and commit it. That writes to six places in total. The commit itself creates two entries: the file `.gitmodules`, and `vendor/lib` with mode `160000`:
 
-<!-- example: submodule-add -->
+```console
+$ git submodule add \
+>   https://git.example.com/lib.git vendor/lib
+Cloning into '$COMPARISON/monorepo/vendor/lib'...
+done.
+$ git commit -m "add lib as a submodule"
+[main 5fc3d06] add lib as a submodule
+ 2 files changed, 4 insertions(+)
+ create mode 100644 .gitmodules
+ create mode 160000 vendor/lib
+```
 
 ## Where a submodule keeps its state
 
 Let's take a closer look at the commit's tree and `.gitmodules`:
 
-<!-- example: submodule-gitlink -->
+```console
+$ git ls-tree -r --abbrev=7 HEAD
+100644 blob 02c4ddb	.gitmodules
+100644 blob bab081f	app/main.txt
+160000 commit bafd496	vendor/lib
+$ cat .gitmodules
+[submodule "vendor/lib"]
+	path = vendor/lib
+	url = https://git.example.com/lib.git
+```
 
 - At the submodule's folder path, the monorepo's commit holds only a so-called gitlink, with the ID of the submodule's checked-out commit. The commit itself isn't stored in the monorepo.
 
@@ -58,7 +77,13 @@ Cohesion is a term from software design. Robert C. Martin put it as the Common C
 
 Because the monorepo stores only the submodule's commit ID, it doesn't see the submodule's files. Say I change one file inside the submodule and one outside it:
 
-<!-- example: submodule-status -->
+```console
+$ echo "fix" >>vendor/lib/src/parse.txt
+$ echo "call parse()" >>app/main.txt
+$ git status --short
+ M app/main.txt
+ m vendor/lib
+```
 
 `git status` shows the changed file in the monorepo, but only the folder of the submodule. It does not show which file changed inside it.
 
@@ -72,13 +97,29 @@ For this one change I need two commits in two repositories. First the bugfix *f*
 
 That has consequences. For example, I can push the monorepo and forget the submodule's commit that goes with it. Then my colleagues get an error when they clone:
 
-<!-- example: submodule-clone -->
+```console
+$ git init -q --bare ../origin.git && git push -q ../origin.git main
+$ git clone -q --recurse-submodules ../origin.git ../colleague
+fatal: remote error: upload-pack: not our ref a6152f5cee8b2bfd6b5dfc7bbb2bf5d8a7562325
+fatal: Fetched in submodule path 'vendor/lib', but it did not contain a6152f5cee8b2bfd6b5dfc7bbb2bf5d8a7562325. Direct fetching of that commit failed.
+```
 
 ### Git doesn't look into the submodule
 
 Other commands like `git log`, `git grep` or `git blame` don't look past the submodule's border either, because the monorepo only knows the pointer. The history of a file in the submodule is empty in the monorepo, though the submodule has one. `git grep` finds the library's lines only with `--recurse-submodules`, and `git blame` doesn't know the file at all:
 
-<!-- example: submodule-log -->
+```console
+$ git log --oneline -- vendor/lib/src/parse.txt
+$ git -C vendor/lib log --oneline -1 -- src/parse.txt
+a6152f5 fix parse()
+$ git grep -c line
+app/main.txt:40
+$ git grep --recurse-submodules -c line
+app/main.txt:40
+vendor/lib/src/parse.txt:30
+$ git blame vendor/lib/src/parse.txt
+fatal: no such path 'vendor/lib/src/parse.txt' in HEAD
+```
 
 ### The path, twice
 
@@ -99,7 +140,15 @@ monorepo/
 
 Submodules also keep global state outside the worktree, for example in the monorepo's `.git/config`. All worktrees share that file. I often use several worktrees to work in parallel. If I change the configuration in one worktree, for example the upstream URL, I've changed it *in all worktrees*. And if you want to remove a worktree with submodules again, you get a scary error:
 
-<!-- example: submodule-worktree-shared -->
+```console
+$ cd ../feature &&
+>   git config submodule.vendor/lib.url \
+>   https://git.example.com/lib-fork.git
+$ cd ../monorepo && git config submodule.vendor/lib.url
+https://git.example.com/lib-fork.git
+$ git worktree remove ../feature
+fatal: working trees containing submodules cannot be moved or removed
+```
 
 A classic case of shared mutable state. According to the Git documentation, the support for submodules in worktrees is incomplete.
 

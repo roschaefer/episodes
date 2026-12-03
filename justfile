@@ -63,6 +63,6 @@ blog posts images images_url series *check:
 video-test:
     {{shell}} 'uv run pytest -q video'
 
-# Record the shared documentation examples used in the talk
-terminal-record *examples:
-    {{shell}} 'uv run python video/recordings.py {{examples}}'
+# Record the talks' documentation examples and live demos, and remove recordings no talk shows any more
+terminal-record:
+    {{shell}} 'uv run python video/recordings.py'

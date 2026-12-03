@@ -18,25 +18,57 @@ H is `HEAD`. B is the boundary, the last sync, where the rebuild starts. U(H) is
 
 `status` compares R and T. Both start at `k`. R adds `b'` and `d'`, which a push would send, and T adds `l`, `m` and `n`, which a pull would bring in:
 
-<!-- example: sync-status -->
+```console
+$ git splice status
+On branch main
+
+  ahead 2, behind 3  lib
+$ git splice log lib
+===  lib (main)
+< d4da194 d  (Test <test@example.com>)
+> df79a48 n  (Test <test@example.com>)
+< 9ec734f b  (Test <test@example.com>)
+> d34c417 m  (Test <test@example.com>)
+> 5ba0fc7 l  (Test <test@example.com>)
+```
 
 ## After the pull
 
 A pull is a three-way merge: the base is where R and T meet, ours is the folder, theirs is T. The result is one ordinary commit, `e`:
 
-<!-- example: sync-pull -->
+```console
+$ git splice pull -m e lib
+ok   lib fetched
+ok   lib: pulled df79a48
+```
 
 ![The same graphs after a pull: the pull commit e records n, so U(H) = n; B stays at a, and U(B) = k; R is e prime, a merge of the rebuilt d prime and n](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/after-pull.drawio.svg)
 
 `e` records `n` as the synced commit. But its folder also has `b` and `d`, which aren't pushed yet, so it's no boundary: B stays at `a`. The rebuild of `e` is a merge of `d'` and `n`. Now R contains T: nothing left to pull, three commits to push:
 
-<!-- example: sync-pull-log -->
+```console
+$ git splice log lib
+===  lib (main)
+< 8430dba e  (Test <test@example.com>)
+< d4da194 d  (Test <test@example.com>)
+< 9ec734f b  (Test <test@example.com>)
+```
 
 ## After the push
 
 A push sends R. It writes nothing to the monorepo, so `pull --bump` records the pushed commit as the synced commit, in a new commit `f`:
 
-<!-- example: sync-push-bump -->
+```console
+$ git splice push lib
+ok   lib: pushed 8430dba to main
+$ git splice pull --bump -m f lib
+ok   lib fetched
+ok   lib: bumped the synced commit to 8430dba
+$ git splice status
+On branch main
+
+  up to date  lib
+```
 
 ![After the push and the bump: the bump commit f is H and B, U(H) = U(B) = e prime, and T and R point at e prime too](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/01-pushed/pushed-and-bumped.drawio.svg)
 

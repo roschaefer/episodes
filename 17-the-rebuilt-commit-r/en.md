@@ -24,13 +24,25 @@ That's also why `.splice` never records a monorepo commit. A rebase or a squash 
 
 R is an ordinary commit, so I can look at it with ordinary Git, before anything leaves my machine:
 
-<!-- example: rebuild-log -->
+```console
+$ git log --oneline "$(git splice rebuild vendor/pkg-a)"
+2d02eb8 pkg-a: a local fix
+703b936 pkg-a: a second commit, after the clone
+9bb866a pkg-a: seed
+```
 
 ## Rewrite the history in a worktree
 
 Say my latest commit names an internal ticket, `INTERNAL-123`, which shouldn't go upstream. The rebuild has the upstream's layout, so I check it out in a detached worktree and reword the commit there, leaving its files unchanged:
 
-<!-- example: push-edit-worktree -->
+```console
+$ export rebuilt=$(git splice rebuild vendor/pkg-a)
+$ git worktree add -q --detach ../edited $rebuilt
+$ cd ../edited
+$ git commit -q --amend -m "pkg-a: fix the parser"
+$ export edited=$(git rev-parse HEAD)
+$ cd ../monorepo
+```
 
 This changes only the rebuilt history. The monorepo keeps its original commits. I could also squash unpublished commits with an interactive rebase in this worktree, as long as the final files stay the same.
 
@@ -38,7 +50,15 @@ This changes only the rebuilt history. The monorepo keeps its original commits. 
 
 Back in the monorepo, `git splice log` lists the commit with the ticket, which a plain push would publish. I push the worktree's edited commit instead:
 
-<!-- example: push-rebuilt-commit -->
+```console
+$ git splice log vendor/pkg-a
+===  vendor/pkg-a (main)
+< b45e8d3 pkg-a: fix INTERNAL-123  (Walkthrough <walkthrough@example.com>)
+$ git splice push --rebuilt-commit $edited vendor/pkg-a
+ok   vendor/pkg-a: pushed f3dbe32 to main
+??   vendor/pkg-a: run 'git splice pull --bump vendor/pkg-a' before the next change to it -- that records f3dbe32 as the synced commit
+$ git splice log vendor/pkg-a
+```
 
 The push checks that the edited commit has the splice's files and contains the synced commit. The upstream gets the new message, and `git splice log` has nothing left to publish.
 
@@ -46,4 +66,9 @@ The push checks that the edited commit has the splice's files and contains the s
 
 Like every push, this one records no sync point, and the monorepo still has the original commit. Before the next change, `pull --bump` records what I pushed, so future rebuilds start there instead of publishing the original history again:
 
-<!-- example: push-bump -->
+```console
+$ git splice pull --bump vendor/pkg-a
+ok   vendor/pkg-a fetched
+ok   vendor/pkg-a: recorded f3dbe32 as the synced commit -- the folder already has its files
+$ git worktree remove ../edited
+```

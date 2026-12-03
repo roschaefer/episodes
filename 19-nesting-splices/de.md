@@ -40,7 +40,7 @@ Im Repository von `a` ist `b/` wieder ein Splice, um diese Änderung vor `m`. Do
 
 Das bestimmt die Reihenfolge. `push` geht von unten nach oben: Bevor das Repository von `a` das R von `vendor/a/` bekommt, muss das Repository von `b` das R darin haben. Sonst hielte `a` Änderungen in `b/` fest, die `b` nicht hat:
 
-```console
+```console untested
 $ git splice push vendor/a/b vendor/a
 ok   vendor/a/b: pushed 701ab17 to main
 ok   vendor/a: pushed b42292d to main

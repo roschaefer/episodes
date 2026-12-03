@@ -8,7 +8,7 @@ docs: ../git-splice/docs/05-comparisons/01-git/02-git-subtree.md
 
 Seit 2012 gibt es das Skript `git subtree`, das meist zusammen mit Git installiert wird. Damit importiert man die Commit-Historie eines anderen Repos in ein Monorepo.
 
-```console
+```console untested
 $ man git-subtree
 NAME
      git-subtree - Merge subtrees together and split repository
@@ -26,13 +26,31 @@ Auch das ist ein vielversprechendes Konzept, denn dadurch leben alle Commits im 
 
 Wir schauen uns das an einem Beispiel an. Das Monorepo hat 40 Commits, das andere Repository 30. Wir fügen das andere Repository mit `git subtree` hinzu:
 
-<!-- example: subtree-add -->
+```console
+$ git rev-list --count HEAD
+40
+$ git subtree add --prefix=vendor/lib \
+>   https://git.example.com/lib.git main
+git fetch https://git.example.com/lib.git main
+From $COMPARISON/upstream/lib
+ * branch            main       -> FETCH_HEAD
+Added dir 'vendor/lib'
+```
 
 ### Die ganze Historie kommt mit
 
 `git subtree` zieht dabei die gesamte Historie des anderen Repos mit ins Monorepo. Danach hat das Monorepo 71 Commits:
 
-<!-- example: subtree-history -->
+```console
+$ git rev-list --count HEAD
+71
+$ git log --graph --format=%s -4
+*   Add 'vendor/lib/' from commit 'bafd496b1f4512a95b69464604f3da428aa9e33b'
+|\  
+| * lib commit 30
+| * lib commit 29
+| * lib commit 28
+```
 
 Aber will ich das überhaupt? In einem Monorepo, in das ich ein anderes Repository vendore, brauche ich dessen Commits gar nicht. Ich will das Repository einfach nur hineinkopieren. Eventuell schreibe ich danach noch Code, der es mit meiner App verdrahtet. Dieser Teil gehört in die Historie des Monorepos, denn das ist die Integration.
 
@@ -40,7 +58,18 @@ Aber will ich das überhaupt? In einem Monorepo, in das ich ein anderes Reposito
 
 `git subtree` bringt auch eine Option mit, die Historie des anderen Repos zu squashen. Statt 71 hat das Monorepo danach nur 42 Commits:
 
-<!-- example: subtree-squash -->
+```console
+$ git rev-list --count HEAD
+40
+$ git subtree add --squash --prefix=vendor/lib \
+>   https://git.example.com/lib.git main
+git fetch https://git.example.com/lib.git main
+From $COMPARISON/upstream/lib
+ * branch            main       -> FETCH_HEAD
+Added dir 'vendor/lib'
+$ git rev-list --count HEAD
+42
+```
 
 ### Zwei Commits statt einem
 
@@ -62,7 +91,18 @@ Nur mit `--squash` skaliert das nicht.
 
 Dieses Problem soll ein weiteres Flag lösen, `--rejoin`. Damit legt `git subtree` bei jedem Push einen Synchronisationspunkt in der Historie ab, wieder einen gesquashten Commit *r* und einen Merge *j*. Die Nachricht von *j* nennt *e*, den Commit des Monorepos, von dem aus gesplittet wurde:
 
-<!-- example: subtree-rejoin -->
+```console
+$ git subtree split --rejoin --squash --prefix=vendor/lib
+Merge made by the 'ort' strategy.
+48108daa0f798109c3e672ed47a7de6204cf4e02
+$ git log -1 --format=%b
+git-subtree-dir: vendor/lib
+git-subtree-mainline: 9d3cc6061455cb38432ce9846218e1227e4771be
+git-subtree-split: 48108daa0f798109c3e672ed47a7de6204cf4e02
+
+$ git log --oneline -1 HEAD^
+9d3cc60 lib fix 2
+```
 
 ### Split startet bei e
 

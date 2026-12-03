@@ -1,4 +1,4 @@
-"""Render the named documentation examples as light, highlighted VHS recordings."""
+"""Render the talks' documentation examples and live demos as light, highlighted VHS recordings."""
 
 import hashlib
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from episode import CODE_INSET, content_area
 from manim import config
-from examples import commands, example, example_config
+from examples import Example, commands
 from post import EPISODES
 
 RECORDINGS = EPISODES / "talks" / "recordings"
@@ -28,64 +28,76 @@ def padding() -> int:
     return round(CODE_INSET * 1920 / config.frame_width)
 
 
-def type_commands(body: str, *, hidden: bool = False) -> list[str]:
+def type_commands(body: str) -> list[str]:
     lines = []
     for command in commands(body):
         for line in command.splitlines():
             if "`" in line:
                 raise ValueError("Backticks in VHS commands are not supported yet")
-            speed = "@1ms" if hidden else ""
-            lines.extend([f"Type{speed} `{line}`", "Enter"])
-        lines.append("Wait")
-        if not hidden:
-            lines.append("Sleep 2s")
+            lines.extend([f"Type `{line}`", "Enter"])
+        lines.extend(["Wait", "Sleep 2s"])
     return lines
 
 
-def tape(name: str, body: str | None = None, shell: str | None = None, options: dict | None = None) -> str:
-    options = example_config(name) if options is None else options
+# The terminal's font: DejaVu Sans Mono's advance is 1233/2048 of its size.
+FONT_SIZE = 38
+SMALLEST_FONT_SIZE = 30
+CHARACTER_WIDTH = 1233 / 2048
+LINE_HEIGHT = 1.25
+
+
+def font_size(body: str) -> int:
+    """The largest font size, up to the slides' code size, at which the
+    example and the prompt after it fit the terminal. A line too long even
+    at the smallest size wraps at any size."""
+    width, height = (side - 2 * padding() for side in size())
+    lines = body.split("\n") + ["$ "]
+    for font in range(FONT_SIZE, SMALLEST_FONT_SIZE - 1, -1):
+        columns = int(width // (font * CHARACTER_WIDTH))
+        rows = int(height // (font * LINE_HEIGHT))
+        narrowest = int(width // (SMALLEST_FONT_SIZE * CHARACTER_WIDTH))
+        if all(len(line) <= columns for line in lines if len(line) <= narrowest) and \
+                sum(max(1, -(-len(line) // columns)) for line in lines) <= rows:
+            return font
+    return SMALLEST_FONT_SIZE
+
+
+def tape(name: str, body: str, shell: str) -> str:
+    """Types the commands of body in the shell's terminal."""
     settings = (RECORDINGS / "terminal.tape").read_text().rstrip()
-    if "font_size" in options:
-        settings = re.sub(r"^Set FontSize .*$", f"Set FontSize {options['font_size']}", settings, flags=re.MULTILINE)
-    if shell is None:
-        shell = f"docs-shell.sh {example_config(name)['source']}"
+    settings = re.sub(r"^Set FontSize .*$", f"Set FontSize {font_size(body)}", settings, flags=re.MULTILINE)
     width, height = size()
     lines = [f"Output talks/recordings/{name}.mp4", settings, f"Set Width {width}", f"Set Height {height}", f"Set Padding {padding()}",
              "Hide", f"Type@1ms `bash talks/recordings/{shell}`", "Enter", "Wait"]
-    for preparation in options.get("prepare", []):
-        lines.extend(type_commands(example(preparation), hidden=True))
     lines.extend(["Type@1ms `clear`", "Enter", "Wait", "Show", "Sleep 1s"])
-    lines.extend(type_commands(example(name) if body is None else body))
+    lines.extend(type_commands(body))
     lines.append("Sleep 2s")
     return "\n".join(lines) + "\n"
 
 
-SETUP = re.compile(r'^\$ (source "\$TESTDIR/.*(?:\n> .*)*)', re.MULTILINE)
-SOURCED = re.compile(r'"\$TESTDIR/([^"]+)"')
+SOURCED = re.compile(r'"\$TESTDIR/([^"$]+)"')
 
 
-def setup(name: str) -> str:
-    """The command that builds the repositories of the example's docs
-    page: its first `source "$TESTDIR/…"`, with the lines continuing it."""
-    page = EPISODES / example_config(name)["source"]
-    found = SETUP.search(page.read_text())
-    if not found:
-        raise ValueError(f"{page} sources no setup script for example {name}")
-    return re.sub(r"^> ", "", found.group(1), flags=re.MULTILINE)
-
-
-def setup_scripts(name: str) -> list[Path]:
-    """The scripts the setup command sources, with a setup.sh beside one."""
-    page = EPISODES / example_config(name)["source"]
-    scripts = [(page.parent / path).resolve() for path in SOURCED.findall(setup(name))]
+def setup_scripts(example: Example) -> list[Path]:
+    """The scripts the commands before the example source, with a
+    setup.sh beside one."""
+    page = EPISODES / example.page
+    scripts = [(page.parent / path).resolve() for path in SOURCED.findall(example.before)]
+    scripts = [script for script in scripts if script.is_file()]
     helpers = [script.with_name("setup.sh") for script in scripts if script.with_name("setup.sh").is_file()]
     return scripts + helpers
 
 
-def recording(name: str) -> Path:
-    """A documentation example, run in its docs page's sandbox."""
-    return record(name, tape(name), setup(name) + example(name),
-                  [RECORDINGS / "docs-shell.sh", RECORDINGS / "terminal.fish", *setup_scripts(name)])
+def recording(example: Example) -> Path:
+    """A documentation example, run where its docs page runs it: in a
+    sandbox, after the page's commands before it."""
+    prepare = RECORDINGS / f"{example.name}.prepare.sh"
+    script = example.before + "\n"
+    if not prepare.is_file() or prepare.read_text() != script:
+        prepare.write_text(script)
+    shell = f"docs-shell.sh {example.page} {prepare.relative_to(EPISODES)}"
+    return record(example.name, tape(example.name, example.body, shell), example.body,
+                  [prepare, RECORDINGS / "docs-shell.sh", RECORDINGS / "terminal.fish", *setup_scripts(example)])
 
 
 def live_recording(name: str, code: str) -> Path:
@@ -93,7 +105,7 @@ def live_recording(name: str, code: str) -> Path:
     with the network: their output may change, so a recording keeps the
     output of the day the commands last changed."""
     body = "\n".join(f"$ {line}" for line in code.strip().splitlines())
-    return record(name, tape(name, body, "live-shell.sh", {}), body,
+    return record(name, tape(name, body, "live-shell.sh"), body,
                   [RECORDINGS / "live-shell.sh", RECORDINGS / "terminal.fish"])
 
 
@@ -122,7 +134,24 @@ def record(name: str, content: str, source: str, dependencies: list[Path]) -> Pa
     return video
 
 
+def talk_recordings() -> list[Path]:
+    """Records every talk's examples and live demos, and removes the
+    recordings no talk shows any more."""
+    from talk import talk_blocks
+
+    videos = []
+    for plan in sorted((EPISODES / "talks").glob("*.toml")):
+        languages = tomllib.loads(plan.read_text())["title"]
+        for lang in languages:
+            videos += [block.video for block in talk_blocks(plan, lang) if block.video]
+    kept = {video.stem for video in videos} | {"terminal"}
+    for path in RECORDINGS.iterdir():
+        stem = path.name.split(".", 1)[0]
+        if path.suffix in (".mp4", ".sha256", ".tape", ".sh") and stem not in kept and not path.name.endswith("-shell.sh"):
+            path.unlink()
+    return sorted(set(videos))
+
+
 if __name__ == "__main__":
-    names = sys.argv[1:] or list(tomllib.loads((EPISODES / "examples.toml").read_text()))
-    for name in names:
-        print(recording(name))
+    for video in talk_recordings():
+        print(video)

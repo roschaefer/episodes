@@ -151,7 +151,7 @@ def test_docs_outside_git_splice_are_refused(tmp_path, site):
 
 
 def test_a_code_blocks_address_line_is_left_out_of_the_post(tmp_path, site):
-    episode(tmp_path, "02-example", POST + "\n```console\n# example.org/docs\n$ git status\n```\n")
+    episode(tmp_path, "02-example", POST + "\n```console untested\n# example.org/docs\n$ git status\n```\n")
     outputs, _ = built(tmp_path, site)
     assert outputs["posts/en/example.svx"].decode().endswith("\n```console\n$ git status\n```\n")
 

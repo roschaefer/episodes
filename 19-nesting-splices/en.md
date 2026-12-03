@@ -40,7 +40,7 @@ In `a`'s repository, `b/` is a splice again, ahead of `m` by that change. Rebuil
 
 That decides the order. `push` goes bottom-up: before `a`'s repository gets R of `vendor/a/`, `b`'s repository must have the R inside it. Otherwise `a` would record changes in `b/` that `b` doesn't have:
 
-```console
+```console untested
 $ git splice push vendor/a/b vendor/a
 ok   vendor/a/b: pushed 701ab17 to main
 ok   vendor/a: pushed b42292d to main

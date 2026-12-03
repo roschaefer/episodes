@@ -110,7 +110,7 @@ def test_check_reports_the_language_of_a_stale_take(episode, capsys):
 
 
 def test_check_fails_on_a_block_nothing_is_said_over(episode, capsys):
-    (episode / "en.md").write_text((episode / "en.md").read_text() + "\n```console\n$ git status\n```\n\nIntroduces the next one:\n\n```console\n$ git log\n```\n")
+    (episode / "en.md").write_text((episode / "en.md").read_text() + "\n```console untested\n$ git status\n```\n\nIntroduces the next one:\n\n```console untested\n$ git log\n```\n")
     with pytest.raises(SystemExit):
         check(episode.parent)
     assert "nothing is said over code '$ git status'" in capsys.readouterr().out
