@@ -67,7 +67,7 @@ def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]
                 title = title[lang]
             blocks.append(Block("code", part["code"], [part["about"]] if "about" in part else [], heading=title))
             if "record" in part:
-                blocks[-1].video = record_live(part["record"], part["code"])
+                blocks[-1].video = record_live(part["record"], part["code"], part.get("setup", ""))
     blocks.append(Block("docs", f"{plan['title'][lang]}\n{QUESTIONS[lang]}\n{DOCS_SITE}"))
     return blocks
 

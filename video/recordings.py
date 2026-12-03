@@ -28,14 +28,14 @@ def padding() -> int:
     return round(CODE_INSET * 1920 / config.frame_width)
 
 
-def type_commands(body: str) -> list[str]:
+def type_commands(body: str, *, hidden: bool = False) -> list[str]:
     lines = []
     for command in commands(body):
         for line in command.splitlines():
             if "`" in line:
                 raise ValueError("Backticks in VHS commands are not supported yet")
-            lines.extend([f"Type `{line}`", "Enter"])
-        lines.extend(["Wait", "Sleep 2s"])
+            lines.extend([f"Type{'@1ms' if hidden else ''} `{line}`", "Enter"])
+        lines.extend(["Wait"] if hidden else ["Wait", "Sleep 2s"])
     return lines
 
 
@@ -62,13 +62,16 @@ def font_size(body: str) -> int:
     return SMALLEST_FONT_SIZE
 
 
-def tape(name: str, body: str, shell: str) -> str:
-    """Types the commands of body in the shell's terminal."""
+def tape(name: str, body: str, shell: str, hidden: str = "") -> str:
+    """Types the commands of body in the shell's terminal, after the
+    hidden ones."""
     settings = (RECORDINGS / "terminal.tape").read_text().rstrip()
     settings = re.sub(r"^Set FontSize .*$", f"Set FontSize {font_size(body)}", settings, flags=re.MULTILINE)
     width, height = size()
     lines = [f"Output talks/recordings/{name}.mp4", settings, f"Set Width {width}", f"Set Height {height}", f"Set Padding {padding()}",
              "Hide", f"Type@1ms `bash talks/recordings/{shell}`", "Enter", "Wait"]
+    if hidden:
+        lines.extend(type_commands(hidden, hidden=True))
     lines.extend(["Type@1ms `clear`", "Enter", "Wait", "Show", "Sleep 1s"])
     lines.extend(type_commands(body))
     lines.append("Sleep 2s")
@@ -100,12 +103,14 @@ def recording(example: Example) -> Path:
                   [prepare, RECORDINGS / "docs-shell.sh", RECORDINGS / "terminal.fish", *setup_scripts(example)])
 
 
-def live_recording(name: str, code: str) -> Path:
+def live_recording(name: str, code: str, setup: str = "") -> Path:
     """A talk's live-demo commands, one per line, run in an empty folder
-    with the network: their output may change, so a recording keeps the
-    output of the day the commands last changed."""
+    with the network, after the setup's, which the recording doesn't show:
+    their output may change, so a recording keeps the output of the day
+    the commands last changed."""
     body = "\n".join(f"$ {line}" for line in code.strip().splitlines())
-    return record(name, tape(name, body, "live-shell.sh"), body,
+    hidden = "\n".join(f"$ {line}" for line in setup.strip().splitlines())
+    return record(name, tape(name, body, "live-shell.sh", hidden), hidden + body,
                   [RECORDINGS / "live-shell.sh", RECORDINGS / "terminal.fish"])
 
 

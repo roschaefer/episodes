@@ -277,7 +277,8 @@ containing literal backticks.
 
 A talk's live-demo part with `record = "<name>"` is recorded too: its
 `code`, one command per line, runs in an empty temporary directory with
-the network, by `talks/recordings/live-shell.sh`. Its output isn't
+the network, by `talks/recordings/live-shell.sh`, after the commands in
+an optional `setup`, which the recording types hidden. Its output isn't
 tested and may change; the recording keeps the output from when the
 commands last changed.
 

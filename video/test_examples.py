@@ -192,3 +192,11 @@ def test_an_example_records_in_the_setup_its_page_sources(tmp_path, monkeypatch)
     example = Example('git-splice/docs/03-concepts/02-sync-model.md', '$ true',
                       'source "$TESTDIR/../readme-setup.sh" &&\n  source "$TESTDIR/setup.bash" &&\n  cd monorepo\ncheck-help document "$TESTDIR/$TESTFILE"')
     assert recordings.setup_scripts(example) == [tmp_path / 'git-splice/docs/readme-setup.sh', tmp_path / 'git-splice/docs/03-concepts/setup.bash']
+
+
+def test_a_live_demo_runs_its_setup_hidden_before_the_commands_it_shows(tmp_path, monkeypatch):
+    recorder(tmp_path, monkeypatch)
+    content = recordings.tape('demo', '$ git status --short', 'live-shell.sh', '$ git clone -q x && cd x')
+    hidden, visible = content.split('Show\n', 1)
+    assert 'Type@1ms `git clone -q x && cd x`' in hidden
+    assert 'clone' not in visible and 'Type `git status --short`' in visible
