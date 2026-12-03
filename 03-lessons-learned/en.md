@@ -61,6 +61,12 @@ OURS     vendor/a/ in the monorepo, as it is now
 THEIRS   a.git, as it is now
 ```
 
+Drawn as commits, with the other repository's files in `lib/`:
+
+![Monorepo commits a to d, with HEAD at d and boundary at a, the clone of k; upstream commits k to n, theirs at n; ours is d prime, the rebuilt b prime and d prime on top of k, which is U(boundary) and base](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-git-names.drawio.svg)
+
+The base is `k`, the commit we last copied. Theirs is `n`. And ours is what the monorepo has done to the folder since: its commits `b` and `d`, copied onto `k`.
+
 The sync point is the base. Git compares our files and theirs with it and takes the changes of both sides. We don't have to bring two histories into line as with `git subtree`; it's only about changes to files.
 
 If different branches sync at different times, the sync point can conflict. But that's intended, and we resolve it the way we're used to in Git.

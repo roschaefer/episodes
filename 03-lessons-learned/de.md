@@ -61,6 +61,12 @@ OURS     vendor/a/ im Monorepo, wie er jetzt ist
 THEIRS   a.git, wie es jetzt ist
 ```
 
+Als Commits gezeichnet, mit den Dateien des anderen Repos in `lib/`:
+
+![Monorepo-Commits a bis d, HEAD bei d und boundary bei a, dem Klon von k; Upstream-Commits k bis n, theirs bei n; ours ist d Strich, die neu gebauten b Strich und d Strich auf k, das U(boundary) und base ist](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-git-names.drawio.svg)
+
+Die Basis ist `k`, der Commit, den wir zuletzt kopiert haben. Theirs ist `n`. Und ours ist, was das Monorepo seitdem am Ordner gemacht hat: seine Commits `b` und `d`, auf `k` kopiert.
+
 Der Synchronisationspunkt ist die Basis. Git vergleicht unsere und ihre Dateien mit ihr und übernimmt die Änderungen beider Seiten. Wir müssen nicht zwei Historien in Einklang bringen wie bei `git subtree`, es geht nur um Dateiänderungen.
 
 Synchronisieren verschiedene Branches zu verschiedenen Zeiten, kann es am Synchronisationspunkt zu Konflikten kommen. Das ist aber gewünscht, und wir lösen sie so, wie wir es von Git gewohnt sind.

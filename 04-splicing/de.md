@@ -16,6 +16,7 @@ Ein Spleiß verbindet zwei Dinge zu einem: zwei Seile, zwei Filmstücke, zwei Ka
 const files = ["app", "lib", "docs"];
 files.splice(1, 1, "lib v2");
 console.log(files);
+// [ 'app', 'lib v2', 'docs' ]
 ```
 
 Genau das machen wir mit einem anderen Repository. Seine Dateien werden als ganz normaler Ordner in das Monorepo eingeflochten, ohne Gitlink und ohne etwas zusätzlich auszuchecken. Von der Verbindungsstelle sieht man nur eine kleine Datei in diesem Ordner.

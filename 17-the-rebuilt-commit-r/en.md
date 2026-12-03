@@ -12,11 +12,7 @@ When I push a splice, its upstream gets new commits. But which ones? The monorep
 
 So git-splice rebuilds them. It takes the monorepo's commits since the last sync and copies each one that changed the folder as an upstream commit: only the folder's files, without `.splice`, with the same author, date and message, on top of the commit we last synced with.
 
-In this drawing, the monorepo is on the left, and the upstream of `lib/` on the right:
-
-![Monorepo commits a to d, upstream commits k to n, and the rebuilt commits b prime and d prime on top of k](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull.drawio.svg)
-
-`b` and `d` change `lib/`, `c` doesn't. So the rebuild, R, is `b'` and `d'`, on top of `k`, the synced commit. That's what a push sends.
+That's the ours of the three-way merge from the lessons learned: `b` and `d` change `lib/`, `c` doesn't. So the rebuild, R, is `b'` and `d'`, on top of `k`, the synced commit. That's what a push sends.
 
 ## Never stored
 

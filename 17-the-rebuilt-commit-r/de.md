@@ -12,11 +12,7 @@ Wenn ich einen Splice pushe, bekommt sein Upstream neue Commits. Aber welche? Di
 
 Also baut git-splice sie neu. Es nimmt die Commits des Monorepos seit der letzten Synchronisation und kopiert jeden, der den Ordner geändert hat, als Upstream-Commit: nur die Dateien des Ordners, ohne `.splice`, mit demselben Autor, Datum und derselben Nachricht, auf den Commit, mit dem wir zuletzt synchronisiert haben.
 
-In dieser Zeichnung ist links das Monorepo und rechts der Upstream von `lib/`:
-
-![Monorepo-Commits a bis d, Upstream-Commits k bis n und die neu gebauten Commits b' und d' auf k](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull.drawio.svg)
-
-`b` und `d` ändern `lib/`, `c` nicht. Der Neubau R besteht also aus `b'` und `d'`, auf `k`, dem synchronisierten Commit. Das schickt ein Push.
+Das ist das ours des Three-Way-Merges aus den Lessons Learned: `b` und `d` ändern `lib/`, `c` nicht. Der Neubau R besteht also aus `b'` und `d'`, auf `k`, dem synchronisierten Commit. Das schickt ein Push.
 
 ## Nie gespeichert
 
