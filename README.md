@@ -264,14 +264,14 @@ builds do not run VHS.
 A recording runs where its docs page runs the example: the commands of
 every scrut block before it on the page, hidden ones too, run in bash in
 a temporary directory, as scrut does, by `talks/recordings/docs-shell.sh`;
-`<name>.prepare.sh` holds them. Then the example is typed in fish.
+`media/recordings/<name>/prepare.sh` holds them. Then the example is typed in fish.
 A recording fills a slide's content area, below its heading, where code
 blocks hang too: `terminal.tape` sets their type size and line pitch and a
 white theme, and the recordings script sets the area's size. An example
 gets the largest type size up to the slides' code size at which it fits;
 split a longer one in two.
 `terminal.fish` sets highlighting and the prompt.
-The per-example `.tape`, `.prepare.sh`, `.mp4` and `.sha256` files are
+The per-example `.tape`, `.mp4` and `.sha256` files are
 generated artifacts. The tape generator currently rejects commands
 containing literal backticks.
 

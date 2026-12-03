@@ -1,5 +1,6 @@
 """Render the talks' documentation examples and live demos as light, highlighted VHS recordings."""
 
+import fcntl
 import hashlib
 import json
 import re
@@ -39,11 +40,12 @@ def type_commands(body: str, *, hidden: bool = False) -> list[str]:
     return lines
 
 
-# The terminal's font: DejaVu Sans Mono's advance is 1233/2048 of its size.
+# The terminal's font, DejaVu Sans Mono, in 2048ths of its size.
 FONT_SIZE = 38
 SMALLEST_FONT_SIZE = 30
 CHARACTER_WIDTH = 1233 / 2048
-LINE_HEIGHT = 1.25
+# terminal.tape's line height times the font's ascent and descent.
+LINE_HEIGHT = 1.25 * 2384 / 2048
 
 
 def font_size(body: str) -> int:
@@ -94,7 +96,9 @@ def setup_scripts(example: Example) -> list[Path]:
 def recording(example: Example) -> Path:
     """A documentation example, run where its docs page runs it: in a
     sandbox, after the page's commands before it."""
-    prepare = RECORDINGS / f"{example.name}.prepare.sh"
+    # Generated like the pending tape: the docs hold the commands.
+    prepare = EPISODES / "media" / "recordings" / example.name / "prepare.sh"
+    prepare.parent.mkdir(parents=True, exist_ok=True)
     script = example.before + "\n"
     if not prepare.is_file() or prepare.read_text() != script:
         prepare.write_text(script)
@@ -122,12 +126,21 @@ def record(name: str, content: str, source: str, dependencies: list[Path]) -> Pa
     tape_file = RECORDINGS / f"{name}.tape"
     if not tape_file.is_file() or tape_file.read_text() != content:
         tape_file.write_text(content)
-    if video.is_file() and stamp.is_file() and stamp.read_text().strip() == fingerprint:
-        return video
-    print(f"Recording {name}…", flush=True)
-    # Keep the last working recording if VHS fails partway through encoding.
     output = EPISODES / "media" / "recordings" / name
     output.mkdir(parents=True, exist_ok=True)
+    # A talk watcher and terminal-record may record the same example at
+    # once: the second waits for the first, then finds its video current.
+    with (output / "lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if video.is_file() and stamp.is_file() and stamp.read_text().strip() == fingerprint:
+            return video
+        return render(name, content, fingerprint, output)
+
+
+def render(name: str, content: str, fingerprint: str, output: Path) -> Path:
+    video = RECORDINGS / f"{name}.mp4"
+    print(f"Recording {name}…", flush=True)
+    # Keep the last working recording if VHS fails partway through encoding.
     pending = output / f"{name}.mp4"
     pending_tape = output / f"{name}.tape"
     pending_tape.write_text(content.replace(f"Output talks/recordings/{name}.mp4", f"Output {json.dumps(str(pending))}", 1))
@@ -135,7 +148,7 @@ def record(name: str, content: str, source: str, dependencies: list[Path]) -> Pa
     if not pending.is_file() or not pending.stat().st_size:
         raise RuntimeError(f"VHS produced no recording for {name}")
     pending.replace(video)
-    stamp.write_text(fingerprint + "\n")
+    (RECORDINGS / f"{name}.sha256").write_text(fingerprint + "\n")
     return video
 
 
@@ -152,7 +165,7 @@ def talk_recordings() -> list[Path]:
     kept = {video.stem for video in videos} | {"terminal"}
     for path in RECORDINGS.iterdir():
         stem = path.name.split(".", 1)[0]
-        if path.suffix in (".mp4", ".sha256", ".tape", ".sh") and stem not in kept and not path.name.endswith("-shell.sh"):
+        if path.suffix in (".mp4", ".sha256", ".tape") and stem not in kept:
             path.unlink()
     return sorted(set(videos))
 

@@ -48,13 +48,11 @@ setup = "git clone -q https://github.com/roschaefer/episodes && cd episodes"
 code = """
 git log --oneline -3 -- git-splice/README.md
 git grep -c splice -- git-splice/README.md
-git blame -s -L 1,2 git-splice/README.md
-echo "A fix." >>git-splice/README.md
-git status --short
+echo "A fix." >>git-splice/README.md && git status --short
 git diff --stat
 """
 record = "episodes-git"
-about = "a splice is an ordinary folder, so log, grep, blame, status and diff see into it, unlike a submodule's"
+about = "a splice is an ordinary folder, so log, grep, status and diff see into it, unlike a submodule's"
 minutes = 1
 
 [[part]]

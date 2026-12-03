@@ -144,7 +144,7 @@ def test_a_changed_example_refreshes_the_recording_and_a_failed_render_keeps_the
     assert len(calls) == 1
     recordings.recording(Example(example.page, example.body, 'cd elsewhere'))
     assert len(calls) == 2
-    assert (directory / f'{example.name}.prepare.sh').read_text() == 'cd elsewhere\n'
+    assert (tmp_path / f'media/recordings/{example.name}/prepare.sh').read_text() == 'cd elsewhere\n'
 
     def fail(*args, **kwargs):
         raise subprocess.CalledProcessError(1, args[0])
@@ -163,7 +163,7 @@ def test_a_recording_prepares_hidden_in_the_docs_shell_and_types_only_the_exampl
         recordings.recording(example)
     tape = (directory / f'{example.name}.tape').read_text()
     hidden, visible = tape.split('Show\n', 1)
-    assert f'Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/page.md talks/recordings/{example.name}.prepare.sh`' in hidden
+    assert f'Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/page.md media/recordings/{example.name}/prepare.sh`' in hidden
     assert 'Set Width 1756' in hidden and 'Set Height 696' in hidden
     assert 'Type `git status --short`' in visible
     assert 'submodule' not in tape
@@ -171,7 +171,8 @@ def test_a_recording_prepares_hidden_in_the_docs_shell_and_types_only_the_exampl
 
 def test_the_type_is_the_slides_code_size_unless_the_example_needs_smaller_type():
     assert recordings.font_size('$ git status --short\n M app') == 38
-    assert recordings.font_size('\n'.join(['$ git log'] + ['line'] * 12)) < 38
+    assert recordings.font_size('\n'.join(['$ git log'] + ['line'] * 9)) == 38
+    assert recordings.font_size('\n'.join(['$ git log'] + ['line'] * 10)) < 38
     assert recordings.font_size('$ ' + 'x' * 72) == 37
     assert recordings.font_size('$ ' + 'x' * 200) == 38
 
