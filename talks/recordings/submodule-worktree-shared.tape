@@ -55,10 +55,10 @@ Wait
 Type@1ms `git worktree add -q ../feature -b feature && ls -A ../feature/vendor/lib`
 Enter
 Wait
-Type@1ms `git -C ../feature submodule status`
+Type@1ms `cd ../feature && git submodule status`
 Enter
 Wait
-Type@1ms `git -C ../feature submodule update -q --init && cat ../feature/vendor/lib/.git`
+Type@1ms `git submodule update -q --init && cat vendor/lib/.git`
 Enter
 Wait
 Type@1ms `clear`
@@ -66,13 +66,15 @@ Enter
 Wait
 Show
 Sleep 1s
-Type `git -C ../feature config submodule.vendor/lib.url \`
+Type `cd ../feature &&`
+Enter
+Type `  git config submodule.vendor/lib.url \`
 Enter
 Type `  https://git.example.com/lib-fork.git`
 Enter
 Wait
 Sleep 2s
-Type `git config submodule.vendor/lib.url`
+Type `cd ../monorepo && git config submodule.vendor/lib.url`
 Enter
 Wait
 Sleep 2s
