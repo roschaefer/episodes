@@ -42,6 +42,8 @@ ok   lib fetched
 ok   lib: pulled df79a48
 ```
 
+In den Graphen kommt mit dem Pull `e` im Monorepo dazu:
+
 ![Dieselben Graphen nach einem Pull: Der Pull-Commit e hält n fest, also U(H) = n; B bleibt bei a, und U(B) = k; R ist e Strich, ein Merge aus dem neu gebauten d Strich und n](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/after-pull.drawio.svg)
 
 `e` hält `n` als synchronisierten Commit fest. Aber sein Ordner enthält auch `b` und `d`, die noch nicht gepusht sind, also ist er keine Grenze: B bleibt bei `a`. Der Neubau von `e` ist ein Merge aus `d'` und `n`. Jetzt enthält R den Stand T: nichts mehr zu pullen, drei Commits zu pushen:

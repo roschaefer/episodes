@@ -42,6 +42,8 @@ ok   lib fetched
 ok   lib: pulled df79a48
 ```
 
+In the graphs, the pull adds `e` to the monorepo:
+
 ![The same graphs after a pull: the pull commit e records n, so U(H) = n; B stays at a, and U(B) = k; R is e prime, a merge of the rebuilt d prime and n](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/after-pull.drawio.svg)
 
 `e` records `n` as the synced commit. But its folder also has `b` and `d`, which aren't pushed yet, so it's no boundary: B stays at `a`. The rebuild of `e` is a merge of `d'` and `n`. Now R contains T: nothing left to pull, three commits to push:
