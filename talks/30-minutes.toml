@@ -54,5 +54,9 @@ episode = "19-nesting-splices"
 minutes = 3
 
 [[part]]
+episode = "29-a-tree-of-splices"
+minutes = 3
+
+[[part]]
 episode = "28-package-managers"
 minutes = 2
