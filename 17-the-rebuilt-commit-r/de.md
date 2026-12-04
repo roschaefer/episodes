@@ -31,7 +31,7 @@ $ git log --oneline "$(git splice rebuild vendor/pkg-a)"
 9bb866a pkg-a: seed
 ```
 
-## Die Historie im Worktree umschreiben
+## Die Historie in einem `git worktree` umschreiben
 
 Sagen wir, mein letzter Commit nennt ein internes Ticket, `INTERNAL-123`, das nicht upstream landen soll. Der Neubau hat das Layout des Upstreams, also checke ich ihn in einem eigenen Worktree ohne Branch aus und formuliere den Commit dort um. Die Dateien bleiben gleich:
 
@@ -46,7 +46,7 @@ $ cd ../monorepo
 
 Das ändert nur die neu gebaute Historie. Das Monorepo behält seine ursprünglichen Commits. Mit einem interaktiven Rebase könnte ich im Worktree auch noch nicht veröffentlichte Commits zusammenfassen, solange die Dateien am Ende gleich bleiben.
 
-## Den bearbeiteten Commit pushen
+## Den bearbeiteten Commit mit `--rebuilt-commit` pushen
 
 Zurück im Monorepo zeigt `git splice log` den Commit mit dem Ticket, den ein einfacher Push veröffentlichen würde. Stattdessen pushe ich den bearbeiteten Commit des Worktrees:
 

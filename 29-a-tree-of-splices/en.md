@@ -10,7 +10,18 @@ Nested splices form a tree: the monorepo at the root, and below each splice the 
 
 ## Push, bottom-up
 
-Three upstreams nest: `a` has `b` spliced in, and `b` has `c`. The monorepo changes `vendor/a/b/c/` in `m`:
+Three upstreams nest: `a` has `b` spliced in, and `b` has `c`. The docs scenario Three levels builds them, and these commands open it in a sandbox:
+
+![The tree: the monorepo at s; vendor/a/ at a1; in it, b/ at b1, with c/ at c1 in it](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/02-three-levels/tree.drawio.svg)
+
+```console untested
+# git-splice.roschaefer.de/docs/scenarios/nested-splices/nested-splices/three-levels
+git clone https://github.com/roschaefer/git-splice.git
+cd git-splice
+nix develop -c just sandbox 09-scenarios/05-nested-splices/01-nested-splices/02-three-levels
+```
+
+The monorepo changes `vendor/a/b/c/` in `m`:
 
 ![The tree: the monorepo at m; vendor/a/ at a1, then dashed m prime; b/ at b1, then the same; c/ at c1, then the same](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/02-three-levels/push-before.drawio.svg)
 
@@ -30,9 +41,16 @@ Every record names a commit its upstream already has. That's why push goes botto
 
 ## Pull, top-down
 
-Now the other way, in a wider tree. `a` has `b`, with `c` in it, and `d`:
+Now the other way, in a wider tree, a new sandbox from the docs scenario A recursive pull. `a` has `b`, with `c` in it, and `d`:
 
 ![The tree: the monorepo at s; vendor/a/ at a1; in it, b/ at b1, with c/ at c1 in it, and d/ at d1](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/step-0.drawio.svg)
+
+```console untested
+# git-splice.roschaefer.de/docs/scenarios/nested-splices/recursion/recursive-pull/step-by-step
+git clone https://github.com/roschaefer/git-splice.git
+cd git-splice
+nix develop -c just sandbox 09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/step-by-step
+```
 
 Every upstream moves on, and `a`'s splices in another repository at `e/`. A recursive pull starts at the top, with `vendor/a/`:
 

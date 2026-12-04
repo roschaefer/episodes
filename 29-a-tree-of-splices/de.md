@@ -10,7 +10,18 @@ Verschachtelte Splices bilden einen Baum: das Monorepo an der Wurzel, und unter 
 
 ## Push, von unten nach oben
 
-Drei Upstreams sind verschachtelt: `a` hat `b` eingespleißt, und `b` hat `c`. Das Monorepo ändert `vendor/a/b/c/` in `m`:
+Drei Upstreams sind verschachtelt: `a` hat `b` eingespleißt, und `b` hat `c`. Das Szenario Three levels der Dokumentation baut sie, und diese Befehle öffnen es in einer Sandbox:
+
+![Der Baum: das Monorepo bei s; vendor/a/ bei a1; darin b/ bei b1, darin c/ bei c1](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/02-three-levels/tree.drawio.svg)
+
+```console untested
+# git-splice.roschaefer.de/docs/scenarios/nested-splices/nested-splices/three-levels
+git clone https://github.com/roschaefer/git-splice.git
+cd git-splice
+nix develop -c just sandbox 09-scenarios/05-nested-splices/01-nested-splices/02-three-levels
+```
+
+Das Monorepo ändert `vendor/a/b/c/` in `m`:
 
 ![Der Baum: das Monorepo bei m; vendor/a/ bei a1, dann gestrichelt m Strich; b/ bei b1, dann ebenso; c/ bei c1, dann ebenso](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/02-three-levels/push-before.drawio.svg)
 
@@ -30,9 +41,16 @@ Jeder Eintrag nennt einen Commit, den sein Upstream schon hat. Deshalb geht push
 
 ## Pull, von oben nach unten
 
-Jetzt in die andere Richtung, in einem breiteren Baum. `a` hat `b`, darin `c`, und `d`:
+Jetzt in die andere Richtung, in einem breiteren Baum, in einer neuen Sandbox aus dem Szenario A recursive pull der Dokumentation. `a` hat `b`, darin `c`, und `d`:
 
 ![Der Baum: das Monorepo bei s; vendor/a/ bei a1; darin b/ bei b1, darin c/ bei c1, und d/ bei d1](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/step-0.drawio.svg)
+
+```console untested
+# git-splice.roschaefer.de/docs/scenarios/nested-splices/recursion/recursive-pull/step-by-step
+git clone https://github.com/roschaefer/git-splice.git
+cd git-splice
+nix develop -c just sandbox 09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/step-by-step
+```
 
 Jeder Upstream entwickelt sich weiter, und der von `a` spleißt ein weiteres Repository bei `e/` ein. Ein rekursiver Pull beginnt oben, mit `vendor/a/`:
 

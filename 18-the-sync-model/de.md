@@ -8,13 +8,22 @@ docs: ../git-splice/docs/03-concepts/02-sync-model.md
 
 Der Ordner eines Splices hat zwei Historien: die des Monorepos, wo er ein Ordner ist, und die seines Upstreams, wo er das ganze Repository ist. Um zu sagen, wo ein Splice steht, benennt git-splice ein paar Commits in beiden. Verfolgen wir sie durch einen Pull und einen Push.
 
-## Vor dem Pull
+## Das Kapitel Sync-Modell: vor dem Pull
 
 ![Monorepo-Commits a bis d, Upstream-Commits k bis n und die neu gebauten Commits b Strich und d Strich auf k: U(H) = U(B) = k](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull.drawio.svg)
 
 H ist `HEAD`. B ist die Grenze, die letzte Synchronisation, ab der der Neubau beginnt. U(H) ist der synchronisierte Commit, den `.splice` festhält, hier `k`. T ist der Upstream-Branch, wie wir ihn zuletzt geholt haben. Und R ist der Neubau: die Commits des Ordners seit B, als Upstream-Commits.
 
-## B, die Grenze
+Das Kapitel Sync-Modell der Dokumentation beginnt in diesem Zustand. Diese Befehle öffnen ihn in einer Sandbox, und jeder Befehl gibt dort aus, was ihr hier seht:
+
+```console untested
+# git-splice.roschaefer.de/docs/concepts/sync-model
+git clone https://github.com/roschaefer/git-splice.git
+cd git-splice
+nix develop -c just sandbox 03-concepts/02-sync-model
+```
+
+## `git splice boundary`
 
 `boundary` druckt B. Hier ist das `a`, der Klon, denn seitdem hat niemand gepullt:
 
@@ -26,7 +35,7 @@ $ git show -s --format=%s $B
 a
 ```
 
-## R, der Neubau
+## `git splice rebuild`
 
 `rebuild` druckt R, einen einzigen Commit: `d'`, den Neubau von `d`, mit dessen Nachricht:
 
@@ -38,7 +47,7 @@ $ git show -s --format=%s $R
 d
 ```
 
-## R und T
+## `git splice status`
 
 `status` vergleicht R und T und zählt, was beide seit `k` dazubringen: R zwei Commits, `b'` und `d'`, die ein Push senden würde, und T drei, `l`, `m` und `n`, die ein Pull holen würde:
 
@@ -50,6 +59,8 @@ On branch main
 
   ahead 2, behind 3  lib
 ```
+
+## `git splice log --graph`
 
 `log --graph` zeigt diese Commits, mit `k`, wo R und T sich treffen:
 
@@ -67,7 +78,7 @@ $ git splice log --graph lib
 o ae8b31f k  (Test <test@example.com>)
 ```
 
-## Nach dem Pull
+## `git splice pull`
 
 Ein Pull ist ein Drei-Wege-Merge: Die Basis ist, wo R und T sich treffen, ours ist der Ordner, theirs ist T. Das Ergebnis ist ein gewöhnlicher Commit, `e`, der in den Graphen im Monorepo dazukommt:
 
@@ -78,6 +89,8 @@ $ git splice pull -m e lib
 ok   lib fetched
 ok   lib: pulled df79a48
 ```
+
+## `git splice log`
 
 `e` hält `n` als synchronisierten Commit fest. Aber sein Ordner enthält auch `b` und `d`, die noch nicht gepusht sind, also ist er keine Grenze: B bleibt bei `a`. Der Neubau von `e` ist ein Merge aus `d'` und `n`. Jetzt enthält R den Stand T: nichts mehr zu pullen, drei Commits zu pushen:
 
@@ -91,7 +104,7 @@ $ git splice log lib
 < 9ec734f b  (Test <test@example.com>)
 ```
 
-## Nach dem Push
+## `git splice push`
 
 Ein Push sendet `b'`, `d'` und `e'`. Sie sind jetzt upstream, nicht mehr gestrichelt, und T zeigt auf `e'`:
 
@@ -101,6 +114,8 @@ Ein Push sendet `b'`, `d'` und `e'`. Sie sind jetzt upstream, nicht mehr gestric
 $ git splice push lib
 ok   lib: pushed 8430dba to main
 ```
+
+## `git splice pull --bump`
 
 Der Push schreibt nichts ins Monorepo, also hält `pull --bump` den gepushten Commit als synchronisierten Commit fest, in einem neuen Commit `f`. Danach zeigt alles auf `e'`:
 

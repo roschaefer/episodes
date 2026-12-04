@@ -31,7 +31,7 @@ $ git log --oneline "$(git splice rebuild vendor/pkg-a)"
 9bb866a pkg-a: seed
 ```
 
-## Rewrite the history in a worktree
+## Rewrite the history in a `git worktree`
 
 Say my latest commit names an internal ticket, `INTERNAL-123`, which shouldn't go upstream. The rebuild has the upstream's layout, so I check it out in a detached worktree and reword the commit there, leaving its files unchanged:
 
@@ -46,7 +46,7 @@ $ cd ../monorepo
 
 This changes only the rebuilt history. The monorepo keeps its original commits. I could also squash unpublished commits with an interactive rebase in this worktree, as long as the final files stay the same.
 
-## Push the edited commit
+## Push the edited commit with `--rebuilt-commit`
 
 Back in the monorepo, `git splice log` lists the commit with the ticket, which a plain push would publish. I push the worktree's edited commit instead:
 

@@ -359,6 +359,21 @@ def test_a_diagram_beside_code_fills_the_width_the_code_leaves_with_tops_aligned
     assert image.get_left()[0] == pytest.approx(CONTENT_LEFT)
 
 
+def test_a_sandbox_beside_a_diagram_shows_the_qr_code_of_its_page_instead_of_its_commands(tmp_path):
+    from PIL import Image
+    from episode import page_card
+
+    Image.new("RGB", (40, 30)).save(tmp_path / "rope.png")
+    sandbox = Block("code", "# git-splice.roschaefer.de/docs/concepts/sync-model\ngit clone https://github.com/roschaefer/git-splice.git\ncd git-splice\nnix develop -c just sandbox 03-concepts/02-sync-model")
+    slide = framed(Block("image", str(tmp_path / "rope.png"), beside=sandbox))
+    image, card = slide
+    assert card.width == pytest.approx(page_card(sandbox).width)
+    assert "".join(line.text for line in card[1]) == "git-splice.roschaefer.de/docs/concepts/sync-model"
+    assert card.width <= max(card[0].width, max(line.width for line in card[1])) + 1e-6
+    assert all(line.width <= card[0].width or "/" not in line.text[1:] for line in card[1])
+    assert image.get_top()[1] == pytest.approx(card.get_top()[1])
+
+
 def test_code_in_a_programming_language_is_named_above_its_box(tmp_path):
     episode = tmp_path / "en.md"
     episode.write_text('---\ntitle: "Splicing"\n---\n\nIn JavaScript:\n\n```js\nfiles.splice(1, 1)\n```\n\nIn a terminal:\n\n```console untested\n$ git status\n```\n')

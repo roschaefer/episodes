@@ -522,6 +522,23 @@ def heading(text: str, left: float | None = None) -> Mobject:
     return shown
 
 
+def page_card(block: Block) -> Mobject:
+    """A code block that leads to a page, shown beside a diagram: half the
+    width holds no command to copy, so its QR code and address lead there."""
+    qr = qr_code(shown_link(block)).scale_to_fit_height(3.2)
+    lines = [""]
+    for part in re.split(r"(?=/)", shown_address(block)):
+        if lines[-1] and address_line(lines[-1] + part).width > qr.width:
+            lines.append("")
+        lines[-1] += part
+    address = VGroup(*(address_line(line) for line in lines)).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
+    return VGroup(qr, address).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
+
+
+def address_line(text: str) -> Mobject:
+    return Text(text, color="#5d7189", font_size=20)
+
+
 def side_by_side(left: Block, right: Block) -> Mobject:
     """Two visuals in a row, tops aligned: code keeps its font size, and a
     diagram fills the width the code leaves. A recording of the code
@@ -530,7 +547,7 @@ def side_by_side(left: Block, right: Block) -> Mobject:
     if left.video:
         diagram = drawing(left)
         return Group(diagram.scale(min((FRAME_WIDTH - BESIDE_GAP) / 2 / diagram.width, content_height / diagram.height)))
-    parts = [drawing(left), drawing(right)]
+    parts = [drawing(left), page_card(right) if shown_link(right) else drawing(right)]
     fixed = sum(part.width for block, part in zip((left, right), parts) if block.kind in ("code", "commands"))
     images = [part for block, part in zip((left, right), parts) if block.kind == "image"]
     for part in images:
