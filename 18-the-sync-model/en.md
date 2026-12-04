@@ -28,23 +28,21 @@ a
 
 ## R, the rebuild
 
-`rebuild` prints R. Its log shows the rebuilt `b'` and `d'` on top of `k`, with the hashes a push would send:
+`rebuild` prints R, a single commit: `d'`, the rebuild of `d`, with its message:
 
-![Before the pull, with R and its history highlighted: d prime, b prime and k](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-rebuild.drawio.svg)
+![Before the pull, with R and the commit it points at, d prime, highlighted](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-rebuild.drawio.svg)
 
 ```console
 $ export R=$(git splice rebuild lib)
-$ git log --oneline $R
-d4da194 d
-9ec734f b
-ae8b31f k
+$ git show -s --format=%s $R
+d
 ```
 
 ## R and T
 
-`status` compares R and T:
+`status` compares R and T and counts what each adds since `k`: R two commits, `b'` and `d'`, which a push would send, and T three, `l`, `m` and `n`, which a pull would bring in:
 
-![Before the pull, with R at d prime and T at n highlighted](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-status.drawio.svg)
+![Before the pull, with the commits status counts highlighted: b prime, d prime, l, m and n](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-status.drawio.svg)
 
 ```console
 $ git splice status
@@ -53,9 +51,9 @@ On branch main
   ahead 2, behind 3  lib
 ```
 
-Both start at `k`. R adds `b'` and `d'`, which a push would send, and T adds `l`, `m` and `n`, which a pull would bring in. `log --graph` shows them:
+`log --graph` shows these commits, with `k`, where R and T meet:
 
-![Before the pull, with the commits log --graph lists highlighted: b prime, d prime, l, m, n and k](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-log-graph.drawio.svg)
+![Before the pull, with the commits log --graph lists highlighted: b prime, d prime, l, m, n and k, and R and T](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-log-graph.drawio.svg)
 
 ```console
 $ git splice log --graph lib
@@ -73,7 +71,7 @@ o ae8b31f k  (Test <test@example.com>)
 
 A pull is a three-way merge: the base is where R and T meet, ours is the folder, theirs is T. The result is one ordinary commit, `e`, which the graphs add to the monorepo:
 
-![The same graphs after a pull: the pull commit e records n, so U(H) = n; B stays at a, and U(B) = k; R is e prime, a merge of the rebuilt d prime and n](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/after-pull.drawio.svg)
+![The same graphs after a pull: the pull commit e records n, so U(H) = n; B stays at a, and U(B) = k; R is e prime, a merge of the rebuilt d prime and n. Highlighted are the new commits e and e prime, and the names that moved: H, R and U(H)](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/after-pull-pull.drawio.svg)
 
 ```console
 $ git splice pull -m e lib
@@ -82,6 +80,8 @@ ok   lib: pulled df79a48
 ```
 
 `e` records `n` as the synced commit. But its folder also has `b` and `d`, which aren't pushed yet, so it's no boundary: B stays at `a`. The rebuild of `e` is a merge of `d'` and `n`. Now R contains T: nothing left to pull, three commits to push:
+
+![After the pull, with the commits log shows highlighted: b prime, d prime and e prime](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/after-pull-log.drawio.svg)
 
 ```console
 $ git splice log lib
@@ -93,9 +93,9 @@ $ git splice log lib
 
 ## After the push
 
-A push sends R, and T points at `e'` afterwards:
+A push sends `b'`, `d'` and `e'`. They're upstream now, no longer dashed, and T points at `e'`:
 
-![After the push: e is H, U(H) = n, B is a, U(B) = k, and T and R point at e prime](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/01-pushed/pushed.drawio.svg)
+![After the push: e is H, U(H) = n, B is a, U(B) = k, and T and R point at e prime. Highlighted are the pushed commits b prime, d prime and e prime, no longer dashed, and T](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/01-pushed/pushed-push.drawio.svg)
 
 ```console
 $ git splice push lib
@@ -104,7 +104,7 @@ ok   lib: pushed 8430dba to main
 
 The push writes nothing to the monorepo, so `pull --bump` records the pushed commit as the synced commit, in a new commit `f`. Then everything points at `e'`:
 
-![After the push and the bump: the bump commit f is H and B, U(H) = U(B) = e prime, and T and R point at e prime too](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/01-pushed/pushed-and-bumped.drawio.svg)
+![After the push and the bump: the bump commit f is H and B, U(H) = U(B) = e prime, and T and R point at e prime too. Highlighted are f and the names that moved](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/01-pushed/pushed-and-bumped-bump.drawio.svg)
 
 ```console
 $ git splice pull --bump -m f lib

@@ -96,7 +96,8 @@ def test_both_languages_show_the_same_tested_examples_in_posts_and_slides(folder
     examples = {}
     for lang in ['de', 'en']:
         source = EPISODES / folder / f'{lang}.md'
-        examples[lang] = [block.example for block in parse(source) if block.example]
+        shown = [block.beside or block for block in parse(source)]
+        examples[lang] = [block.example for block in shown if block.example]
         text = post(source, 'episodes', 1, '/images', {})
         for example in examples[lang]:
             assert f'```console\n{example.body}\n```' in text

@@ -28,23 +28,21 @@ a
 
 ## R, der Neubau
 
-`rebuild` druckt R. Sein Log zeigt die neu gebauten `b'` und `d'` auf `k`, mit den Hashes, die ein Push senden würde:
+`rebuild` druckt R, einen einzigen Commit: `d'`, den Neubau von `d`, mit dessen Nachricht:
 
-![Vor dem Pull, mit R und seiner Historie hervorgehoben: d Strich, b Strich und k](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-rebuild.drawio.svg)
+![Vor dem Pull, mit R und dem Commit d Strich, auf den es zeigt, hervorgehoben](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-rebuild.drawio.svg)
 
 ```console
 $ export R=$(git splice rebuild lib)
-$ git log --oneline $R
-d4da194 d
-9ec734f b
-ae8b31f k
+$ git show -s --format=%s $R
+d
 ```
 
 ## R und T
 
-`status` vergleicht R und T:
+`status` vergleicht R und T und zählt, was beide seit `k` dazubringen: R zwei Commits, `b'` und `d'`, die ein Push senden würde, und T drei, `l`, `m` und `n`, die ein Pull holen würde:
 
-![Vor dem Pull, mit R bei d Strich und T bei n hervorgehoben](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-status.drawio.svg)
+![Vor dem Pull, mit den Commits hervorgehoben, die status zählt: b Strich, d Strich, l, m und n](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-status.drawio.svg)
 
 ```console
 $ git splice status
@@ -53,9 +51,9 @@ On branch main
   ahead 2, behind 3  lib
 ```
 
-Beide beginnen bei `k`. R bringt `b'` und `d'` dazu, die ein Push senden würde, und T bringt `l`, `m` und `n`, die ein Pull holen würde. `log --graph` zeigt sie:
+`log --graph` zeigt diese Commits, mit `k`, wo R und T sich treffen:
 
-![Vor dem Pull, mit den Commits hervorgehoben, die log --graph zeigt: b Strich, d Strich, l, m, n und k](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-log-graph.drawio.svg)
+![Vor dem Pull, mit den Commits hervorgehoben, die log --graph zeigt: b Strich, d Strich, l, m, n und k, und R und T](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-log-graph.drawio.svg)
 
 ```console
 $ git splice log --graph lib
@@ -73,7 +71,7 @@ o ae8b31f k  (Test <test@example.com>)
 
 Ein Pull ist ein Drei-Wege-Merge: Die Basis ist, wo R und T sich treffen, ours ist der Ordner, theirs ist T. Das Ergebnis ist ein gewöhnlicher Commit, `e`, der in den Graphen im Monorepo dazukommt:
 
-![Dieselben Graphen nach einem Pull: Der Pull-Commit e hält n fest, also U(H) = n; B bleibt bei a, und U(B) = k; R ist e Strich, ein Merge aus dem neu gebauten d Strich und n](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/after-pull.drawio.svg)
+![Dieselben Graphen nach einem Pull: Der Pull-Commit e hält n fest, also U(H) = n; B bleibt bei a, und U(B) = k; R ist e Strich, ein Merge aus dem neu gebauten d Strich und n. Hervorgehoben sind die neuen Commits e und e Strich und die Namen, die sich bewegt haben: H, R und U(H)](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/after-pull-pull.drawio.svg)
 
 ```console
 $ git splice pull -m e lib
@@ -82,6 +80,8 @@ ok   lib: pulled df79a48
 ```
 
 `e` hält `n` als synchronisierten Commit fest. Aber sein Ordner enthält auch `b` und `d`, die noch nicht gepusht sind, also ist er keine Grenze: B bleibt bei `a`. Der Neubau von `e` ist ein Merge aus `d'` und `n`. Jetzt enthält R den Stand T: nichts mehr zu pullen, drei Commits zu pushen:
+
+![Nach dem Pull, mit den Commits hervorgehoben, die log zeigt: b Strich, d Strich und e Strich](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/after-pull-log.drawio.svg)
 
 ```console
 $ git splice log lib
@@ -93,9 +93,9 @@ $ git splice log lib
 
 ## Nach dem Push
 
-Ein Push sendet R, und T zeigt danach auf `e'`:
+Ein Push sendet `b'`, `d'` und `e'`. Sie sind jetzt upstream, nicht mehr gestrichelt, und T zeigt auf `e'`:
 
-![Nach dem Push: e ist H, U(H) = n, B ist a, U(B) = k, und T und R zeigen auf e Strich](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/01-pushed/pushed.drawio.svg)
+![Nach dem Push: e ist H, U(H) = n, B ist a, U(B) = k, und T und R zeigen auf e Strich. Hervorgehoben sind die gepushten Commits b Strich, d Strich und e Strich, nicht mehr gestrichelt, und T](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/01-pushed/pushed-push.drawio.svg)
 
 ```console
 $ git splice push lib
@@ -104,7 +104,7 @@ ok   lib: pushed 8430dba to main
 
 Der Push schreibt nichts ins Monorepo, also hält `pull --bump` den gepushten Commit als synchronisierten Commit fest, in einem neuen Commit `f`. Danach zeigt alles auf `e'`:
 
-![Nach Push und Bump: Der Bump-Commit f ist H und B, U(H) = U(B) = e Strich, und auch T und R zeigen auf e Strich](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/01-pushed/pushed-and-bumped.drawio.svg)
+![Nach Push und Bump: Der Bump-Commit f ist H und B, U(H) = U(B) = e Strich, und auch T und R zeigen auf e Strich. Hervorgehoben sind f und die Namen, die sich bewegt haben](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/01-pushed/pushed-and-bumped-bump.drawio.svg)
 
 ```console
 $ git splice pull --bump -m f lib
