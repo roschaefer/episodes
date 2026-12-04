@@ -1,11 +1,12 @@
 # A 30-minute live presentation of splicing and git-splice, made of
-# episodes in the series' order. Minutes are budgets, at about 140
+# episodes, in the series' order where one builds on another. Minutes are budgets, at about 140
 # spoken words per minute plus time for diagrams and the demo.
 # An entry without `episode` supplies live-demo commands in `code`, one
 # per line; with `record`, a recording runs them in an empty folder, after
 # the commands in `setup`, which it doesn't show. An entry with `commands`
 # lists a program's commands beside the diagram in `image`: those named
-# after Git's framed, its own highlighted.
+# after Git's framed, its own highlighted. With `after`, a part's slide
+# follows the last slide before it that shows that diagram.
 
 author = "Robert Schäfer"
 
@@ -45,16 +46,13 @@ about = "the episodes behind this talk splice git-splice, which splices scrut: f
 minutes = 4
 
 [[part]]
-episode = "17-the-rebuilt-commit-r"
-minutes = 3
-
-[[part]]
 episode = "18-the-sync-model"
 minutes = 3
 
 [[part]]
 title = { de = "Die Kommandos im Sync-Modell", en = "The commands in the sync model" }
 image = "../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull.drawio.svg"
+after = "before-pull.drawio.svg"
 about = "status, log and diff compare R with T; fetch moves T, merge and pull move H, push moves T to R. rebuild prints R and boundary prints B: those two are new, the others are named after Git's"
 minutes = 2
 
@@ -62,6 +60,10 @@ minutes = 2
 program = "git splice"
 like_git = ["status", "log", "diff", "fetch", "merge", "pull", "push"]
 new = ["rebuild", "boundary"]
+
+[[part]]
+episode = "17-the-rebuilt-commit-r"
+minutes = 3
 
 [[part]]
 episode = "19-nesting-splices"

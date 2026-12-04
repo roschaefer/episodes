@@ -197,3 +197,31 @@ new = ["rebuild"]
     assert program.original_text == "git splice"
     assert git[0].get_fill_opacity() == 0 and new[0].get_fill_opacity() == 1
     assert len(git[1]) == 3 and len(new[1]) == 1
+
+
+def test_a_part_after_a_diagram_follows_the_episodes_slide_that_shows_it(tmp_path):
+    path = talk(tmp_path)
+    (tmp_path / "04-splicing" / "en.md").write_text(EPISODE.replace("```text", "![A model](model.png)\n\nOver the model.\n\n```text"))
+    Image.new("RGB", (40, 30), "white").save(tmp_path / "04-splicing" / "model.png")
+    path.write_text(path.read_text().replace('[[part]]\ntitle = { en = "Package managers"', '''[[part]]
+title = "The commands"
+image = "04-splicing/model.png"
+after = "model.png"
+
+[part.commands]
+program = "git splice"
+like_git = ["status"]
+new = ["rebuild"]
+
+[[part]]
+title = { en = "Package managers"'''))
+    assert [block.heading for block in talk_blocks(path, "en", tmp_path)] == [None, "Example", "The commands", None, "Package managers", None]
+
+
+def test_a_part_after_a_diagram_no_slide_shows_fails(tmp_path):
+    import pytest
+
+    path = talk(tmp_path)
+    path.write_text(path.read_text() + 'after = "missing.svg"\n')
+    with pytest.raises(ValueError, match="missing.svg"):
+        talk_blocks(path, "en", tmp_path)

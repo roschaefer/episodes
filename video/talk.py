@@ -50,6 +50,30 @@ def notes(part: dict) -> list[str]:
     return [part["about"]] if "about" in part else []
 
 
+def own_slide(part: dict, lang: str, talk: Path) -> Block:
+    """A part's slide that is no episode's: a live demo, or a diagram beside a program's commands."""
+    if "commands" in part:
+        listed = part["commands"]
+        content = "\n".join([listed["program"], *listed["like_git"], "", *listed["new"]])
+        return Block("image", str((talk.parent / part["image"]).resolve()), notes(part),
+                     heading=title(part, lang), beside=Block("commands", content))
+    block = Block("code", part["code"], notes(part), heading=title(part, lang))
+    if "record" in part:
+        block.video = record_live(part["record"], part["code"], part.get("setup", ""))
+    return block
+
+
+def slot(blocks: list[Block], part: dict) -> int:
+    """Where a part's own slide goes: at the end, or with `after`, right
+    after the last slide so far that shows that diagram."""
+    if "after" not in part:
+        return len(blocks)
+    shown = [number for number, block in enumerate(blocks) if block.kind == "image" and Path(block.content).name == part["after"]]
+    if not shown:
+        raise ValueError(f"No slide before this part shows {part['after']}")
+    return shown[-1] + 1
+
+
 def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]:
     """The talk's visuals, with notes, optional live-demo commands, and
     diagrams beside a program's commands."""
@@ -70,15 +94,9 @@ def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]
                     raise FileNotFoundError(video)
                 matches[0].video = video
             blocks += visuals
-        elif "commands" in part:
-            listed = part["commands"]
-            content = "\n".join([listed["program"], *listed["like_git"], "", *listed["new"]])
-            blocks.append(Block("image", str((talk.parent / part["image"]).resolve()), notes(part),
-                                heading=title(part, lang), beside=Block("commands", content)))
-        elif "code" in part:
-            blocks.append(Block("code", part["code"], notes(part), heading=title(part, lang)))
-            if "record" in part:
-                blocks[-1].video = record_live(part["record"], part["code"], part.get("setup", ""))
+        elif "commands" in part or "code" in part:
+            at = slot(blocks, part)
+            blocks[at:at] = [own_slide(part, lang, talk)]
     blocks.append(Block("docs", f"{plan['title'][lang]}\n{QUESTIONS[lang]}\n{DOCS_SITE}"))
     return blocks
 
