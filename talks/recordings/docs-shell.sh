@@ -11,6 +11,9 @@ recording_script="$recording_root/$2"
 TESTDIR="$(dirname "$recording_page")"
 TESTFILE="$(basename "$recording_page")"
 export TESTDIR TESTFILE
+# scrut runs without a terminal, so Git pages nothing; neither does the
+# recording, or a long output would wait in a pager.
+export GIT_PAGER=cat PAGER=cat
 recording_sandbox="$(mktemp -d)"
 trap 'rm -rf "$recording_sandbox"' EXIT
 cd "$recording_sandbox"

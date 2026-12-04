@@ -34,17 +34,15 @@ $ git splice log lib
 
 ## After the pull
 
-A pull is a three-way merge: the base is where R and T meet, ours is the folder, theirs is T. The result is one ordinary commit, `e`:
+A pull is a three-way merge: the base is where R and T meet, ours is the folder, theirs is T. The result is one ordinary commit, `e`, which the graphs add to the monorepo:
+
+![The same graphs after a pull: the pull commit e records n, so U(H) = n; B stays at a, and U(B) = k; R is e prime, a merge of the rebuilt d prime and n](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/after-pull.drawio.svg)
 
 ```console
 $ git splice pull -m e lib
 ok   lib fetched
 ok   lib: pulled df79a48
 ```
-
-In the graphs, the pull adds `e` to the monorepo:
-
-![The same graphs after a pull: the pull commit e records n, so U(H) = n; B stays at a, and U(B) = k; R is e prime, a merge of the rebuilt d prime and n](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/after-pull.drawio.svg)
 
 `e` records `n` as the synced commit. But its folder also has `b` and `d`, which aren't pushed yet, so it's no boundary: B stays at `a`. The rebuild of `e` is a merge of `d'` and `n`. Now R contains T: nothing left to pull, three commits to push:
 
@@ -58,7 +56,9 @@ $ git splice log lib
 
 ## After the push
 
-A push sends R. It writes nothing to the monorepo, so `pull --bump` records the pushed commit as the synced commit, in a new commit `f`:
+A push sends R. It writes nothing to the monorepo, so `pull --bump` records the pushed commit as the synced commit, in a new commit `f`. Then everything points at `e'`:
+
+![After the push and the bump: the bump commit f is H and B, U(H) = U(B) = e prime, and T and R point at e prime too](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/01-pushed/pushed-and-bumped.drawio.svg)
 
 ```console
 $ git splice push lib
@@ -72,6 +72,4 @@ On branch main
   up to date  lib
 ```
 
-![After the push and the bump: the bump commit f is H and B, U(H) = U(B) = e prime, and T and R point at e prime too](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/01-pushed/pushed-and-bumped.drawio.svg)
-
-`f`'s folder is exactly `e'`, so `f` is the new boundary. Everything points at `e'`, and the rebuild has nothing to add.
+`f`'s folder is exactly `e'`, so `f` is the new boundary, and the rebuild has nothing to add.

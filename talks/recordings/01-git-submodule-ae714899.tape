@@ -1,7 +1,7 @@
 Output talks/recordings/01-git-submodule-ae714899.mp4
 Set Shell bash
 Set FontFamily "DejaVu Sans Mono"
-Set FontSize 32
+Set FontSize 31
 Set LineHeight 1.25
 Set TypingSpeed 45ms
 Set CursorBlink false

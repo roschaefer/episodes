@@ -22,13 +22,14 @@ def slides(episode: Path, lang: str, quality: str = "h") -> Path:
 
 def stills(blocks: list[Block], name: str, quality: str = "h") -> list[Path]:
     """Each block as the video shows it, one image each. A recorded block
-    shows its heading and the recording's last frame in the content area."""
+    shows its heading and the recording's last frame where it plays: in
+    the content area, or beside its diagram."""
     images = []
     for number, block in enumerate(blocks, 1):
 
         class Slide(Scene):
             def construct(self) -> None:
-                if not block.video:
+                if not block.video or block.beside:
                     self.add(framed(block))
                 elif block.heading:
                     self.add(heading(block.heading, left=TEXT_LEFT))
@@ -55,16 +56,16 @@ def stills(blocks: list[Block], name: str, quality: str = "h") -> list[Path]:
                             "-update", "1", str(frame)], check=True)
             with Image.open(image) as slide, Image.open(frame) as last:
                 slide = slide.convert("RGB")
-                box = area(slide.size)
+                box = area(slide.size, bool(block.beside))
                 slide.paste(ImageOps.pad(last.convert("RGB"), box[2:], color="white"), box[:2])
                 slide.save(image)
         images.append(image)
     return images
 
 
-def area(size: tuple[int, int]) -> tuple[int, int, int, int]:
-    """The content area in pixels of an image of this size: left, top, width, height."""
-    left, top, width, height = content_area()
+def area(size: tuple[int, int], beside: bool = False) -> tuple[int, int, int, int]:
+    """Where a recording plays, in pixels of an image of this size: left, top, width, height."""
+    left, top, width, height = content_area(beside)
     return round(left * size[0]), round(top * size[1]), round(width * size[0]), round(height * size[1])
 
 

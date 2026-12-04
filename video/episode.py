@@ -21,7 +21,7 @@ from itertools import combinations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from manim import BLACK, BOLD, DOWN, LEFT, RIGHT, UP, WHITE, BackgroundRectangle, Code, FadeIn, FadeOut, Group, ImageMobject, Mobject, SVGMobject, SurroundingRectangle, Text, VGroup, config
+from manim import BLACK, DOWN, LEFT, RIGHT, UP, WHITE, Code, FadeIn, FadeOut, Group, ImageMobject, Mobject, RoundedRectangle, SVGMobject, Text, VGroup, config
 from manim_voiceover import VoiceoverScene
 import manim_voiceover.services.base as voiceover_base
 from manim_voiceover.services.base import SpeechService
@@ -64,12 +64,17 @@ CODE_INSET = 0.3
 TEXT_LEFT = CONTENT_LEFT + CODE_INSET
 
 
-def content_area() -> tuple[float, float, float, float]:
+def content_area(beside: bool = False) -> tuple[float, float, float, float]:
     """Where code and diagrams hang below a heading, as fractions of the
-    frame: left, top, width and height. Terminal recordings fill it."""
+    frame: left, top, width and height. Terminal recordings fill it, or,
+    beside a diagram, its right half."""
     width, height = config.frame_width, config.frame_height
-    return ((width - FRAME_WIDTH) / 2 / width, (height / 2 - CONTENT_TOP) / height,
-            FRAME_WIDTH / width, (CONTENT_TOP + FRAME_HEIGHT / 2) / height)
+    left, shown = CONTENT_LEFT, FRAME_WIDTH
+    if beside:
+        shown = (FRAME_WIDTH - BESIDE_GAP) / 2
+        left += shown + BESIDE_GAP
+    return ((left + width / 2) / width, (height / 2 - CONTENT_TOP) / height,
+            shown / width, (CONTENT_TOP + FRAME_HEIGHT / 2) / height)
 
 config.background_color = WHITE
 
@@ -375,7 +380,7 @@ def with_link(block: Block, mobject: Mobject) -> Mobject:
     corner.to_corner(DOWN + RIGHT, buff=0.6)
     top, bottom = config.frame_height / 2 - 0.3, corner.get_top()[1] + 0.3
     content = mobject[1] if block.heading else mobject
-    hangs = block.kind in ("code", "image")
+    hangs = block.kind in ("code", "image", "commands")
     if hangs:
         top = CONTENT_TOP
     if content.height > top - bottom:
@@ -432,31 +437,38 @@ def drawing(block: Block) -> Mobject:
     return VGroup(label, code).arrange(DOWN, buff=0.12, aligned_edge=RIGHT)
 
 
-# The commands of a command list: Git's own, framed, in two columns.
-COMMAND_FONT_SIZE = 34
+# A command list's names, in columns of up to COMMAND_ROWS.
+COMMAND_FONT_SIZE = 44
 COMMAND_ROWS = 4
+# The command list's two kinds of command: a box each, in matching styles.
+LIKE_GIT = {"fill": "#F3F5F8", "stroke": "#C9D1DB", "text": "#081421"}
+OWN = {"fill": "#dcecf6", "stroke": "#0a6b9c", "text": "#0a6b9c"}
 
 
 def commands(content: str) -> Mobject:
-    """A program's commands under its name: first those it names after
-    Git's, framed, then, after a blank line, its own, highlighted."""
-    like_git, own = (group.split("\n") for group in content.split("\n", 1)[1].split("\n\n"))
+    """A program's commands: first those it names after Git's, then,
+    after a blank line, its own, each kind in a box of its own colour.
+    Both boxes are as tall, and their rows line up."""
+    groups = [group.split("\n") for group in content.split("\n\n")]
+    rows = min(COMMAND_ROWS, max(len(group) for group in groups))
 
-    def names(group: list[str], **style) -> VGroup:
-        shown = VGroup(*(Text(f"{name}|", font="Monospace", font_size=COMMAND_FONT_SIZE, **style) for name in group))
+    def names(group: list[str], colour: str) -> VGroup:
+        shown = VGroup(*(Text(f"{name}|", font="Monospace", font_size=COMMAND_FONT_SIZE, color=colour) for name in group))
         # An invisible bar makes every name as tall, so the rows share their baselines.
         for name in shown:
             name[-1].set_opacity(0)
-        rows = min(COMMAND_ROWS, len(group))
-        return shown.arrange_in_grid(rows=rows, cols=-(-len(group) // rows), flow_order="dr", col_alignments="l" * -(-len(group) // rows), buff=(0.8, 0.3))
+        columns = -(-len(group) // rows)
+        return shown.arrange_in_grid(rows=min(rows, len(group)), cols=columns, flow_order="dr", col_alignments="l" * columns, buff=(0.8, 0.35))
 
-    git = names(like_git, color="#081421")
-    frame = SurroundingRectangle(git, color="#5d7189", stroke_width=2, buff=CODE_INSET, corner_radius=0.15)
-    new = names(own, color="#0a6b9c", weight=BOLD)
-    highlight = BackgroundRectangle(new, color="#dcecf6", fill_opacity=1, buff=CODE_INSET, corner_radius=0.15)
-    program = Text(content.split("\n", 1)[0], font="Monospace", font_size=COMMAND_FONT_SIZE, color="#5d7189")
-    groups = VGroup(VGroup(frame, git), VGroup(highlight, new)).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
-    return VGroup(program, groups).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
+    shown = [names(group, style["text"]) for group, style in zip(groups, (LIKE_GIT, OWN))]
+    height = max(group.height for group in shown) + 2 * CODE_INSET
+    boxes = VGroup()
+    for group, style in zip(shown, (LIKE_GIT, OWN)):
+        box = RoundedRectangle(corner_radius=0.15, width=group.width + 2 * CODE_INSET, height=height,
+                               fill_color=style["fill"], fill_opacity=1, stroke_color=style["stroke"], stroke_width=2)
+        box.align_to(group, UP + LEFT).shift(CODE_INSET * (UP + LEFT))
+        boxes.add(VGroup(box, group))
+    return boxes.arrange(RIGHT, buff=BESIDE_GAP, aligned_edge=UP)
 
 
 def still_to_show(shown_for: float) -> float:
@@ -512,9 +524,13 @@ def heading(text: str, left: float | None = None) -> Mobject:
 
 def side_by_side(left: Block, right: Block) -> Mobject:
     """Two visuals in a row, tops aligned: code keeps its font size, and a
-    diagram fills the width the code leaves."""
-    parts = [drawing(left), drawing(right)]
+    diagram fills the width the code leaves. A recording of the code
+    plays in the right half, so the diagram keeps to the left one."""
     content_height = CONTENT_TOP + FRAME_HEIGHT / 2
+    if left.video:
+        diagram = drawing(left)
+        return Group(diagram.scale(min((FRAME_WIDTH - BESIDE_GAP) / 2 / diagram.width, content_height / diagram.height)))
+    parts = [drawing(left), drawing(right)]
     fixed = sum(part.width for block, part in zip((left, right), parts) if block.kind in ("code", "commands"))
     images = [part for block, part in zip((left, right), parts) if block.kind == "image"]
     for part in images:
@@ -537,7 +553,7 @@ def framed(block: Block) -> Mobject:
         mobject = drawing(block)
     if block.kind == "image" and not block.beside:
         mobject.scale_to_fit_width(12)
-    hangs = block.kind in ("code", "image")
+    hangs = block.kind in ("code", "image", "commands")
     content_height = CONTENT_TOP + FRAME_HEIGHT / 2 if hangs else FRAME_HEIGHT
     if mobject.width > FRAME_WIDTH or mobject.height > content_height:
         if block.kind == "code" and drawing(Block("code", "\n".join(written(shown_code(block))))).width > FRAME_WIDTH:

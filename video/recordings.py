@@ -3,6 +3,7 @@
 import fcntl
 import hashlib
 import json
+import math
 import re
 import subprocess
 import sys
@@ -17,9 +18,10 @@ from post import EPISODES
 RECORDINGS = EPISODES / "talks" / "recordings"
 
 
-def size() -> tuple[int, int]:
-    """The content area of a full HD slide, in even pixels, as video encoders need."""
-    _, _, width, height = content_area()
+def size(beside: bool = False) -> tuple[int, int]:
+    """The content area of a full HD slide, or its half beside a diagram,
+    in even pixels, as video encoders need."""
+    _, _, width, height = content_area(beside)
     return 2 * round(960 * width), 2 * round(540 * height)
 
 
@@ -48,28 +50,34 @@ CHARACTER_WIDTH = 1233 / 2048
 LINE_HEIGHT = 1.25 * 2384 / 2048
 
 
-def font_size(body: str) -> int:
+def terminal_columns(width: int, font: int) -> int:
+    """The terminal's columns: its cells are whole pixels wide, and it
+    wraps a line one column before the width is full."""
+    return int(width // math.ceil(font * CHARACTER_WIDTH)) - 1
+
+
+def font_size(body: str, beside: bool = False) -> int:
     """The largest font size, up to the slides' code size, at which the
     example and the prompt after it fit the terminal. A line too long even
     at the smallest size wraps at any size."""
-    width, height = (side - 2 * padding() for side in size())
+    width, height = (side - 2 * padding() for side in size(beside))
     lines = body.split("\n") + ["$ "]
     for font in range(FONT_SIZE, SMALLEST_FONT_SIZE - 1, -1):
-        columns = int(width // (font * CHARACTER_WIDTH))
+        columns = terminal_columns(width, font)
         rows = int(height // (font * LINE_HEIGHT))
-        narrowest = int(width // (SMALLEST_FONT_SIZE * CHARACTER_WIDTH))
+        narrowest = terminal_columns(width, SMALLEST_FONT_SIZE)
         if all(len(line) <= columns for line in lines if len(line) <= narrowest) and \
                 sum(max(1, -(-len(line) // columns)) for line in lines) <= rows:
             return font
     return SMALLEST_FONT_SIZE
 
 
-def tape(name: str, body: str, shell: str, hidden: str = "") -> str:
+def tape(name: str, body: str, shell: str, hidden: str = "", beside: bool = False) -> str:
     """Types the commands of body in the shell's terminal, after the
-    hidden ones."""
+    hidden ones, filling the content area or its half beside a diagram."""
     settings = (RECORDINGS / "terminal.tape").read_text().rstrip()
-    settings = re.sub(r"^Set FontSize .*$", f"Set FontSize {font_size(body)}", settings, flags=re.MULTILINE)
-    width, height = size()
+    settings = re.sub(r"^Set FontSize .*$", f"Set FontSize {font_size(body, beside)}", settings, flags=re.MULTILINE)
+    width, height = size(beside)
     lines = [f"Output talks/recordings/{name}.mp4", settings, f"Set Width {width}", f"Set Height {height}", f"Set Padding {padding()}",
              "Hide", f"Type@1ms `bash talks/recordings/{shell}`", "Enter", "Wait"]
     if hidden:
@@ -93,9 +101,11 @@ def setup_scripts(example: Example) -> list[Path]:
     return scripts + helpers
 
 
-def recording(example: Example) -> Path:
+def recording(example: Example, beside: bool = False) -> Path:
     """A documentation example, run where its docs page runs it: in a
-    sandbox, after the page's commands before it."""
+    sandbox, after the page's commands before it. Beside a diagram, it
+    has half the width, and a name of its own."""
+    name = f"{example.name}-beside" if beside else example.name
     # Generated like the pending tape: the docs hold the commands.
     prepare = EPISODES / "media" / "recordings" / example.name / "prepare.sh"
     prepare.parent.mkdir(parents=True, exist_ok=True)
@@ -103,7 +113,7 @@ def recording(example: Example) -> Path:
     if not prepare.is_file() or prepare.read_text() != script:
         prepare.write_text(script)
     shell = f"docs-shell.sh {example.page} {prepare.relative_to(EPISODES)}"
-    return record(example.name, tape(example.name, example.body, shell), example.body,
+    return record(name, tape(name, example.body, shell, beside=beside), example.body,
                   [prepare, RECORDINGS / "docs-shell.sh", RECORDINGS / "terminal.fish", *setup_scripts(example)])
 
 

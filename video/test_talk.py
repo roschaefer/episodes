@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from post import GIT_SPLICE
 import json
 
@@ -148,7 +150,7 @@ def test_a_recording_replaces_only_the_matching_code_slide_and_is_bundled(tmp_pa
     assert slides[1]["image"] == "02.png"
     assert (index.parent / "02.mp4").read_bytes() == b"video"
     assert "video" not in slides[2]
-    assert data["area"] == list(content_area())
+    assert slides[1]["area"] == list(content_area())
 
 
 def test_a_recording_with_outdated_commands_fails_instead_of_showing_the_wrong_video(tmp_path):
@@ -173,55 +175,87 @@ def test_a_recorded_live_demo_plays_its_commands_on_the_slide(tmp_path, monkeypa
     assert blocks[2].video == tmp_path / "npm-demo.mp4"
 
 
-def test_a_diagram_beside_a_programs_commands_frames_those_named_after_gits(tmp_path):
-    from episode import framed
+
+def test_a_programs_commands_show_those_named_after_gits_and_its_own_in_matching_boxes(tmp_path):
+    from episode import LIKE_GIT, OWN, framed
 
     path = talk(tmp_path)
-    Image.new("RGB", (40, 30), "white").save(tmp_path / "model.png")
     path.write_text(path.read_text() + '''
 [[part]]
-title = "The commands"
-image = "model.png"
+title = "git splice <command>"
 about = "how they move the commits"
 
 [part.commands]
-program = "git splice"
-like_git = ["status", "log", "pull"]
+like_git = ["status", "log", "diff", "fetch", "pull"]
 new = ["rebuild"]
 ''')
     block = talk_blocks(path, "en", tmp_path)[3]
-    assert (block.kind, block.content, block.heading) == ("image", str(tmp_path / "model.png"), "The commands")
-    assert (block.beside.kind, block.beside.content) == ("commands", "git splice\nstatus\nlog\npull\n\nrebuild")
+    assert (block.kind, block.content, block.heading) == ("commands", "status\nlog\ndiff\nfetch\npull\n\nrebuild", "git splice <command>")
     assert block.narration == ["how they move the commits"]
-    _, (image, (program, (git, new))) = framed(block)
-    assert program.original_text == "git splice"
-    assert git[0].get_fill_opacity() == 0 and new[0].get_fill_opacity() == 1
-    assert len(git[1]) == 3 and len(new[1]) == 1
+    _, (git, own) = framed(block)
+    assert (git[0].get_fill_color().to_hex().lower(), own[0].get_fill_color().to_hex().lower()) == (LIKE_GIT["fill"].lower(), OWN["fill"].lower())
+    assert git[0].height == pytest.approx(own[0].height)
+    assert git[1][0].get_top()[1] == pytest.approx(own[1][0].get_top()[1])
+    assert len(git[1]) == 5 and len(own[1]) == 1
 
 
-def test_a_part_after_a_diagram_follows_the_episodes_slide_that_shows_it(tmp_path):
-    path = talk(tmp_path)
-    (tmp_path / "04-splicing" / "en.md").write_text(EPISODE.replace("```text", "![A model](model.png)\n\nOver the model.\n\n```text"))
-    Image.new("RGB", (40, 30), "white").save(tmp_path / "04-splicing" / "model.png")
-    path.write_text(path.read_text().replace('[[part]]\ntitle = { en = "Package managers"', '''[[part]]
-title = "The commands"
-image = "04-splicing/model.png"
-after = "model.png"
+SYNC = """---
+title: "Sync"
+---
 
-[part.commands]
-program = "git splice"
-like_git = ["status"]
-new = ["rebuild"]
+## Before
 
-[[part]]
-title = { en = "Package managers"'''))
-    assert [block.heading for block in talk_blocks(path, "en", tmp_path)] == [None, "Example", "The commands", None, "Package managers", None]
+![Before](before.png)
+
+The names.
+
+## Status
+
+What status says:
+
+```text
+git splice status
+```
+
+## After
+
+A pull:
+
+![After](after.png)
+
+```text
+git splice pull
+```
+
+Then:
+
+```text
+git splice log
+```
+"""
 
 
-def test_a_part_after_a_diagram_no_slide_shows_fails(tmp_path):
-    import pytest
+def test_an_episode_can_show_each_code_block_beside_the_diagram_before_it(tmp_path):
+    (tmp_path / "04-splicing").mkdir()
+    (tmp_path / "04-splicing" / "en.md").write_text(SYNC)
+    for name in ["before.png", "after.png"]:
+        Image.new("RGB", (40, 30), "white").save(tmp_path / "04-splicing" / name)
+    (tmp_path / "talk.toml").write_text('[title]\nen = "t"\n[[part]]\nepisode = "04-splicing"\ndiagram_beside_code = true\n')
+    slides = talk_blocks(tmp_path / "talk.toml", "en", tmp_path)[1:-1]
+    assert [(Path(slide.content).name, slide.beside.content, slide.heading) for slide in slides] == [
+        ("before.png", "git splice status", "Before"),
+        ("after.png", "git splice pull", "After"),
+        ("after.png", "git splice log", "After"),
+    ]
+    assert slides[0].narration == ["The names.", "What status says:"]
+    assert slides[2].narration == ["Then:"]
 
-    path = talk(tmp_path)
-    path.write_text(path.read_text() + 'after = "missing.svg"\n')
-    with pytest.raises(ValueError, match="missing.svg"):
-        talk_blocks(path, "en", tmp_path)
+
+def test_a_recording_beside_a_diagram_plays_in_the_right_half_of_the_content_area(tmp_path):
+    from episode import content_area
+
+    left, top, width, height = content_area()
+    right, right_top, half, right_height = content_area(beside=True)
+    assert (right_top, right_height) == (top, height)
+    assert right + half == pytest.approx(left + width)
+    assert half < width / 2 and right > left + width / 2

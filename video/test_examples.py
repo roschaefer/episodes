@@ -173,7 +173,7 @@ def test_the_type_is_the_slides_code_size_unless_the_example_needs_smaller_type(
     assert recordings.font_size('$ git status --short\n M app') == 38
     assert recordings.font_size('\n'.join(['$ git log'] + ['line'] * 9)) == 38
     assert recordings.font_size('\n'.join(['$ git log'] + ['line'] * 10)) < 38
-    assert recordings.font_size('$ ' + 'x' * 72) == 37
+    assert recordings.font_size('$ ' + 'x' * 72) == 36
     assert recordings.font_size('$ ' + 'x' * 200) == 38
 
 
@@ -201,3 +201,16 @@ def test_a_live_demo_runs_its_setup_hidden_before_the_commands_it_shows(tmp_path
     hidden, visible = content.split('Show\n', 1)
     assert 'Type@1ms `git clone -q x && cd x`' in hidden
     assert 'clone' not in visible and 'Type `git status --short`' in visible
+
+
+def test_a_recording_beside_a_diagram_has_half_the_width_and_a_name_of_its_own(tmp_path, monkeypatch):
+    directory = recorder(tmp_path, monkeypatch)
+    monkeypatch.setattr(recordings.subprocess, 'run', lambda *args, **kwargs: None)
+    example = Example('git-splice/docs/page.md', '$ git status --short', '')
+    with pytest.raises(RuntimeError):
+        recordings.recording(example, beside=True)
+    tape = (directory / f'{example.name}-beside.tape').read_text()
+    width, _ = recordings.size()
+    assert f'Set Width {recordings.size(beside=True)[0]}' in tape
+    assert recordings.size(beside=True)[0] < width / 2
+    assert recordings.font_size('$ ' + 'x' * 36, beside=True) < recordings.font_size('$ ' + 'x' * 36) == 38

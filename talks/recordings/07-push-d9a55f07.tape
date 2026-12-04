@@ -1,7 +1,7 @@
 Output talks/recordings/07-push-d9a55f07.mp4
 Set Shell bash
 Set FontFamily "DejaVu Sans Mono"
-Set FontSize 37
+Set FontSize 36
 Set LineHeight 1.25
 Set TypingSpeed 45ms
 Set CursorBlink false

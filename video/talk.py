@@ -50,41 +50,53 @@ def notes(part: dict) -> list[str]:
     return [part["about"]] if "about" in part else []
 
 
-def own_slide(part: dict, lang: str, talk: Path) -> Block:
-    """A part's slide that is no episode's: a live demo, or a diagram beside a program's commands."""
+def own_slide(part: dict, lang: str) -> Block:
+    """A part's slide that is no episode's: a live demo, or a program's commands."""
     if "commands" in part:
         listed = part["commands"]
-        content = "\n".join([listed["program"], *listed["like_git"], "", *listed["new"]])
-        return Block("image", str((talk.parent / part["image"]).resolve()), notes(part),
-                     heading=title(part, lang), beside=Block("commands", content))
+        return Block("commands", "\n".join([*listed["like_git"], "", *listed["new"]]), notes(part), heading=title(part, lang))
     block = Block("code", part["code"], notes(part), heading=title(part, lang))
     if "record" in part:
         block.video = record_live(part["record"], part["code"], part.get("setup", ""))
     return block
 
 
-def slot(blocks: list[Block], part: dict) -> int:
-    """Where a part's own slide goes: at the end, or with `after`, right
-    after the last slide so far that shows that diagram."""
-    if "after" not in part:
-        return len(blocks)
-    shown = [number for number, block in enumerate(blocks) if block.kind == "image" and Path(block.content).name == part["after"]]
-    if not shown:
-        raise ValueError(f"No slide before this part shows {part['after']}")
-    return shown[-1] + 1
+def diagram_beside_code(visuals: list[Block]) -> list[Block]:
+    """Each code block beside the diagram before it, which stays on the
+    left while the code after it changes on the right. A diagram's own
+    slide joins the code right after it."""
+    slides: list[Block] = []
+    diagram = None
+    for block in visuals:
+        if block.kind == "image":
+            diagram = block
+        if block.kind != "code" or diagram is None:
+            slides.append(block)
+            continue
+        if slides and slides[-1] is diagram and not diagram.beside:
+            slides.pop()
+            narration = diagram.narration + block.narration
+        else:
+            narration = block.narration
+        slides.append(replace(diagram, narration=narration, heading=diagram.heading or block.heading, beside=block))
+    return slides
 
 
 def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]:
     """The talk's visuals, with notes, optional live-demo commands, and
-    diagrams beside a program's commands."""
+    a program's commands."""
     plan = tomllib.loads(talk.read_text())
     blocks = [Block("title", plan["title"][lang], author=plan.get("author"))]
     for part in plan["part"]:
         if "episode" in part:
             visuals = live(parse(find_episode(part["episode"], episodes) / f"{lang}.md"))
+            if part.get("diagram_beside_code"):
+                visuals = diagram_beside_code(visuals)
             for block in visuals:
                 if block.example:
                     block.video = record_example(block.example)
+                elif block.beside and block.beside.example:
+                    block.video = record_example(block.beside.example, beside=True)
             for recording in part.get("recording", []):
                 matches = [block for block in visuals if block.kind == "code" and block.content == recording["code"].strip()]
                 if len(matches) != 1:
@@ -95,8 +107,7 @@ def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]
                 matches[0].video = video
             blocks += visuals
         elif "commands" in part or "code" in part:
-            at = slot(blocks, part)
-            blocks[at:at] = [own_slide(part, lang, talk)]
+            blocks.append(own_slide(part, lang))
     blocks.append(Block("docs", f"{plan['title'][lang]}\n{QUESTIONS[lang]}\n{DOCS_SITE}"))
     return blocks
 
@@ -120,9 +131,10 @@ def deck(blocks: list[Block], images: list[Path], out: Path, title: str, lang: s
             video_name = f"{number:02}{block.video.suffix}"
             shutil.copyfile(block.video, out / video_name)
             slide["video"] = video_name
+            slide["area"] = content_area(bool(block.beside))
         slides.append(slide)
     # Inside <script>, "</" could end the script early.
-    data = json.dumps({"title": title, "area": content_area(), "slides": slides}, ensure_ascii=False).replace("</", "<\\/")
+    data = json.dumps({"title": title, "slides": slides}, ensure_ascii=False).replace("</", "<\\/")
     page = TEMPLATE.read_text().replace("__LANG__", lang).replace("__TITLE__", html.escape(title)).replace("__DECK__", data)
     (out / "index.html").write_text(page)
     return out / "index.html"

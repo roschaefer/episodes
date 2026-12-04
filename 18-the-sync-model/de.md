@@ -34,17 +34,15 @@ $ git splice log lib
 
 ## Nach dem Pull
 
-Ein Pull ist ein Drei-Wege-Merge: Die Basis ist, wo R und T sich treffen, ours ist der Ordner, theirs ist T. Das Ergebnis ist ein gewöhnlicher Commit, `e`:
+Ein Pull ist ein Drei-Wege-Merge: Die Basis ist, wo R und T sich treffen, ours ist der Ordner, theirs ist T. Das Ergebnis ist ein gewöhnlicher Commit, `e`, der in den Graphen im Monorepo dazukommt:
+
+![Dieselben Graphen nach einem Pull: Der Pull-Commit e hält n fest, also U(H) = n; B bleibt bei a, und U(B) = k; R ist e Strich, ein Merge aus dem neu gebauten d Strich und n](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/after-pull.drawio.svg)
 
 ```console
 $ git splice pull -m e lib
 ok   lib fetched
 ok   lib: pulled df79a48
 ```
-
-In den Graphen kommt mit dem Pull `e` im Monorepo dazu:
-
-![Dieselben Graphen nach einem Pull: Der Pull-Commit e hält n fest, also U(H) = n; B bleibt bei a, und U(B) = k; R ist e Strich, ein Merge aus dem neu gebauten d Strich und n](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/after-pull.drawio.svg)
 
 `e` hält `n` als synchronisierten Commit fest. Aber sein Ordner enthält auch `b` und `d`, die noch nicht gepusht sind, also ist er keine Grenze: B bleibt bei `a`. Der Neubau von `e` ist ein Merge aus `d'` und `n`. Jetzt enthält R den Stand T: nichts mehr zu pullen, drei Commits zu pushen:
 
@@ -58,7 +56,9 @@ $ git splice log lib
 
 ## Nach dem Push
 
-Ein Push sendet R. Er schreibt nichts ins Monorepo, also hält `pull --bump` den gepushten Commit als synchronisierten Commit fest, in einem neuen Commit `f`:
+Ein Push sendet R. Er schreibt nichts ins Monorepo, also hält `pull --bump` den gepushten Commit als synchronisierten Commit fest, in einem neuen Commit `f`. Danach zeigt alles auf `e'`:
+
+![Nach Push und Bump: Der Bump-Commit f ist H und B, U(H) = U(B) = e Strich, und auch T und R zeigen auf e Strich](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/01-pushed/pushed-and-bumped.drawio.svg)
 
 ```console
 $ git splice push lib
@@ -72,6 +72,4 @@ On branch main
   up to date  lib
 ```
 
-![Nach Push und Bump: Der Bump-Commit f ist H und B, U(H) = U(B) = e Strich, und auch T und R zeigen auf e Strich](../git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/01-after-pull/01-pushed/pushed-and-bumped.drawio.svg)
-
-Der Ordner von `f` ist genau `e'`, also ist `f` die neue Grenze. Alles zeigt auf `e'`, und der Neubau hat nichts hinzuzufügen.
+Der Ordner von `f` ist genau `e'`, also ist `f` die neue Grenze, und der Neubau hat nichts hinzuzufügen.
