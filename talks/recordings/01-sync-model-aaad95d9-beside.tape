@@ -1,4 +1,4 @@
-Output talks/recordings/02-sync-model-582eb0d7-beside.mp4
+Output talks/recordings/01-sync-model-aaad95d9-beside.mp4
 Set Shell bash
 Set FontFamily "DejaVu Sans Mono"
 Set FontSize 31
@@ -12,7 +12,7 @@ Set Width 844
 Set Height 696
 Set Padding 40
 Hide
-Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/03-concepts/02-sync-model.md media/recordings/02-sync-model-582eb0d7/prepare.sh`
+Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model/README.md media/recordings/01-sync-model-aaad95d9/prepare.sh`
 Enter
 Wait
 Type@1ms `clear`
@@ -20,11 +20,11 @@ Enter
 Wait
 Show
 Sleep 1s
-Type `git splice status`
+Type `export B=$(git splice boundary lib)`
 Enter
 Wait
 Sleep 2s
-Type `git splice log lib`
+Type `git show -s --format=%s $B`
 Enter
 Wait
 Sleep 2s

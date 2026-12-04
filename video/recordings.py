@@ -45,6 +45,9 @@ def type_commands(body: str, *, hidden: bool = False) -> list[str]:
 # The terminal's font, DejaVu Sans Mono, in 2048ths of its size.
 FONT_SIZE = 38
 SMALLEST_FONT_SIZE = 30
+# Half as wide, the terminal beside a diagram fits few columns: its type may
+# shrink further, so a log line still fits on one row.
+SMALLEST_FONT_SIZE_BESIDE = 26
 CHARACTER_WIDTH = 1233 / 2048
 # terminal.tape's line height times the font's ascent and descent.
 LINE_HEIGHT = 1.25 * 2384 / 2048
@@ -61,15 +64,17 @@ def font_size(body: str, beside: bool = False) -> int:
     example and the prompt after it fit the terminal. A line too long even
     at the smallest size wraps at any size."""
     width, height = (side - 2 * padding() for side in size(beside))
-    lines = body.split("\n") + ["$ "]
-    for font in range(FONT_SIZE, SMALLEST_FONT_SIZE - 1, -1):
+    # A typed line needs a column more, for the cursor after it.
+    lines = [line + " " if line.startswith("$ ") else line for line in body.split("\n")] + ["$ "]
+    smallest = SMALLEST_FONT_SIZE_BESIDE if beside else SMALLEST_FONT_SIZE
+    narrowest = terminal_columns(width, smallest)
+    for font in range(FONT_SIZE, smallest - 1, -1):
         columns = terminal_columns(width, font)
         rows = int(height // (font * LINE_HEIGHT))
-        narrowest = terminal_columns(width, SMALLEST_FONT_SIZE)
         if all(len(line) <= columns for line in lines if len(line) <= narrowest) and \
                 sum(max(1, -(-len(line) // columns)) for line in lines) <= rows:
             return font
-    return SMALLEST_FONT_SIZE
+    return smallest
 
 
 def tape(name: str, body: str, shell: str, hidden: str = "", beside: bool = False) -> str:

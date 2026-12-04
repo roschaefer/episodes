@@ -232,13 +232,29 @@ Then:
 ```text
 git splice log
 ```
+
+A push:
+
+![Pushed](pushed.png)
+
+```text
+git splice push
+```
+
+Then a bump:
+
+![Bumped](bumped.png)
+
+```text
+git splice pull --bump
+```
 """
 
 
-def test_an_episode_can_show_each_code_block_beside_the_diagram_before_it(tmp_path):
+def test_an_episode_can_show_each_code_block_beside_the_diagram_before_it_under_its_sections_heading(tmp_path):
     (tmp_path / "04-splicing").mkdir()
     (tmp_path / "04-splicing" / "en.md").write_text(SYNC)
-    for name in ["before.png", "after.png"]:
+    for name in ["before.png", "after.png", "pushed.png", "bumped.png"]:
         Image.new("RGB", (40, 30), "white").save(tmp_path / "04-splicing" / name)
     (tmp_path / "talk.toml").write_text('[title]\nen = "t"\n[[part]]\nepisode = "04-splicing"\ndiagram_beside_code = true\n')
     slides = talk_blocks(tmp_path / "talk.toml", "en", tmp_path)[1:-1]
@@ -246,6 +262,8 @@ def test_an_episode_can_show_each_code_block_beside_the_diagram_before_it(tmp_pa
         ("before.png", "git splice status", "Before"),
         ("after.png", "git splice pull", "After"),
         ("after.png", "git splice log", "After"),
+        ("pushed.png", "git splice push", "After"),
+        ("bumped.png", "git splice pull --bump", "After"),
     ]
     assert slides[0].narration == ["The names.", "What status says:"]
     assert slides[2].narration == ["Then:"]

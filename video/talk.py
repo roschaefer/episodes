@@ -63,13 +63,16 @@ def own_slide(part: dict, lang: str) -> Block:
 
 def diagram_beside_code(visuals: list[Block]) -> list[Block]:
     """Each code block beside the diagram before it, which stays on the
-    left while the code after it changes on the right. A diagram's own
-    slide joins the code right after it."""
+    left while the code after it changes on the right, under the heading of
+    the section it's in. A diagram's own slide joins the code right after
+    it."""
     slides: list[Block] = []
     diagram = None
+    section = None
     for block in visuals:
         if block.kind == "image":
-            diagram = block
+            section = block.heading or section
+            diagram = block = replace(block, heading=section)
         if block.kind != "code" or diagram is None:
             slides.append(block)
             continue
@@ -78,7 +81,8 @@ def diagram_beside_code(visuals: list[Block]) -> list[Block]:
             narration = diagram.narration + block.narration
         else:
             narration = block.narration
-        slides.append(replace(diagram, narration=narration, heading=diagram.heading or block.heading, beside=block))
+        section = diagram.heading or block.heading or section
+        slides.append(replace(diagram, narration=narration, heading=section, beside=block))
     return slides
 
 

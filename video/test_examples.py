@@ -214,3 +214,18 @@ def test_a_recording_beside_a_diagram_has_half_the_width_and_a_name_of_its_own(t
     assert f'Set Width {recordings.size(beside=True)[0]}' in tape
     assert recordings.size(beside=True)[0] < width / 2
     assert recordings.font_size('$ ' + 'x' * 36, beside=True) < recordings.font_size('$ ' + 'x' * 36) == 38
+
+
+def test_a_typed_line_keeps_a_column_free_for_the_cursor():
+    command = '$ export B=$(git splice boundary lib)'
+    font = recordings.font_size(command, beside=True)
+    width = recordings.size(beside=True)[0] - 2 * recordings.padding()
+    assert recordings.terminal_columns(width, font) > len(command)
+
+
+def test_a_log_line_beside_a_diagram_shrinks_the_type_below_the_full_widths_smallest_size_to_fit():
+    line = '| > df79a48 (T) n  (Test <test@example.com>)'
+    font = recordings.font_size(f'$ git splice log --graph lib\n{line}', beside=True)
+    width = recordings.size(beside=True)[0] - 2 * recordings.padding()
+    assert font < recordings.SMALLEST_FONT_SIZE
+    assert recordings.terminal_columns(width, font) >= len(line)
