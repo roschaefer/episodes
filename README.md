@@ -162,8 +162,9 @@ at 13.33 by 7.5 inches, the size of a widescreen slide. Slide numbers are
 rendered into each image, so they also appear in PDFs and the HTML viewer.
 
 A talk, `talks/<talk>.toml`, has an optional author and a list of parts,
-each an episode or a live demo with commands in `code` and a localized
-`title`, with its minutes. Parts without visual content add no slide. `just talk <talk> <lang>` writes
+each an episode, a live demo with commands in `code`, or a diagram in
+`image` beside a program's `commands`, the ones named after Git's framed
+and its own highlighted; the last two have a localized `title`. Each part has its minutes. Parts without visual content add no slide. `just talk <talk> <lang>` writes
 `media/talks/<talk>-<lang>.pdf`: a cover with the talk's title, each
 episode's slides, and one closing slide for questions. In a room, an
 episode's title cards and standalone headings are folded into the next

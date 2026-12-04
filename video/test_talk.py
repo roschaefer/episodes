@@ -171,3 +171,29 @@ def test_a_recorded_live_demo_plays_its_commands_on_the_slide(tmp_path, monkeypa
     blocks = talk_blocks(path, "en", tmp_path)
     assert calls == [("npm-demo", "npm install", "")]
     assert blocks[2].video == tmp_path / "npm-demo.mp4"
+
+
+def test_a_diagram_beside_a_programs_commands_frames_those_named_after_gits(tmp_path):
+    from episode import framed
+
+    path = talk(tmp_path)
+    Image.new("RGB", (40, 30), "white").save(tmp_path / "model.png")
+    path.write_text(path.read_text() + '''
+[[part]]
+title = "The commands"
+image = "model.png"
+about = "how they move the commits"
+
+[part.commands]
+program = "git splice"
+like_git = ["status", "log", "pull"]
+new = ["rebuild"]
+''')
+    block = talk_blocks(path, "en", tmp_path)[3]
+    assert (block.kind, block.content, block.heading) == ("image", str(tmp_path / "model.png"), "The commands")
+    assert (block.beside.kind, block.beside.content) == ("commands", "git splice\nstatus\nlog\npull\n\nrebuild")
+    assert block.narration == ["how they move the commits"]
+    _, (image, (program, (git, new))) = framed(block)
+    assert program.original_text == "git splice"
+    assert git[0].get_fill_opacity() == 0 and new[0].get_fill_opacity() == 1
+    assert len(git[1]) == 3 and len(new[1]) == 1

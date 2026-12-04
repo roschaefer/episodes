@@ -21,7 +21,7 @@ from itertools import combinations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from manim import BLACK, DOWN, LEFT, RIGHT, UP, WHITE, Code, FadeIn, FadeOut, Group, ImageMobject, Mobject, SVGMobject, Text, VGroup, config
+from manim import BLACK, BOLD, DOWN, LEFT, RIGHT, UP, WHITE, BackgroundRectangle, Code, FadeIn, FadeOut, Group, ImageMobject, Mobject, SVGMobject, SurroundingRectangle, Text, VGroup, config
 from manim_voiceover import VoiceoverScene
 import manim_voiceover.services.base as voiceover_base
 from manim_voiceover.services.base import SpeechService
@@ -76,7 +76,7 @@ config.background_color = WHITE
 
 @dataclass
 class Block:
-    kind: str  # "title", "heading", "image", "code", "docs" or "question"
+    kind: str  # "title", "heading", "image", "code", "commands", "docs" or "question"
     content: str
     narration: list[str] = field(default_factory=list)
     # The heading shown above a diagram or code block, see with_headings.
@@ -414,6 +414,8 @@ def drawing(block: Block) -> Mobject:
         return ImageMobject(block.content)
     if block.kind == "image":
         return SVGMobject(plain_svg(Path(block.content)))
+    if block.kind == "commands":
+        return commands(block.content)
     named = LANGUAGE_NAMES.get(block.language)
     code = Code(
         code_string=shown_code(block),
@@ -428,6 +430,33 @@ def drawing(block: Block) -> Mobject:
         return code
     label = Text(named, color="#5d7189", font_size=18)
     return VGroup(label, code).arrange(DOWN, buff=0.12, aligned_edge=RIGHT)
+
+
+# The commands of a command list: Git's own, framed, in two columns.
+COMMAND_FONT_SIZE = 34
+COMMAND_ROWS = 4
+
+
+def commands(content: str) -> Mobject:
+    """A program's commands under its name: first those it names after
+    Git's, framed, then, after a blank line, its own, highlighted."""
+    like_git, own = (group.split("\n") for group in content.split("\n", 1)[1].split("\n\n"))
+
+    def names(group: list[str], **style) -> VGroup:
+        shown = VGroup(*(Text(f"{name}|", font="Monospace", font_size=COMMAND_FONT_SIZE, **style) for name in group))
+        # An invisible bar makes every name as tall, so the rows share their baselines.
+        for name in shown:
+            name[-1].set_opacity(0)
+        rows = min(COMMAND_ROWS, len(group))
+        return shown.arrange_in_grid(rows=rows, cols=-(-len(group) // rows), flow_order="dr", col_alignments="l" * -(-len(group) // rows), buff=(0.8, 0.3))
+
+    git = names(like_git, color="#081421")
+    frame = SurroundingRectangle(git, color="#5d7189", stroke_width=2, buff=CODE_INSET, corner_radius=0.15)
+    new = names(own, color="#0a6b9c", weight=BOLD)
+    highlight = BackgroundRectangle(new, color="#dcecf6", fill_opacity=1, buff=CODE_INSET, corner_radius=0.15)
+    program = Text(content.split("\n", 1)[0], font="Monospace", font_size=COMMAND_FONT_SIZE, color="#5d7189")
+    groups = VGroup(VGroup(frame, git), VGroup(highlight, new)).arrange(DOWN, buff=0.4, aligned_edge=LEFT)
+    return VGroup(program, groups).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
 
 
 def still_to_show(shown_for: float) -> float:
@@ -486,7 +515,7 @@ def side_by_side(left: Block, right: Block) -> Mobject:
     diagram fills the width the code leaves."""
     parts = [drawing(left), drawing(right)]
     content_height = CONTENT_TOP + FRAME_HEIGHT / 2
-    fixed = sum(part.width for block, part in zip((left, right), parts) if block.kind == "code")
+    fixed = sum(part.width for block, part in zip((left, right), parts) if block.kind in ("code", "commands"))
     images = [part for block, part in zip((left, right), parts) if block.kind == "image"]
     for part in images:
         part.scale(min((FRAME_WIDTH - BESIDE_GAP - fixed) / len(images) / part.width, content_height / part.height))

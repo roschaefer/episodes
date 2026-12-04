@@ -42,8 +42,17 @@ def live(blocks: list[Block]) -> list[Block]:
     return visuals
 
 
+def title(part: dict, lang: str) -> str:
+    return part["title"][lang] if isinstance(part["title"], dict) else part["title"]
+
+
+def notes(part: dict) -> list[str]:
+    return [part["about"]] if "about" in part else []
+
+
 def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]:
-    """The talk's visuals, with notes and optional live-demo commands."""
+    """The talk's visuals, with notes, optional live-demo commands, and
+    diagrams beside a program's commands."""
     plan = tomllib.loads(talk.read_text())
     blocks = [Block("title", plan["title"][lang], author=plan.get("author"))]
     for part in plan["part"]:
@@ -61,11 +70,13 @@ def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]
                     raise FileNotFoundError(video)
                 matches[0].video = video
             blocks += visuals
+        elif "commands" in part:
+            listed = part["commands"]
+            content = "\n".join([listed["program"], *listed["like_git"], "", *listed["new"]])
+            blocks.append(Block("image", str((talk.parent / part["image"]).resolve()), notes(part),
+                                heading=title(part, lang), beside=Block("commands", content)))
         elif "code" in part:
-            title = part["title"]
-            if isinstance(title, dict):
-                title = title[lang]
-            blocks.append(Block("code", part["code"], [part["about"]] if "about" in part else [], heading=title))
+            blocks.append(Block("code", part["code"], notes(part), heading=title(part, lang)))
             if "record" in part:
                 blocks[-1].video = record_live(part["record"], part["code"], part.get("setup", ""))
     blocks.append(Block("docs", f"{plan['title'][lang]}\n{QUESTIONS[lang]}\n{DOCS_SITE}"))
