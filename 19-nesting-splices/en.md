@@ -27,11 +27,13 @@ nix develop -c just sandbox 09-scenarios/05-nested-splices/01-nested-splices
 
 ## One change, two splices
 
-A change in `vendor/a/b/` is a change in `vendor/a/` too. As a tree, with the monorepo at the root, the monorepo's commit `n` sits on top of each splice's synced commit, as the copy `n'`, dashed: no upstream has it yet. So both are ahead:
+The monorepo's commit `n` changes a file in `vendor/a/b/`. That's a change in `vendor/a/` too, so both splices are ahead. As a tree, each row is a splice: first its synced commit, the one the splice above records, and where it has commits of its own, after `…`, its R. The root is the monorepo's `HEAD`. Here both splices' R is `n'`, the copy of `n`, dashed: no upstream has it yet:
 
 ![The tree: the monorepo at n; vendor/a/ at l, then dashed n prime; b/ at m, then the same](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/nested-changed.drawio.svg)
 
 ```console
+$ echo "b local" >>vendor/a/b/file.txt &&
+>   git commit -q -a -m "n: b local"
 $ git splice status
 On branch main
 
@@ -45,26 +47,30 @@ A push sends R, the folder's commits rebuilt as upstream commits. The rebuild of
 
 In `a`'s repository, `b/` is a splice again, ahead of `m` by that change. Rebuilt there, it gives exactly the R of `vendor/a/b/`, down to the commit ids, since the same state always gives the same R. So every rebuild contains the rebuilds of the splices below it.
 
-## Bottom-up and top-down
+## `--exec`: stopping the recursion
 
-That decides the order. `push` goes bottom-up: before `a`'s repository gets R of `vendor/a/`, `b`'s repository must have the R inside it. Otherwise `a` would record changes in `b/` that `b` doesn't have. A hook that stops the push once `b`'s upstream has its copy shows the order: `b/`'s `n'` is solid, and `vendor/a/`'s is still dashed:
+`push` walks the splices one after another. `--exec` runs a command at each step, and `GIT_SPLICE_EVENT` says which step it is. If the command fails, git-splice stops, and what it did so far stays. This one stops after the first push: `b/`'s `n'` is solid, and `vendor/a/`'s is still dashed:
 
 ![The tree: the monorepo at n; vendor/a/ at l, then dashed n prime; b/ at m, then n prime, solid](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/nested-pushed-b.drawio.svg)
 
 ```console
 $ git splice push vendor/a/b vendor/a --exec 'test "$GIT_SPLICE_EVENT" != after-push'
-ok   vendor/a/b: pushed 701ab17 to main
+ok   vendor/a/b: pushed 8ba29ca to main
 !!   --exec stopped push at after-push of vendor/a/b, what it did so far stays -- re-run push to go on
 ```
 
-Run again, `a`'s upstream gets its copy too:
+## `git splice push`: bottom-up
+
+`b/` came first, on purpose. That every rebuild contains the ones below decides the order: before `a`'s repository gets R of `vendor/a/`, `b`'s repository must have the R inside it. Otherwise `a` would record changes in `b/` that `b` doesn't have. Run again, `a`'s upstream gets its copy too:
 
 ![The tree: the monorepo at n; vendor/a/ at l, then n prime, solid; b/ at m, then the same](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/nested-pushed.drawio.svg)
 
 ```console
 $ git splice push vendor/a/b vendor/a
 ok   vendor/a/b: nothing to push
-ok   vendor/a: pushed f3a4007 to main
+ok   vendor/a: pushed 7d86ca5 to main
 ```
+
+## `git splice pull`: top-down
 
 `pull` goes the other way, top-down: pulling `a` can bring a new `b/.splice`, which moves the synced commit of the splice below. git-splice sorts the splices itself, whichever order I name them in.

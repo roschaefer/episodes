@@ -1,7 +1,7 @@
-Output talks/recordings/01-nested-splices-06e4e5a6-beside.mp4
+Output talks/recordings/01-nested-splices-cb2dc5b1-beside.mp4
 Set Shell bash
 Set FontFamily "DejaVu Sans Mono"
-Set FontSize 38
+Set FontSize 31
 Set LineHeight 1.25
 Set TypingSpeed 45ms
 Set CursorBlink false
@@ -12,7 +12,7 @@ Set Width 844
 Set Height 696
 Set Padding 40
 Hide
-Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/README.md media/recordings/01-nested-splices-06e4e5a6/prepare.sh`
+Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/README.md media/recordings/01-nested-splices-cb2dc5b1/prepare.sh`
 Enter
 Wait
 Type@1ms `clear`
@@ -20,7 +20,7 @@ Enter
 Wait
 Show
 Sleep 1s
-Type `git splice status`
+Type `git splice push vendor/a/b vendor/a`
 Enter
 Wait
 Sleep 2s

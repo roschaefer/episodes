@@ -355,6 +355,11 @@ def written(code: str) -> list[str]:
     return mine
 
 
+# A QR code to scan from the audience, the same size on every slide but
+# the closing card's.
+QR_SIZE = 2.0
+
+
 def qr_code(link: str) -> Mobject:
     """The link as a QR code, so a viewer can open what they see."""
     out = EPISODES / "media" / "qr" / f"{hashlib.sha256(link.encode()).hexdigest()[:8]}.svg"
@@ -375,7 +380,7 @@ def with_link(block: Block, mobject: Mobject) -> Mobject:
         return card.scale_to_fit_width(FRAME_WIDTH) if card.width > FRAME_WIDTH else card
     corner = VGroup(
         Text(shown_address(block), color="#5d7189", font_size=18),
-        qr_code(link).scale_to_fit_height(1.4),
+        qr_code(link).scale_to_fit_height(QR_SIZE),
     ).arrange(RIGHT, buff=0.3, aligned_edge=DOWN)
     corner.to_corner(DOWN + RIGHT, buff=0.6)
     top, bottom = config.frame_height / 2 - 0.3, corner.get_top()[1] + 0.3
@@ -525,7 +530,7 @@ def heading(text: str, left: float | None = None) -> Mobject:
 def page_card(block: Block) -> Mobject:
     """A code block that leads to a page, shown beside a diagram: half the
     width holds no command to copy, so its QR code and address lead there."""
-    qr = qr_code(shown_link(block)).scale_to_fit_height(3.2)
+    qr = qr_code(shown_link(block)).scale_to_fit_height(QR_SIZE)
     lines = [""]
     for part in re.split(r"(?=/)", shown_address(block)):
         if lines[-1] and address_line(lines[-1] + part).width > qr.width:

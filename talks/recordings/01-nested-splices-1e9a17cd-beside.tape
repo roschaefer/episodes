@@ -1,4 +1,4 @@
-Output talks/recordings/01-nested-splices-a1aa29d0-beside.mp4
+Output talks/recordings/01-nested-splices-1e9a17cd-beside.mp4
 Set Shell bash
 Set FontFamily "DejaVu Sans Mono"
 Set FontSize 31
@@ -12,7 +12,7 @@ Set Width 844
 Set Height 696
 Set Padding 40
 Hide
-Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/README.md media/recordings/01-nested-splices-a1aa29d0/prepare.sh`
+Type@1ms `bash talks/recordings/docs-shell.sh git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/README.md media/recordings/01-nested-splices-1e9a17cd/prepare.sh`
 Enter
 Wait
 Type@1ms `clear`

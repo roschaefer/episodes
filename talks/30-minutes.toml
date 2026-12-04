@@ -6,7 +6,7 @@
 # the commands in `setup`, which it doesn't show. An entry with `commands`
 # lists git-splice's commands: those named after Git's, and its own.
 # An episode with `diagram_beside_code` shows each code block beside the
-# diagram before it.
+# diagram before it, and every slide under its section's heading.
 
 author = "Robert Schäfer"
 
@@ -65,10 +65,12 @@ minutes = 3
 
 [[part]]
 episode = "19-nesting-splices"
+diagram_beside_code = true
 minutes = 3
 
 [[part]]
 episode = "29-a-tree-of-splices"
+diagram_beside_code = true
 minutes = 3
 
 [[part]]

@@ -6,9 +6,9 @@ question: "Would you rather get one commit per splice from a recursive pull, or 
 docs: ../git-splice/docs/03-concepts/04-nesting.md
 ---
 
-Nested splices form a tree: the monorepo at the root, and below each splice the splices inside it. Each node shows the commit that the one around it records, its synced commit. Let's watch git-splice walk that tree, once up and once down.
+Nested splices form a tree: the monorepo at the root, and below each splice the splices inside it. Each node shows the commit that the one around it records, its synced commit. Where a splice has commits of its own, its R follows after `…`. Let's watch git-splice walk that tree, once up and once down.
 
-## Push, bottom-up
+## `git splice push`: bottom-up
 
 Three upstreams nest: `a` has `b` spliced in, and `b` has `c`. The docs scenario Three levels builds them, and these commands open it in a sandbox:
 
@@ -39,7 +39,7 @@ And last, `a`'s upstream:
 
 Every record names a commit its upstream already has. That's why push goes bottom-up.
 
-## Pull, top-down
+## `git splice pull`: top-down
 
 Now the other way, in a wider tree, a new sandbox from the docs scenario A recursive pull. `a` has `b`, with `c` in it, and `d`:
 

@@ -374,6 +374,19 @@ def test_a_sandbox_beside_a_diagram_shows_the_qr_code_of_its_page_instead_of_its
     assert image.get_top()[1] == pytest.approx(card.get_top()[1])
 
 
+def test_qr_codes_beside_a_diagram_and_in_a_code_slides_corner_have_the_same_size(tmp_path):
+    from PIL import Image
+    from episode import QR_SIZE
+
+    Image.new("RGB", (40, 30)).save(tmp_path / "rope.png")
+    address = "# git-splice.roschaefer.de/docs/scenarios/nested-splices/recursion/recursive-pull/step-by-step"
+    sandbox = Block("code", f"{address}\nnix develop -c just sandbox x")
+    _, card = framed(Block("image", str(tmp_path / "rope.png"), beside=sandbox))
+    _, corner = framed(Block("code", f"{address}\ngit status"))
+    assert card[0].height == pytest.approx(QR_SIZE)
+    assert corner[1].height == pytest.approx(QR_SIZE)
+
+
 def test_code_in_a_programming_language_is_named_above_its_box(tmp_path):
     episode = tmp_path / "en.md"
     episode.write_text('---\ntitle: "Splicing"\n---\n\nIn JavaScript:\n\n```js\nfiles.splice(1, 1)\n```\n\nIn a terminal:\n\n```console untested\n$ git status\n```\n')

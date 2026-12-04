@@ -1,14 +1,14 @@
 ---
 title: "Ein Baum aus Splices"
-description: "Verschachtelte Splices bilden einen Baum. push geht ihn von unten nach oben durch, damit jeder Eintrag einen Commit nennt, den sein Upstream hat, und ein rekursiver Pull von oben nach unten, ein Splice nach dem anderen, und macht aus allem einen Commit."
+description: "Verschachtelte Splices bilden einen Baum. push geht ihn bottom-up durch, damit jeder Eintrag einen Commit nennt, den sein Upstream hat, und ein rekursiver Pull top-down, ein Splice nach dem anderen, und macht aus allem einen Commit."
 topics: [git]
 question: "Hättet ihr von einem rekursiven Pull lieber einen Commit pro Splice oder einen für den ganzen Baum?"
 docs: ../git-splice/docs/03-concepts/04-nesting.md
 ---
 
-Verschachtelte Splices bilden einen Baum: das Monorepo an der Wurzel, und unter jedem Splice die Splices darin. Jeder Knoten zeigt den Commit, den der Splice darüber festhält, seinen synchronisierten Commit. Schauen wir zu, wie git-splice diesen Baum durchgeht, einmal hinauf und einmal hinunter.
+Verschachtelte Splices bilden einen Baum: das Monorepo an der Wurzel, und unter jedem Splice die Splices darin. Jeder Knoten zeigt den Commit, den der Splice darüber festhält, seinen synchronisierten Commit. Wo ein Splice eigene Commits hat, folgt nach `…` sein R. Schauen wir zu, wie git-splice diesen Baum durchgeht, einmal hinauf und einmal hinunter.
 
-## Push, von unten nach oben
+## `git splice push`: bottom-up
 
 Drei Upstreams sind verschachtelt: `a` hat `b` eingespleißt, und `b` hat `c`. Das Szenario Three levels der Dokumentation baut sie, und diese Befehle öffnen es in einer Sandbox:
 
@@ -37,9 +37,9 @@ Und zuletzt der Upstream von `a`:
 
 ![Der Baum: das Monorepo bei m; vendor/a/ bei a1, dann m Strich, durchgezogen; b/ bei b1, dann ebenso; c/ bei c1, dann ebenso](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/02-three-levels/push-pushed.drawio.svg)
 
-Jeder Eintrag nennt einen Commit, den sein Upstream schon hat. Deshalb geht push von unten nach oben.
+Jeder Eintrag nennt einen Commit, den sein Upstream schon hat. Deshalb geht push bottom-up.
 
-## Pull, von oben nach unten
+## `git splice pull`: top-down
 
 Jetzt in die andere Richtung, in einem breiteren Baum, in einer neuen Sandbox aus dem Szenario A recursive pull der Dokumentation. `a` hat `b`, darin `c`, und `d`:
 
