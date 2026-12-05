@@ -287,11 +287,10 @@ an optional `setup`, which the recording types hidden. Its output isn't
 tested and may change; the recording keeps the output from when the
 commands last changed.
 
-HTML bundles each video for offline use. Press **D** (for demo; Reveal.js
-binds K to navigation) or click the play button or the video to play or
-pause the current slide's video. It has no playback controls or timeline;
-the play button shows until it plays and again when paused. Playback
-starts manually and pauses when leaving the slide. PDF slides and overview
+HTML bundles each video for offline use. A slide's video plays from the
+start as soon as the slide shows, and pauses when leaving it. Press **D**
+(for demo; Reveal.js binds K to navigation) or click the video to pause
+or resume it. It has no playback controls or timeline. PDF slides and overview
 thumbnails show its final frame below the heading. Notes and numbering remain available.
 The idea and original Subtree recording came from the `vhs-tapes` branch,
 commit `6a2315c1`.
@@ -302,7 +301,7 @@ typed into as the tape would type, keeps what it prints as text with
 timestamps in `talks/recordings/<name>.cast`. The web deck plays a cast
 with asciinema-player as text, sharp at any size, from the page itself,
 which may not fetch a file when opened as one, at the size VHS would
-record it, with D or the play button as for a video. The PDF draws the
+record it, and starts and pauses as a video does. The PDF draws the
 cast's last screen as text, too. The player is bundled from the npm
 `asciinema-player` 3.19.0 release (Apache-2.0): `dist/bundle/asciinema-player.min.js`,
 `dist/bundle/asciinema-player.css` and `LICENSE` in `video/vendor/asciinema-player`;
