@@ -6,12 +6,19 @@
 <title>__TITLE__</title>
 <link rel="stylesheet" href="reveal.js/dist/reset.css">
 <link rel="stylesheet" href="reveal.js/dist/reveal.css">
+<link rel="stylesheet" href="asciinema-player/asciinema-player.css">
 <style>
   body { background: #fff; }
   .reveal { font: 24px/1.4 system-ui, sans-serif; color: #081421; }
   .reveal .slides > section { padding: 0; height: 100%; }
   .reveal .slides img { display: block; width: 100%; height: 100%; object-fit: contain; }
   .reveal .slides video { position: absolute; object-fit: contain; background: #fff; cursor: pointer; }
+  @font-face { font-family: "DejaVu Sans Mono"; src: url("asciinema-player/DejaVuSansMono.ttf"); }
+  .reveal .slides .cast { position: absolute; box-sizing: border-box; background: #fff; cursor: pointer; }
+  .reveal .slides .cast .ap-wrapper { justify-content: flex-start; align-items: flex-start; }
+  .reveal .slides .cast .ap-player { --term-color-background: #fff; border-radius: 0; }
+  /* My own play button starts it, as for a video. */
+  .reveal .slides .cast .ap-overlay-start, .reveal .slides .cast .ap-overlay-loading { display: none; }
   .play { position: absolute; transform: translate(-50%, -50%); width: 96px; height: 96px;
     padding: 0; border: 0; border-radius: 50%; background: #0a6b9c; cursor: pointer; }
   .play svg { display: block; width: 100%; height: 100%; }
@@ -46,8 +53,10 @@
 </dialog>
 <script src="reveal.js/dist/reveal.js"></script>
 <script src="reveal.js/dist/plugin/notes.js"></script>
+<script src="asciinema-player/asciinema-player.min.js"></script>
 <script>
 const DECK = __DECK__;
+const SLIDE_WIDTH = 1280;
 const slides = document.querySelector(".slides");
 for (const [index, slide] of DECK.slides.entries()) {
   const section = document.createElement("section");
@@ -60,42 +69,81 @@ for (const [index, slide] of DECK.slides.entries()) {
   notes.replaceChildren(...slide.notes.map((paragraph) =>
     Object.assign(document.createElement("p"), { textContent: paragraph })));
   section.append(image);
-  if (slide.video) {
+  if (slide.video || slide.cast) {
     // The recording plays in the content area, below the still's heading,
     // or in its right half, beside a diagram.
     // No controls or timeline: a play button reminds me to start it, until it ends.
-    const video = Object.assign(document.createElement("video"), {
-      src: slide.video, muted: true, playsInline: true, preload: "auto",
-    });
     const [left, top, width, height] = slide.area.map((fraction) => `${fraction * 100}%`);
-    Object.assign(video.style, { left, top, width, height });
-    video.setAttribute("aria-label", image.alt);
     const play = Object.assign(document.createElement("button"), { type: "button", className: "play" });
-    play.setAttribute("aria-label", "Play video (D)");
+    play.setAttribute("aria-label", "Play recording (D)");
     play.innerHTML = '<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M38 28v40l32-20z" fill="#fff"/></svg>';
     Object.assign(play.style, {
       left: `${(slide.area[0] + slide.area[2] / 2) * 100}%`,
       top: `${(slide.area[1] + slide.area[3] / 2) * 100}%`,
     });
-    const update = () => { play.hidden = !video.paused || video.ended; };
-    for (const event of ["play", "pause", "ended"]) video.addEventListener(event, update);
-    video.onclick = play.onclick = () => toggle(video);
-    section.append(video, play);
+    const media = slide.cast ? castRecording(slide, section) : videoRecording(slide, section);
+    Object.assign(media.element.style, { left, top, width, height });
+    media.element.setAttribute("aria-label", image.alt);
+    media.onchange = () => { play.hidden = media.playing; };
+    media.element.onclick = play.onclick = () => media.toggle();
+    section.media = media;
+    section.append(play);
   }
   section.append(notes);
   slides.append(section);
 }
-function toggle(video) {
-  if (video.paused) {
-    if (video.ended) video.currentTime = 0;
-    video.play().catch(() => {});
-  } else {
-    video.pause();
-  }
+// A video, played muted, from the start again once it ended.
+function videoRecording(slide, section) {
+  const video = Object.assign(document.createElement("video"), {
+    src: slide.video, muted: true, playsInline: true, preload: "auto",
+  });
+  section.append(video);
+  const media = {
+    element: video,
+    get playing() { return !video.paused && !video.ended; },
+    toggle() {
+      if (video.paused) {
+        if (video.ended) video.currentTime = 0;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    },
+    pause() { video.pause(); },
+  };
+  for (const event of ["play", "pause", "ended"]) video.addEventListener(event, () => media.onchange?.());
+  return media;
 }
-Reveal.on("slidechanged", (event) => {
-  event.previousSlide?.querySelectorAll("video").forEach((video) => video.pause());
-});
+// An asciinema cast: the terminal's text, played in real time, sharp at any size.
+function castRecording(slide, section) {
+  const element = Object.assign(document.createElement("div"), { className: "cast" });
+  element.style.padding = `${slide.padding * 100}%`;
+  section.append(element);
+  const player = AsciinemaPlayer.create(slide.cast, element, {
+    // Sized in the slide's own pixels, as VHS sizes it: the player's fit
+    // would measure its box after Reveal.js scaled the slide, and scale again.
+    fit: false, controls: false, preload: true, cursorMode: "steady", poster: "npt:0.5",
+    terminalFontSize: `${slide.font_size * SLIDE_WIDTH}px`,
+    terminalFontFamily: '"DejaVu Sans Mono", monospace', terminalLineHeight: slide.line_height,
+  });
+  let playing = false, ended = false;
+  const media = {
+    element,
+    get playing() { return playing; },
+    toggle() {
+      if (playing) player.pause();
+      else if (ended) player.seek(0).then(() => player.play());
+      else player.play();
+    },
+    pause() { if (playing) player.pause(); },
+  };
+  player.addEventListener("play", () => { playing = true; ended = false; media.onchange?.(); });
+  player.addEventListener("playing", () => { playing = true; media.onchange?.(); });
+  player.addEventListener("pause", () => { playing = false; media.onchange?.(); });
+  player.addEventListener("ended", () => { playing = false; ended = true; media.onchange?.(); });
+  return media;
+}
+Reveal.on("slidechanged", (event) => event.previousSlide?.media?.pause());
 const overview = document.querySelector("#overview");
 const previews = document.querySelector("#previews");
 const previewSize = document.querySelector("#preview-size");
@@ -144,8 +192,8 @@ Reveal.on("overviewshown", () => {
 });
 Reveal.on("overviewhidden", () => { if (overview.open) overview.close(); });
 Reveal.initialize({
-  width: 1280,
-  height: 720,
+  width: SLIDE_WIDTH,
+  height: SLIDE_WIDTH * 9 / 16,
   margin: 0,
   hash: true,
   slideNumber: false,
@@ -155,10 +203,9 @@ Reveal.initialize({
   plugins: [RevealNotes],
 }).then(() => {
   // D for demo: Reveal.js already binds K, like H, J and L, to navigation.
-  Reveal.addKeyBinding({ keyCode: 68, key: "D", description: "Play/pause slide video" }, () => {
+  Reveal.addKeyBinding({ keyCode: 68, key: "D", description: "Play/pause slide recording" }, () => {
     if (overview.open || Reveal.isPaused()) return;
-    const video = Reveal.getCurrentSlide()?.querySelector("video");
-    if (video) toggle(video);
+    Reveal.getCurrentSlide()?.media?.toggle();
   });
 });
 </script>

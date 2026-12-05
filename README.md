@@ -296,6 +296,17 @@ thumbnails show its final frame below the heading. Notes and numbering remain av
 The idea and original Subtree recording came from the `vhs-tapes` branch,
 commit `6a2315c1`.
 
+An episode part with `terminal = "asciinema"` records its examples as
+asciinema casts instead (`video/casts.py`): a shell in a pseudo-terminal,
+typed into as the tape would type, keeps what it prints as text with
+timestamps in `talks/recordings/<name>.cast`. The web deck plays a cast
+with asciinema-player as text, sharp at any size, at the size VHS would
+record it, with D or the play button as for a video. The PDF draws the
+cast's last screen as text, too. The player is bundled from the npm
+`asciinema-player` 3.19.0 release (Apache-2.0): `dist/bundle/asciinema-player.min.js`,
+`dist/bundle/asciinema-player.css` and `LICENSE` in `video/vendor/asciinema-player`;
+the deck bundles DejaVu Sans Mono beside it.
+
 An independently recorded video can still be attached in a talk plan with
 `[[part.recording]]`, `code` matching exactly one episode code block, and
 `video` pointing to a file relative to the plan.

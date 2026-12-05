@@ -10,6 +10,7 @@ what I say over it. See ../README.md.
 import html
 import json
 import shutil
+import subprocess
 import sys
 import tomllib
 from dataclasses import replace
@@ -17,7 +18,7 @@ from pathlib import Path
 
 from episode import EPISODES, Block, content_area, find_episode, parse
 from post import DOCS_SITE
-from recordings import live_recording as record_live, recording as record_example
+from recordings import LINE_HEIGHT, live_recording as record_live, padding, recording as record_example
 
 QUESTIONS = {"en": "Questions?", "de": "Fragen?"}
 
@@ -96,11 +97,14 @@ def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]
             visuals = live(parse(find_episode(part["episode"], episodes) / f"{lang}.md"))
             if part.get("diagram_beside_code"):
                 visuals = diagram_beside_code(visuals)
+            record = record_example
+            if part.get("terminal") == "asciinema":
+                from casts import cast as record
             for block in visuals:
                 if block.example:
-                    block.video = record_example(block.example)
+                    block.video = record(block.example)
                 elif block.beside and block.beside.example:
-                    block.video = record_example(block.beside.example, beside=True)
+                    block.video = record(block.beside.example, beside=True)
             for recording in part.get("recording", []):
                 matches = [block for block in visuals if block.kind == "code" and block.content == recording["code"].strip()]
                 if len(matches) != 1:
@@ -118,6 +122,7 @@ def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]
 
 TEMPLATE = Path(__file__).with_name("talk.html")
 REVEAL = Path(__file__).with_name("vendor") / "reveal.js"
+PLAYER = Path(__file__).with_name("vendor") / "asciinema-player"
 
 
 def deck(blocks: list[Block], images: list[Path], out: Path, title: str, lang: str) -> Path:
@@ -126,6 +131,9 @@ def deck(blocks: list[Block], images: list[Path], out: Path, title: str, lang: s
         shutil.rmtree(out)
     out.mkdir(parents=True)
     shutil.copytree(REVEAL, out / "reveal.js")
+    shutil.copytree(PLAYER, out / "asciinema-player")
+    font = subprocess.run(["fc-match", "-f", "%{file}", "DejaVu Sans Mono"], capture_output=True, text=True, check=True).stdout
+    shutil.copyfile(font, out / "asciinema-player" / "DejaVuSansMono.ttf")
     slides = []
     for number, (block, image) in enumerate(zip(blocks, images, strict=True), 1):
         name = f"{number:02}{image.suffix}"
@@ -134,8 +142,12 @@ def deck(blocks: list[Block], images: list[Path], out: Path, title: str, lang: s
         if block.video:
             video_name = f"{number:02}{block.video.suffix}"
             shutil.copyfile(block.video, out / video_name)
-            slide["video"] = video_name
+            slide["cast" if block.video.suffix == ".cast" else "video"] = video_name
             slide["area"] = content_area(bool(block.beside))
+            if block.video.suffix == ".cast":
+                slide["padding"] = padding() / 1920
+                slide["line_height"] = LINE_HEIGHT
+                slide["font_size"] = json.loads(block.video.read_text().split("\n", 1)[0])["font_size"] / 1920
         slides.append(slide)
     # Inside <script>, "</" could end the script early.
     data = json.dumps({"title": title, "slides": slides}, ensure_ascii=False).replace("</", "<\\/")

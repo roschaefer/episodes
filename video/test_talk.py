@@ -99,7 +99,7 @@ def test_notes_cannot_end_the_decks_script_early(tmp_path):
     image.write_bytes(b"png")
     index = deck([Block("title", "x", ["a </script> in the notes"])], [image], tmp_path / "deck", "a <b> title", "en")
     page = index.read_text()
-    assert page.count("</script>") == 3
+    assert page.count("</script>") == 4
     assert "<title>a &lt;b&gt; title</title>" in page
     assert deck_data(index)["slides"][0]["notes"] == ["a </script> in the notes"]
 
@@ -277,3 +277,21 @@ def test_a_recording_beside_a_diagram_plays_in_the_right_half_of_the_content_are
     assert (right_top, right_height) == (top, height)
     assert right + half == pytest.approx(left + width)
     assert half < width / 2 and right > left + width / 2
+
+
+def test_a_cast_plays_in_the_deck_at_the_size_vhs_would_record_it(tmp_path):
+    path = talk(tmp_path)
+    cast = tmp_path / "example.cast"
+    cast.write_text('{"version": 2, "width": 46, "height": 16, "font_size": 26}\n[0.01, "o", "$ "]\n')
+    path.write_text(path.read_text().replace('minutes = 2',
+        'minutes = 2\n[[part.recording]]\ncode = "git splice"\nvideo = "example.cast"', 1))
+    blocks = talk_blocks(path, "en", tmp_path)
+    images = [tmp_path / f"still-{i}.svg" for i in range(len(blocks))]
+    for image in images:
+        image.write_text("<svg/>")
+    index = deck(blocks, images, tmp_path / "deck", "git-splice", "en")
+    slide = deck_data(index)["slides"][1]
+    assert (slide["cast"], slide["image"]) == ("02.cast", "02.svg")
+    assert slide["font_size"] == 26 / 1920
+    for asset in ["asciinema-player.min.js", "asciinema-player.css", "LICENSE", "DejaVuSansMono.ttf"]:
+        assert (index.parent / "asciinema-player" / asset).is_file()

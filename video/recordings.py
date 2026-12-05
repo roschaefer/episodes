@@ -107,11 +107,10 @@ def setup_scripts(example: Example) -> list[Path]:
     return scripts + helpers
 
 
-def recording(example: Example, beside: bool = False) -> Path:
-    """A documentation example, run where its docs page runs it: in a
-    sandbox, after the page's commands before it. Beside a diagram, it
-    has half the width, and a name of its own."""
-    name = f"{example.name}-beside" if beside else example.name
+def docs_shell(example: Example) -> tuple[str, list[Path]]:
+    """The shell an example runs in, where its docs page runs it: in a
+    sandbox, after the page's commands before it; and the files it
+    depends on."""
     # Generated like the pending tape: the docs hold the commands.
     prepare = EPISODES / "media" / "recordings" / example.name / "prepare.sh"
     prepare.parent.mkdir(parents=True, exist_ok=True)
@@ -119,8 +118,15 @@ def recording(example: Example, beside: bool = False) -> Path:
     if not prepare.is_file() or prepare.read_text() != script:
         prepare.write_text(script)
     shell = f"docs-shell.sh {example.page} {prepare.relative_to(EPISODES)}"
-    return record(name, tape(name, example.body, shell, beside=beside), example.body,
-                  [prepare, RECORDINGS / "docs-shell.sh", RECORDINGS / "terminal.fish", *setup_scripts(example)])
+    return shell, [prepare, RECORDINGS / "docs-shell.sh", RECORDINGS / "terminal.fish", *setup_scripts(example)]
+
+
+def recording(example: Example, beside: bool = False) -> Path:
+    """A documentation example in its docs shell. Beside a diagram, it
+    has half the width, and a name of its own."""
+    name = f"{example.name}-beside" if beside else example.name
+    shell, dependencies = docs_shell(example)
+    return record(name, tape(name, example.body, shell, beside=beside), example.body, dependencies)
 
 
 def live_recording(name: str, code: str, setup: str = "") -> Path:
@@ -181,7 +187,7 @@ def talk_recordings() -> list[Path]:
     kept = {video.stem for video in videos} | {"terminal"}
     for path in RECORDINGS.iterdir():
         stem = path.name.split(".", 1)[0]
-        if path.suffix in (".mp4", ".sha256", ".tape") and stem not in kept:
+        if path.suffix in (".mp4", ".cast", ".sha256", ".tape") and stem not in kept:
             path.unlink()
     return sorted(set(videos))
 

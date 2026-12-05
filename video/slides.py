@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import cairo
+import casts
 import numpy as np
 from episode import EPISODES, TEXT_LEFT, Block, content_area, find_episode, framed, heading, parse
 from manim import DOWN, RIGHT, BackgroundRectangle, Mobject, Scene, Text, tempconfig
@@ -74,11 +75,12 @@ def render(blocks: list[Block], name: str, out: Path, stills: Path = EPISODES / 
     images = []
     for number, block in enumerate(blocks, 1):
         mobjects = slide(block, number)
-        frame = last_frame(block.video) if block.video else None
+        frame = last_frame(block.video) if block.video and block.video.suffix != ".cast" else None
+        cast = block.video if block.video and block.video.suffix == ".cast" else None
         images.append(stills / f"{name}-{number:02}.svg")
         svg = cairo.SVGSurface(str(images[-1]), *PAGE)
         for surface in (pdf, svg):
-            draw(cairo.Context(surface), mobjects, frame, bool(block.beside))
+            draw(cairo.Context(surface), mobjects, frame, bool(block.beside), cast)
         svg.finish()
         pdf.show_page()
     pdf.finish()
@@ -109,9 +111,11 @@ def last_frame(video: Path) -> Image.Image:
     return Image.open(io.BytesIO(png)).convert("RGB")
 
 
-def draw(ctx: cairo.Context, mobjects: list[Mobject], frame: Image.Image | None, beside: bool) -> None:
+def draw(ctx: cairo.Context, mobjects: list[Mobject], frame: Image.Image | None, beside: bool, cast: Path | None = None) -> None:
     ctx.set_source_rgb(1, 1, 1)
     ctx.paint()
+    if cast:
+        casts.draw(ctx, cast, area(PAGE, beside))
     if frame:
         ctx.save()
         left, top, width, height = area(PAGE, beside)

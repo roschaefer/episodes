@@ -6,7 +6,9 @@
 # the commands in `setup`, which it doesn't show. An entry with `commands`
 # lists git-splice's commands: those named after Git's, and its own.
 # An episode with `diagram_beside_code` shows each code block beside the
-# diagram before it, and every slide under its section's heading.
+# diagram before it, and every slide under its section's heading. With
+# terminal = "asciinema", its examples are recorded as asciinema casts:
+# text, played in real time, and drawn on the slides as vectors.
 
 author = "Robert Schäfer"
 
@@ -57,6 +59,7 @@ new = ["rebuild", "boundary"]
 [[part]]
 episode = "18-the-sync-model"
 diagram_beside_code = true
+terminal = "asciinema"
 minutes = 3
 
 [[part]]
