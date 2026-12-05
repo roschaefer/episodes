@@ -1,3 +1,4 @@
+import numpy as np
 import json
 from pathlib import Path
 
@@ -439,3 +440,54 @@ def test_a_dashed_circle_in_a_diagram_stays_dashed_where_manim_draws_only_solid_
         return len(SVGMobject(plain_svg(svg)).family_members_with_points()[-1].get_subpaths())
 
     assert circle(' stroke-dasharray="6 6"') > 5 * circle("")
+
+
+@pytest.mark.parametrize('section, key', [
+    ('git splice push: bottom-up', [1]),
+    ('--exec: stopping the recursion', [2]),
+    ('Two commits, two pushes', [2]),
+    (None, [2]),
+])
+def test_a_slide_is_about_the_commands_its_heading_names_or_else_the_last(section, key):
+    from episode import key_commands
+    commands = ['git splice status', 'git splice push --all', "git splice push --all --exec 'test x'"]
+    assert key_commands(commands, section) == ([1, 2] if section and section.startswith('git splice push') else key)
+
+
+def test_without_a_command_in_its_heading_a_slide_is_about_the_one_i_name_over_it():
+    from episode import key_commands
+    commands = ['git submodule add https://x vendor/lib', 'git commit -m "add lib"']
+    assert key_commands(commands, 'Adding a submodule', ['git submodule add puts the other repository in a folder.']) == [0]
+    assert key_commands(commands, 'git commit', ['git submodule add puts it there.']) == [1]
+
+
+def test_a_command_with_its_continuation_lines_is_one_command():
+    from episode import key_lines
+    code = '$ echo a \\\n>   >file &&\n>   git commit -q\n$ git splice pull --recursive vendor/a\nok   pulled'
+    assert key_lines(code, 'Setting up') == {3}
+    assert key_lines(code, 'git commit') == {0, 1, 2}
+
+
+def test_the_key_command_of_a_drawn_block_is_bold_and_the_rest_is_not():
+    from episode import code
+    content = '$ git splice status\n$ git splice push --all\nok   pushed'
+    drawn = framed(Block('code', content, section='git splice push')).code_lines
+    regular = code(content).code_lines
+
+    def shape(char):
+        return char.points - char.get_center()
+
+    def same(a, b):
+        return a.shape == b.shape and np.allclose(a, b)
+
+    assert same(shape(drawn[0][2]), shape(regular[0][2]))
+    assert not same(shape(drawn[1][2]), shape(regular[1][2]))
+    assert drawn[1].get_left()[0] - drawn[0].get_left()[0] == pytest.approx(regular[1].get_left()[0] - regular[0].get_left()[0], abs=0.05)
+
+
+def test_a_code_block_beside_a_diagram_knows_its_section_too(tmp_path):
+    from episode import parse
+    page = tmp_path / 'en.md'
+    page.write_text('---\ntitle: "T"\nquestion: "Q?"\n---\n\nSay.\n\n## `git splice push`\n\n![a](a.svg)\n\n```text\n$ git splice push\n```\n')
+    image = next(block for block in parse(page) if block.kind == 'image')
+    assert image.beside.section == 'git splice push'

@@ -169,7 +169,7 @@ def test_a_recorded_live_demo_plays_its_commands_on_the_slide(tmp_path, monkeypa
     path = talk(tmp_path)
     path.write_text(path.read_text() + 'record = "npm-demo"\n')
     calls = []
-    monkeypatch.setattr(talk_module, "record_live", lambda name, code, setup: calls.append((name, code, setup)) or tmp_path / "npm-demo.mp4")
+    monkeypatch.setattr(talk_module, "record_live", lambda name, code, setup, section, said: calls.append((name, code, setup)) or tmp_path / "npm-demo.mp4")
     blocks = talk_blocks(path, "en", tmp_path)
     assert calls == [("npm-demo", "npm install", "")]
     assert blocks[2].video == tmp_path / "npm-demo.mp4"

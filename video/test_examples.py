@@ -111,7 +111,7 @@ def test_a_talk_attaches_a_recording_to_each_tested_console_block(tmp_path, monk
 
     plan = tmp_path / 'talk.toml'
     plan.write_text('[title]\nde = "Examples"\n[[part]]\nepisode = "01-git-submodules"\n[[part]]\nepisode = "02-git-subtree"\n')
-    monkeypatch.setattr(talk, 'record_example', lambda example: tmp_path / f'{example.name}.mp4')
+    monkeypatch.setattr(talk, 'record_example', lambda example, **kwargs: tmp_path / f'{example.name}.mp4')
     blocks = talk.talk_blocks(plan, 'de')
     examples = [block for block in blocks if block.kind == 'code' and block.content.startswith('$ ') and 'man git-' not in block.content]
     assert len(examples) == 10
@@ -135,7 +135,7 @@ def test_a_changed_example_records_again_and_an_unchanged_one_keeps_its_cast(tmp
     directory = recorder(tmp_path, monkeypatch)
     calls = []
 
-    def asciicast(command, body, beside, hidden):
+    def asciicast(command, body, beside, hidden, bold):
         calls.append(command)
         return json.dumps(HEADER) + '\n'
 
@@ -188,7 +188,7 @@ def test_an_example_records_in_the_setup_its_page_sources(tmp_path, monkeypatch)
 def test_every_recording_has_the_same_type_beside_a_diagram_fewer_columns_and_a_name_of_its_own(tmp_path, monkeypatch):
     recorder(tmp_path, monkeypatch)
     casts = []
-    monkeypatch.setattr(recordings, 'asciicast', lambda command, body, beside, hidden: casts.append(beside) or json.dumps(HEADER) + '\n')
+    monkeypatch.setattr(recordings, 'asciicast', lambda command, body, beside, hidden, bold: casts.append(beside) or json.dumps(HEADER) + '\n')
     example = Example('git-splice/docs/page.md', '$ git status --short', '')
     assert recordings.recording(example, beside=True).name == f'{example.name}-beside.cast'
     assert casts == [True]
@@ -241,3 +241,44 @@ def test_a_recording_types_the_commands_after_the_hidden_ones_and_keeps_what_the
         pyte.Stream(replayed).feed(data)
     assert [line.rstrip() for line in replayed.display if line.strip()] == ['$ echo "$GREETING"', 'hello', '$']
     assert 'GREETING=hello' not in ''.join(data for _, _, data in events)
+
+
+FISH = ['fish', '--private', '--no-config', '--init-command', 'source talks/recordings/terminal.fish']
+
+
+def replay(cast):
+    header, *events = (json.loads(line) for line in cast.splitlines())
+    shown = recordings.Screen(header['width'], header['height'])
+    for _, _, data in events:
+        pyte.Stream(shown).feed(data)
+    return shown
+
+
+def bold_text(shown):
+    return [''.join(char.data for char in shown.buffer[y].values() if char.bold).strip() for y in range(shown.lines)]
+
+
+def test_only_the_command_a_slide_is_about_shows_in_bold(monkeypatch):
+    monkeypatch.setattr(recordings, 'TYPING', 0)
+    monkeypatch.setattr(recordings, 'PAUSES', {'start': 0, 'command': 0, 'end': 0.1})
+    shown = replay(recordings.asciicast(FISH, '$ echo set up\nset up\n$ echo the point\nthe point', bold=(1,)))
+    lines = [line.rstrip() for line in shown.display if line.strip()]
+    assert lines == ['$ echo set up', 'set up', '$ echo the point', 'the point', '$']
+    assert [text for text in bold_text(shown) if text] == ['echo the point']
+
+
+def test_fishs_keyboard_modes_bold_nothing(monkeypatch):
+    monkeypatch.setattr(recordings, 'TYPING', 0)
+    monkeypatch.setattr(recordings, 'PAUSES', {'start': 0, 'command': 0, 'end': 0.1})
+    shown = replay(recordings.asciicast(FISH, '$ echo one\none\n$ echo two\ntwo'))
+    assert not any(bold_text(shown))
+
+
+def test_a_recording_is_recorded_again_when_its_section_names_another_command(tmp_path, monkeypatch):
+    recorder(tmp_path, monkeypatch)
+    bolds = []
+    monkeypatch.setattr(recordings, 'asciicast', lambda command, body, beside, hidden, bold: bolds.append(bold) or json.dumps(HEADER) + '\n')
+    example = Example('git-splice/docs/page.md', '$ git splice pull a\n$ git splice status', '')
+    recordings.recording(example, section='git splice pull')
+    recordings.recording(example, section='Something else')
+    assert bolds == [(0,), (1,)]

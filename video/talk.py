@@ -56,9 +56,9 @@ def own_slide(part: dict, lang: str) -> Block:
     if "commands" in part:
         listed = part["commands"]
         return Block("commands", "\n".join([*listed["like_git"], "", *listed["new"]]), notes(part), heading=title(part, lang))
-    block = Block("code", part["code"], notes(part), heading=title(part, lang))
+    block = Block("code", part["code"], notes(part), heading=title(part, lang), section=title(part, lang))
     if "record" in part:
-        block.video = record_live(part["record"], part["code"], part.get("setup", ""))
+        block.video = record_live(part["record"], part["code"], part.get("setup", ""), title(part, lang), block.narration)
     return block
 
 
@@ -99,9 +99,9 @@ def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]
                 visuals = diagram_beside_code(visuals)
             for block in visuals:
                 if block.example:
-                    block.video = record_example(block.example)
+                    block.video = record_example(block.example, section=block.section, said=block.narration)
                 elif block.beside and block.beside.example:
-                    block.video = record_example(block.beside.example, beside=True)
+                    block.video = record_example(block.beside.example, beside=True, section=block.beside.section, said=block.narration)
             for recording in part.get("recording", []):
                 matches = [block for block in visuals if block.kind == "code" and block.content == recording["code"].strip()]
                 if len(matches) != 1:

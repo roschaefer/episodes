@@ -27,7 +27,7 @@ from pathlib import Path
 import cairo
 import pyte
 
-from episode import CODE_INSET, content_area, wrap
+from episode import CODE_INSET, content_area, key_commands, wrap
 from examples import Example, commands
 from manim import config
 from post import EPISODES
@@ -50,6 +50,10 @@ WIDE = 400
 TYPING = 0.045
 PAUSES = {"start": 1.0, "command": 2.0, "end": 2.0}
 WAIT_TIMEOUT = 120
+
+# fish's keyboard modes, CSI > … m, which pyte would take for colors:
+# "> 4;1" for underlined and bold.
+KEYBOARD_MODES = re.compile(r"\x1b\[>[0-9;]*m")
 
 THEME = {
     "foreground": "#081421", "background": "#ffffff", "cursor": "#0a6b9c",
@@ -188,7 +192,7 @@ class Session:
             ready, _, _ = select.select([self.fd], [], [], max(0.0, end - time.monotonic()))
             if ready:
                 try:
-                    data = self.decoder.decode(os.read(self.fd, 65536))
+                    data = KEYBOARD_MODES.sub("", self.decoder.decode(os.read(self.fd, 65536)))
                 except OSError:
                     return
                 self.stream.feed(data)
@@ -214,7 +218,11 @@ class Session:
             os.write(self.fd, character.encode())
             self.read(delay)
 
-    def run(self, command: str, delay: float = TYPING) -> None:
+    def run(self, command: str, delay: float = TYPING, bold: bool = False) -> None:
+        """Types the command and waits for its prompt. A bold command shows
+        in bold until fish resets the look after running it."""
+        if bold and self.start is not None:
+            self.events.append((time.monotonic() - self.start, "\x1b[1m"))
         printed = self.printed
         for line in command.splitlines():
             self.type(line, delay)
@@ -235,9 +243,10 @@ class Session:
         os.close(self.fd)
 
 
-def asciicast(command: list[str], body: str, beside: bool = False, hidden: str = "") -> str:
+def asciicast(command: list[str], body: str, beside: bool = False, hidden: str = "", bold: tuple[int, ...] = ()) -> str:
     """The commands of body typed into the shell command starts, after the
-    hidden ones, as a cast in the content area's columns and rows."""
+    hidden ones, as a cast in the content area's columns and rows; the
+    commands numbered in bold, in bold."""
     columns, rows = geometry(beside)
     session = Session(command, WIDE, rows)
     try:
@@ -247,8 +256,8 @@ def asciicast(command: list[str], body: str, beside: bool = False, hidden: str =
         session.run("clear", 0)
         session.record()
         session.read(PAUSES["start"])
-        for line in commands(body):
-            session.run(line)
+        for number, line in enumerate(commands(body)):
+            session.run(line, bold=number in bold)
             session.read(PAUSES["command"])
         session.read(PAUSES["end"])
     finally:
@@ -269,9 +278,12 @@ def asciicast(command: list[str], body: str, beside: bool = False, hidden: str =
     return "\n".join(json.dumps(line, ensure_ascii=False) for line in [header, *events]) + "\n"
 
 
-def record(name: str, command: list[str], body: str, beside: bool, hidden: str, dependencies: list[Path]) -> Path:
-    """The cast of name, recorded again when what it shows or runs changed."""
-    fingerprint = hashlib.sha256(json.dumps([command, body, beside, hidden]).encode() + Path(__file__).read_bytes() +
+def record(name: str, command: list[str], body: str, beside: bool, hidden: str, dependencies: list[Path],
+           section: str | None = None, said: list[str] = ()) -> Path:
+    """The cast of name, recorded again when what it shows or runs changed,
+    with the commands the slide is about in bold."""
+    bold = tuple(key_commands(commands(body), section, said))
+    fingerprint = hashlib.sha256(json.dumps([command, body, beside, hidden, bold]).encode() + Path(__file__).read_bytes() +
                                  b"".join(path.read_bytes() for path in dependencies)).hexdigest()
     cast = RECORDINGS / f"{name}.cast"
     stamp = RECORDINGS / f"{name}.cast.sha256"
@@ -284,7 +296,7 @@ def record(name: str, command: list[str], body: str, beside: bool, hidden: str, 
         if not (cast.is_file() and stamp.is_file() and stamp.read_text().strip() == fingerprint):
             print(f"Recording {name}…", flush=True)
             pending = output / f"{name}.cast"
-            pending.write_text(asciicast(command, body, beside, hidden))
+            pending.write_text(asciicast(command, body, beside, hidden, bold))
             pending.replace(cast)
             stamp.write_text(fingerprint + "\n")
     if wrapped := json.loads(cast.read_text().split("\n", 1)[0])["wrapped"]:
@@ -318,14 +330,14 @@ def docs_shell(example: Example) -> tuple[list[str], list[Path]]:
     return command, [prepare, RECORDINGS / "docs-shell.sh", RECORDINGS / "terminal.fish", *setup_scripts(example)]
 
 
-def recording(example: Example, beside: bool = False) -> Path:
+def recording(example: Example, beside: bool = False, section: str | None = None, said: list[str] = ()) -> Path:
     """A documentation example in its docs shell. Beside a diagram, it
     has fewer columns, and a name of its own."""
     command, dependencies = docs_shell(example)
-    return record(f"{example.name}-beside" if beside else example.name, command, example.body, beside, "", dependencies)
+    return record(f"{example.name}-beside" if beside else example.name, command, example.body, beside, "", dependencies, section, said)
 
 
-def live_recording(name: str, code: str, setup: str = "") -> Path:
+def live_recording(name: str, code: str, setup: str = "", section: str | None = None, said: list[str] = ()) -> Path:
     """A talk's live-demo commands, one per line, run in an empty folder
     with the network, after the setup's, which the recording doesn't show:
     their output may change, so a recording keeps the output of the day
@@ -333,7 +345,7 @@ def live_recording(name: str, code: str, setup: str = "") -> Path:
     body = "\n".join(f"$ {line}" for line in code.strip().splitlines())
     hidden = "\n".join(f"$ {line}" for line in setup.strip().splitlines())
     return record(name, ["bash", "talks/recordings/live-shell.sh"], body, False, hidden,
-                  [RECORDINGS / "live-shell.sh", RECORDINGS / "terminal.fish"])
+                  [RECORDINGS / "live-shell.sh", RECORDINGS / "terminal.fish"], section, said)
 
 
 def last_screen(path: Path) -> tuple[dict, pyte.Screen]:

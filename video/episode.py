@@ -19,7 +19,7 @@ import urllib.parse
 import sys
 from functools import cache
 from itertools import combinations
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from manim import BLACK, DOWN, LEFT, RIGHT, UP, WHITE, Code, FadeIn, FadeOut, Group, ImageMobject, Mobject, RoundedRectangle, SVGMobject, Text, VGroup, config
@@ -99,6 +99,8 @@ class Block:
     language: str | None = field(default=None, compare=False)
     # A diagram or code block shown to the right of this one.
     beside: "Block | None" = None
+    # The heading of the section a code block is in, which names what it's about.
+    section: str | None = field(default=None, compare=False)
 
 
 def spoken(markdown: str) -> str:
@@ -179,6 +181,13 @@ def parse(path: Path) -> list[Block]:
     if question:
         prompt = COMMENT_PROMPT[lang]
         blocks.append(Block("question", f"{question.group(1)}\n{prompt}", [f"{question.group(1)} {prompt}"]))
+    section = None
+    for block in blocks:
+        if block.kind == "heading":
+            section = block.content
+        for code in (block, block.beside):
+            if code and code.kind == "code":
+                code.section = section
     return with_headings(blocks)
 
 
@@ -399,16 +408,61 @@ def wrap(text: str, columns: int) -> list[tuple[int, int]]:
     return pieces + [(start, len(text))]
 
 
-def code(text: str) -> Code:
+def code(text: str, language: str = "console", weight: str = "NORMAL") -> Code:
     return Code(
         code_string=text,
-        language="console",
+        language=language,
         formatter_style="default",
         background="rectangle",
         background_config={"fill_color": "#F3F5F8", "fill_opacity": 1, "stroke_color": "#C9D1DB", "stroke_width": 1.5, "buff": CODE_INSET},
         add_line_numbers=False,
-        paragraph_config={"font_size": CODE_FONT_SIZE, "line_spacing": CODE_LINE_SPACING},
+        paragraph_config={"font_size": CODE_FONT_SIZE, "line_spacing": CODE_LINE_SPACING, "weight": weight},
     )
+
+
+def command_lines(code: str) -> list[list[int]]:
+    """The lines of each command in a console block: its "$ " line, and
+    the "> " lines or backslash continuations right after it."""
+    lines = code.split("\n")
+    groups: list[list[int]] = []
+    for number, line in enumerate(lines):
+        if line.startswith("$ "):
+            groups.append([number])
+        elif groups and groups[-1][-1] == number - 1 and (line.startswith("> ") or lines[number - 1].endswith("\\")):
+            groups[-1].append(number)
+    return groups
+
+
+def command_names(command: str) -> set[str]:
+    """What a heading may call a command by: git's and git-splice's
+    subcommands, another program's name, and the options it's given."""
+    names = set()
+    for part in re.split(r"\$\(|\)|`|&&|\|\||[|;]", command):
+        words = part.split()
+        if not words:
+            continue
+        count = 3 if words[:2] == ["git", "splice"] and len(words) > 2 else 2 if words[0] == "git" and len(words) > 1 else 1
+        names.add(" ".join(words[:count]))
+        names.update(word.split("=")[0] for word in words if word.startswith("--"))
+    return names
+
+
+def key_commands(commands: list[str], section: str | None, said: list[str] = ()) -> list[int]:
+    """The commands a slide is about, to show in bold: those its section's
+    heading names; or else those I name over the slide; or else the last,
+    whose output the slide ends on."""
+    def naming(text: str) -> list[int]:
+        return [number for number, command in enumerate(commands)
+                if any(re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text, re.IGNORECASE) for name in command_names(command))]
+
+    return naming(section or "") or naming(" ".join(said)) or ([len(commands) - 1] if commands else [])
+
+
+def key_lines(code: str, section: str | None, said: list[str] = ()) -> set[int]:
+    """The lines of a console block's commands that a slide is about."""
+    groups = command_lines(code)
+    texts = [" ".join(code.split("\n")[number][2:] for number in group) for group in groups]
+    return {number for index in key_commands(texts, section, said) for number in groups[index]}
 
 
 @cache
@@ -419,16 +473,17 @@ def code_columns() -> int:
     return int((FRAME_WIDTH - 2 * CODE_INSET) / character)
 
 
-def wrapped_code(text: str) -> tuple[str, list[str]]:
+def wrapped_code(text: str) -> tuple[str, list[str], list[int]]:
     """Code at its one size: a line too wide for the frame wraps between
-    words; and the lines that wrapped."""
-    lines, wrapped = [], []
-    for line in text.split("\n"):
+    words; the lines that wrapped; and the line each shown line comes from."""
+    lines, wrapped, origin = [], [], []
+    for number, line in enumerate(text.split("\n")):
         pieces = wrap(line, code_columns())
         if len(pieces) > 1:
             wrapped.append(line)
         lines += [line[start:end].rstrip() for start, end in pieces]
-    return "\n".join(lines), wrapped
+        origin += [number] * len(pieces)
+    return "\n".join(lines), wrapped, origin
 
 
 def written(code: str) -> list[str]:
@@ -517,19 +572,23 @@ def drawing(block: Block) -> Mobject:
     if block.kind == "commands":
         return commands(block.content)
     named = LANGUAGE_NAMES.get(block.language)
-    code = Code(
-        code_string=wrapped_code(shown_code(block))[0],
-        language=block.language if named else "console",
-        formatter_style="default",
-        background="rectangle",
-        background_config={"fill_color": "#F3F5F8", "fill_opacity": 1, "stroke_color": "#C9D1DB", "stroke_width": 1.5, "buff": CODE_INSET},
-        add_line_numbers=False,
-        paragraph_config={"font_size": CODE_FONT_SIZE, "line_spacing": CODE_LINE_SPACING},
-    )
+    text, _, origin = wrapped_code(shown_code(block))
+    language = block.language if named else "console"
+    shown = code(text, language)
     if not named:
-        return code
+        key = key_lines(shown_code(block), block.section, block.narration)
+        bold_lines = [number for number, line in enumerate(origin) if line in key]
+        if bold_lines:
+            # The same code in bold: its lines take the place of the key command's.
+            bold = code(text, language, "BOLD")
+            for number in bold_lines:
+                regular, heavy = shown.code_lines[number], bold.code_lines[number]
+                if len(regular) and len(heavy) == len(regular):
+                    heavy.shift(regular[0].get_left() - heavy[0].get_left())
+                    shown.code_lines.submobjects[number] = heavy
+        return shown
     label = Text(named, color="#5d7189", font_size=18)
-    return VGroup(label, code).arrange(DOWN, buff=0.12, aligned_edge=RIGHT)
+    return VGroup(label, shown).arrange(DOWN, buff=0.12, aligned_edge=RIGHT)
 
 
 # A command list's names, in columns of up to COMMAND_ROWS.
@@ -632,7 +691,8 @@ def side_by_side(left: Block, right: Block) -> Mobject:
     if left.video:
         diagram = drawing(left)
         return Group(diagram.scale(min((FRAME_WIDTH - BESIDE_GAP) * DIAGRAM_SHARE / diagram.width, content_height / diagram.height)))
-    parts = [drawing(left), page_card(right) if shown_link(right) else drawing(right)]
+    # What I say over the slide is said over the diagram's block.
+    parts = [drawing(left), page_card(right) if shown_link(right) else drawing(replace(right, narration=left.narration + right.narration))]
     fixed = sum(part.width for block, part in zip((left, right), parts) if block.kind in ("code", "commands"))
     images = [part for block, part in zip((left, right), parts) if block.kind == "image"]
     room = FRAME_WIDTH - BESIDE_GAP - fixed
