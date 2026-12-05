@@ -73,8 +73,8 @@ def content_area(beside: bool = False) -> tuple[float, float, float, float]:
     width, height = config.frame_width, config.frame_height
     left, shown = CONTENT_LEFT, FRAME_WIDTH
     if beside:
-        shown = (FRAME_WIDTH - BESIDE_GAP) / 2
-        left += shown + BESIDE_GAP
+        shown = (FRAME_WIDTH - BESIDE_GAP) * (1 - DIAGRAM_SHARE)
+        left += FRAME_WIDTH - shown
     return ((left + width / 2) / width, (height / 2 - CONTENT_TOP) / height,
             shown / width, (CONTENT_TOP + FRAME_HEIGHT / 2) / height)
 
@@ -111,6 +111,9 @@ def spoken(markdown: str) -> str:
 
 # Room between a diagram and the code block beside it.
 BESIDE_GAP = 0.5
+# The part of the frame's width, without the gap, a diagram gets beside a
+# recording.
+DIAGRAM_SHARE = 0.5
 # Code in a programming language, not a terminal session, is highlighted
 # as such and named above its box, so the viewer knows what they read.
 LANGUAGE_NAMES = {"js": "JavaScript"}
@@ -584,12 +587,16 @@ def side_by_side(left: Block, right: Block) -> Mobject:
     content_height = CONTENT_TOP + FRAME_HEIGHT / 2
     if left.video:
         diagram = drawing(left)
-        return Group(diagram.scale(min((FRAME_WIDTH - BESIDE_GAP) / 2 / diagram.width, content_height / diagram.height)))
+        return Group(diagram.scale(min((FRAME_WIDTH - BESIDE_GAP) * DIAGRAM_SHARE / diagram.width, content_height / diagram.height)))
     parts = [drawing(left), page_card(right) if shown_link(right) else drawing(right)]
     fixed = sum(part.width for block, part in zip((left, right), parts) if block.kind in ("code", "commands"))
     images = [part for block, part in zip((left, right), parts) if block.kind == "image"]
+    room = FRAME_WIDTH - BESIDE_GAP - fixed
+    if images and room < FRAME_WIDTH / 4:
+        code = next(block for block in (left, right) if block.kind in ("code", "commands"))
+        raise EpisodeError(f"A code block leaves its diagram too little room beside it; shorten its lines, or give it a # address line:\n{code.content}")
     for part in images:
-        part.scale(min((FRAME_WIDTH - BESIDE_GAP - fixed) / len(images) / part.width, content_height / part.height))
+        part.scale(min(room / len(images) / part.width, content_height / part.height))
     row = Group(*parts).arrange(RIGHT, buff=BESIDE_GAP, aligned_edge=UP)
     if row.width > FRAME_WIDTH:
         row.scale(FRAME_WIDTH / row.width)

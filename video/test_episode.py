@@ -388,6 +388,16 @@ def test_a_sandbox_beside_a_diagram_shows_the_qr_code_of_its_page_instead_of_its
     assert image.get_top()[1] == pytest.approx(card.get_top()[1])
 
 
+def test_code_too_wide_to_leave_its_diagram_room_fails_the_build_instead_of_flipping_the_diagram(tmp_path):
+    from PIL import Image
+    from post import EpisodeError
+
+    Image.new("RGB", (40, 30)).save(tmp_path / "rope.png")
+    sandbox = Block("code", "nix develop -c just sandbox 09-scenarios/05-nested-splices/05-recursion/01-recursive-pull")
+    with pytest.raises(EpisodeError, match="too little room"):
+        framed(Block("image", str(tmp_path / "rope.png"), beside=sandbox))
+
+
 def test_qr_codes_beside_a_diagram_and_in_a_code_slides_corner_have_the_same_size(tmp_path):
     from PIL import Image
     from episode import QR_SIZE

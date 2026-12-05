@@ -3,18 +3,19 @@ title: "A conflict in a recursive pull"
 description: "A recursive pull stops at the first merge conflict, in the splice where it happens. Once it's resolved and committed, the same command goes on from there."
 topics: [git]
 question: "Should a recursive pull stop at the first conflict, or pull all the other splices first and collect the conflicts at the end?"
-docs: ../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/README.md
+docs: ../git-splice/docs/03-concepts/04-nesting.md
 ---
 
 A recursive pull walks the tree top-down, one splice after another. What happens when one of them has a merge conflict?
 
 ## The tree
 
-The same tree as before. This time the monorepo itself changed `vendor/a/` and `b/` in it, in `m1`, outlined orange, and the upstreams of `a` and `c` changed the same lines. These commands open the scenario in a sandbox:
+The same tree as before. This time the monorepo itself changed `vendor/a/` and `b/` in it, in `m1`, outlined orange, and the upstreams of `a` and `c` changed the same lines. The docs scenario A recursive pull builds it, and these commands open it in a sandbox:
 
 ![The tree: the monorepo at m1, outlined orange; vendor/a/ at a1, then dashed m1 prime, outlined orange; in it, b/ at b1, then the same, with c/ at c1 in it; and d/ at d1](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/tree-before.drawio.svg)
 
 ```console untested
+# git-splice.roschaefer.de/docs/scenarios/nested-splices/recursion/recursive-pull
 git clone https://github.com/roschaefer/git-splice.git
 cd git-splice
 nix develop -c just sandbox 09-scenarios/05-nested-splices/05-recursion/01-recursive-pull

@@ -3,18 +3,19 @@ title: "Ein Konflikt im rekursiven Pull"
 description: "Ein rekursiver Pull hält beim ersten Merge-Konflikt an, in dem Splice, in dem er auftritt. Ist er gelöst und committet, macht derselbe Befehl dort weiter."
 topics: [git]
 question: "Sollte ein rekursiver Pull beim ersten Konflikt anhalten, oder erst alle anderen Splices pullen und die Konflikte am Ende sammeln?"
-docs: ../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/README.md
+docs: ../git-splice/docs/03-concepts/04-nesting.md
 ---
 
 Ein rekursiver Pull geht den Baum top-down durch, ein Splice nach dem anderen. Was passiert, wenn einer davon einen Merge-Konflikt hat?
 
 ## Der Baum
 
-Derselbe Baum wie zuvor. Diesmal hat das Monorepo in `m1` selbst `vendor/a/` und `b/` darin geändert, orange umrandet, und die Upstreams von `a` und `c` haben dieselben Zeilen geändert. Diese Befehle öffnen das Szenario in einer Sandbox:
+Derselbe Baum wie zuvor. Diesmal hat das Monorepo in `m1` selbst `vendor/a/` und `b/` darin geändert, orange umrandet, und die Upstreams von `a` und `c` haben dieselben Zeilen geändert. Das Szenario A recursive pull der Dokumentation baut ihn, und diese Befehle öffnen es in einer Sandbox:
 
 ![Der Baum: das Monorepo bei m1, orange umrandet; vendor/a/ bei a1, dann gestrichelt m1 Strich, orange umrandet; darin b/ bei b1, dann ebenso, mit c/ bei c1 darin; und d/ bei d1](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/tree-before.drawio.svg)
 
 ```console untested
+# git-splice.roschaefer.de/docs/scenarios/nested-splices/recursion/recursive-pull
 git clone https://github.com/roschaefer/git-splice.git
 cd git-splice
 nix develop -c just sandbox 09-scenarios/05-nested-splices/05-recursion/01-recursive-pull
