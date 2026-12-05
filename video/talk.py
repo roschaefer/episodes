@@ -139,15 +139,19 @@ def deck(blocks: list[Block], images: list[Path], out: Path, title: str, lang: s
         name = f"{number:02}{image.suffix}"
         shutil.copyfile(image, out / name)
         slide = {"image": name, "notes": block.narration}
-        if block.video:
+        if block.video and block.video.suffix == ".cast":
+            # In the page, not beside it: opened as a file, the page may
+            # play a video file but not fetch a cast's.
+            slide["cast"] = block.video.read_text()
+            slide["area"] = content_area(bool(block.beside))
+            slide["padding"] = padding() / 1920
+            slide["line_height"] = LINE_HEIGHT
+            slide["font_size"] = json.loads(slide["cast"].split("\n", 1)[0])["font_size"] / 1920
+        elif block.video:
             video_name = f"{number:02}{block.video.suffix}"
             shutil.copyfile(block.video, out / video_name)
-            slide["cast" if block.video.suffix == ".cast" else "video"] = video_name
+            slide["video"] = video_name
             slide["area"] = content_area(bool(block.beside))
-            if block.video.suffix == ".cast":
-                slide["padding"] = padding() / 1920
-                slide["line_height"] = LINE_HEIGHT
-                slide["font_size"] = json.loads(block.video.read_text().split("\n", 1)[0])["font_size"] / 1920
         slides.append(slide)
     # Inside <script>, "</" could end the script early.
     data = json.dumps({"title": title, "slides": slides}, ensure_ascii=False).replace("</", "<\\/")

@@ -279,7 +279,7 @@ def test_a_recording_beside_a_diagram_plays_in_the_right_half_of_the_content_are
     assert half < width / 2 and right > left + width / 2
 
 
-def test_a_cast_plays_in_the_deck_at_the_size_vhs_would_record_it(tmp_path):
+def test_a_cast_plays_in_the_deck_opened_as_a_file_at_the_size_vhs_would_record_it(tmp_path):
     path = talk(tmp_path)
     cast = tmp_path / "example.cast"
     cast.write_text('{"version": 2, "width": 46, "height": 16, "font_size": 26}\n[0.01, "o", "$ "]\n')
@@ -291,7 +291,9 @@ def test_a_cast_plays_in_the_deck_at_the_size_vhs_would_record_it(tmp_path):
         image.write_text("<svg/>")
     index = deck(blocks, images, tmp_path / "deck", "git-splice", "en")
     slide = deck_data(index)["slides"][1]
-    assert (slide["cast"], slide["image"]) == ("02.cast", "02.svg")
+    assert slide["image"] == "02.svg"
+    # Opened as a file, the page can't fetch the cast: it carries it.
+    assert slide["cast"] == cast.read_text()
     assert slide["font_size"] == 26 / 1920
     for asset in ["asciinema-player.min.js", "asciinema-player.css", "LICENSE", "DejaVuSansMono.ttf"]:
         assert (index.parent / "asciinema-player" / asset).is_file()

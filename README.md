@@ -300,7 +300,8 @@ An episode part with `terminal = "asciinema"` records its examples as
 asciinema casts instead (`video/casts.py`): a shell in a pseudo-terminal,
 typed into as the tape would type, keeps what it prints as text with
 timestamps in `talks/recordings/<name>.cast`. The web deck plays a cast
-with asciinema-player as text, sharp at any size, at the size VHS would
+with asciinema-player as text, sharp at any size, from the page itself,
+which may not fetch a file when opened as one, at the size VHS would
 record it, with D or the play button as for a video. The PDF draws the
 cast's last screen as text, too. The player is bundled from the npm
 `asciinema-player` 3.19.0 release (Apache-2.0): `dist/bundle/asciinema-player.min.js`,

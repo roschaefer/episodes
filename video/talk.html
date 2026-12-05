@@ -119,7 +119,7 @@ function castRecording(slide, section) {
   const element = Object.assign(document.createElement("div"), { className: "cast" });
   element.style.padding = `${slide.padding * 100}%`;
   section.append(element);
-  const player = AsciinemaPlayer.create(slide.cast, element, {
+  const player = AsciinemaPlayer.create({ data: slide.cast }, element, {
     // Sized in the slide's own pixels, as VHS sizes it: the player's fit
     // would measure its box after Reveal.js scaled the slide, and scale again.
     fit: false, controls: false, preload: true, cursorMode: "steady", poster: "npt:0.5",
