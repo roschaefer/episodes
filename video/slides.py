@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 import cairo
-import casts
+import recordings
 import numpy as np
 from episode import EPISODES, TEXT_LEFT, Block, content_area, find_episode, framed, heading, parse
 from manim import DOWN, RIGHT, BackgroundRectangle, Mobject, Scene, Text, tempconfig
@@ -115,7 +115,7 @@ def draw(ctx: cairo.Context, mobjects: list[Mobject], frame: Image.Image | None,
     ctx.set_source_rgb(1, 1, 1)
     ctx.paint()
     if cast:
-        casts.draw(ctx, cast, area(PAGE, beside))
+        recordings.draw(ctx, cast, area(PAGE, beside))
     if frame:
         ctx.save()
         left, top, width, height = area(PAGE, beside)

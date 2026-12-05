@@ -269,17 +269,18 @@ def test_an_episode_can_show_each_code_block_beside_the_diagram_before_it_under_
     assert slides[2].narration == ["Then:"]
 
 
-def test_a_recording_beside_a_diagram_plays_in_the_right_half_of_the_content_area(tmp_path):
-    from episode import content_area
+def test_a_recording_beside_a_diagram_plays_right_of_it_and_gets_more_of_the_width(tmp_path):
+    from episode import BESIDE_GAP, DIAGRAM_SHARE, FRAME_WIDTH, config, content_area
 
     left, top, width, height = content_area()
-    right, right_top, half, right_height = content_area(beside=True)
+    right, right_top, part, right_height = content_area(beside=True)
     assert (right_top, right_height) == (top, height)
-    assert right + half == pytest.approx(left + width)
-    assert half < width / 2 and right > left + width / 2
+    assert right + part == pytest.approx(left + width)
+    assert part * config.frame_width == pytest.approx((FRAME_WIDTH - BESIDE_GAP) * (1 - DIAGRAM_SHARE))
+    assert DIAGRAM_SHARE < 0.5
 
 
-def test_a_cast_plays_in_the_deck_opened_as_a_file_at_the_size_vhs_would_record_it(tmp_path):
+def test_a_cast_plays_in_the_deck_opened_as_a_file_at_its_recorded_type_size(tmp_path):
     path = talk(tmp_path)
     cast = tmp_path / "example.cast"
     cast.write_text('{"version": 2, "width": 46, "height": 16, "font_size": 26}\n[0.01, "o", "$ "]\n')

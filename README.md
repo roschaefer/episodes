@@ -258,27 +258,30 @@ talk stop building until the episode shows the docs' version again. A
 console block no docs page runs, like a man page or a placeholder, says
 so: `` ```console untested ``; the post shows it as `console`.
 
-The talk records each example with VHS, named after its page and a hash
-of what it shows. `just talk 30-minutes de` records missing or stale
-examples before rendering; `just terminal-record` records every talk's
-examples and removes recordings no talk shows any more. The fingerprint
-includes the commands, expected output, theme and setup. Unchanged
-recordings are reused; a failed render preserves the last video. Blog
-builds do not run VHS.
+The talk records each example as an asciinema cast, named after its page
+and a hash of what it shows, in `talks/recordings/<name>.cast`.
+`just talk 30-minutes de` records missing or stale examples before
+rendering; `just terminal-record` records every talk's examples and
+removes recordings no talk shows any more. The fingerprint includes the
+commands, expected output, setup and the recording script. Unchanged
+recordings are reused; a failed recording keeps the last cast. Blog
+builds record nothing.
 
 A recording runs where its docs page runs the example: the commands of
 every scrut block before it on the page, hidden ones too, run in bash in
 a temporary directory, as scrut does, by `talks/recordings/docs-shell.sh`;
-`media/recordings/<name>/prepare.sh` holds them. Then the example is typed in fish.
-A recording fills a slide's content area, below its heading, where code
-blocks hang too: `terminal.tape` sets their type size and line pitch and a
-white theme, and the recordings script sets the area's size. An example
-gets the largest type size up to the slides' code size at which it fits;
-split a longer one in two.
-`terminal.fish` sets highlighting and the prompt.
-The per-example `.tape`, `.mp4` and `.sha256` files are
-generated artifacts. The tape generator currently rejects commands
-containing literal backticks.
+`media/recordings/<name>/prepare.sh` holds them. Then the example is
+typed in fish, in a pseudo-terminal, at a typist's pace; `terminal.fish`
+sets highlighting and the prompt. The cast keeps what the terminal
+printed, as text, with timestamps.
+
+Every recording has the same type size, 26 pixels of a full HD slide, and
+fills a slide's content area below its heading, or the part beside its
+diagram: the diagram gets 40% of the width. The pseudo-terminal is wide,
+so nothing wraps there; the cast shows its screen in the area's columns,
+and a line too wide wraps between words, and the build names it on every
+run: shorten it. A longer example shows its last lines; split it in two.
+Drawn code blocks have one size too, and wrap and warn the same way.
 
 A talk's live-demo part with `record = "<name>"` is recorded too: its
 `code`, one command per line, runs in an empty temporary directory with
@@ -287,25 +290,17 @@ an optional `setup`, which the recording types hidden. Its output isn't
 tested and may change; the recording keeps the output from when the
 commands last changed.
 
-HTML bundles each video for offline use. A slide's video plays from the
-start as soon as the slide shows, and pauses when leaving it. Press **D**
-(for demo; Reveal.js binds K to navigation) or click the video to pause
-or resume it. It has no playback controls or timeline. PDF slides and overview
-thumbnails show its final frame below the heading. Notes and numbering remain available.
-The idea and original Subtree recording came from the `vhs-tapes` branch,
-commit `6a2315c1`.
-
-An episode part with `terminal = "asciinema"` records its examples as
-asciinema casts instead (`video/casts.py`): a shell in a pseudo-terminal,
-typed into as the tape would type, keeps what it prints as text with
-timestamps in `talks/recordings/<name>.cast`. The web deck plays a cast
-with asciinema-player as text, sharp at any size, from the page itself,
-which may not fetch a file when opened as one, at the size VHS would
-record it, and starts and pauses as a video does. The PDF draws the
-cast's last screen as text, too. The player is bundled from the npm
+The web deck plays a cast with asciinema-player as text, sharp at any
+size, from the page itself, which may not fetch a file when opened as
+one. A slide's recording plays from the start as soon as the slide
+shows, and pauses when leaving it. Press **D** (for demo; Reveal.js binds
+K to navigation) or click it to pause or resume it. It has no playback
+controls or timeline. The PDF slides and overview thumbnails draw its
+last screen as text. The player is bundled from the npm
 `asciinema-player` 3.19.0 release (Apache-2.0): `dist/bundle/asciinema-player.min.js`,
 `dist/bundle/asciinema-player.css` and `LICENSE` in `video/vendor/asciinema-player`;
-the deck bundles DejaVu Sans Mono beside it.
+the deck bundles DejaVu Sans Mono beside it. The idea of recorded
+examples came from the `vhs-tapes` branch, commit `6a2315c1`.
 
 An independently recorded video can still be attached in a talk plan with
 `[[part.recording]]`, `code` matching exactly one episode code block, and

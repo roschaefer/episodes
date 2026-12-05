@@ -113,7 +113,7 @@ def spoken(markdown: str) -> str:
 BESIDE_GAP = 0.5
 # The part of the frame's width, without the gap, a diagram gets beside a
 # recording.
-DIAGRAM_SHARE = 0.5
+DIAGRAM_SHARE = 0.4
 # Code in a programming language, not a terminal session, is highlighted
 # as such and named above its box, so the viewer knows what they read.
 LANGUAGE_NAMES = {"js": "JavaScript"}
@@ -387,6 +387,50 @@ def shown_code(block: Block) -> str:
     return ADDRESS_LINE.sub("", block.content, count=1)
 
 
+def wrap(text: str, columns: int) -> list[tuple[int, int]]:
+    """Where a line too wide breaks: after the last space that fits, or
+    where it's full, for a word wider than a line."""
+    pieces, start = [], 0
+    while len(text) - start > columns:
+        space = text.rfind(" ", start + 1, start + columns + 1)
+        end = space + 1 if space > start else start + columns
+        pieces.append((start, end))
+        start = end
+    return pieces + [(start, len(text))]
+
+
+def code(text: str) -> Code:
+    return Code(
+        code_string=text,
+        language="console",
+        formatter_style="default",
+        background="rectangle",
+        background_config={"fill_color": "#F3F5F8", "fill_opacity": 1, "stroke_color": "#C9D1DB", "stroke_width": 1.5, "buff": CODE_INSET},
+        add_line_numbers=False,
+        paragraph_config={"font_size": CODE_FONT_SIZE, "line_spacing": CODE_LINE_SPACING},
+    )
+
+
+@cache
+def code_columns() -> int:
+    """How many characters of code fit the frame's width, at the one size code has."""
+    probe = 100
+    character = (code("x" * probe).width - 2 * CODE_INSET) / probe
+    return int((FRAME_WIDTH - 2 * CODE_INSET) / character)
+
+
+def wrapped_code(text: str) -> tuple[str, list[str]]:
+    """Code at its one size: a line too wide for the frame wraps between
+    words; and the lines that wrapped."""
+    lines, wrapped = [], []
+    for line in text.split("\n"):
+        pieces = wrap(line, code_columns())
+        if len(pieces) > 1:
+            wrapped.append(line)
+        lines += [line[start:end].rstrip() for start, end in pieces]
+    return "\n".join(lines), wrapped
+
+
 def written(code: str) -> list[str]:
     """The lines of a code block I wrote and can shorten: in a console
     session, the commands, not what Git prints, which is shown verbatim."""
@@ -474,7 +518,7 @@ def drawing(block: Block) -> Mobject:
         return commands(block.content)
     named = LANGUAGE_NAMES.get(block.language)
     code = Code(
-        code_string=shown_code(block),
+        code_string=wrapped_code(shown_code(block))[0],
         language=block.language if named else "console",
         formatter_style="default",
         background="rectangle",
@@ -615,11 +659,11 @@ def framed(block: Block) -> Mobject:
         mobject = drawing(block)
     if block.kind == "image" and not block.beside:
         mobject.scale_to_fit_width(12)
+    if block.kind == "code" and (wrapped := wrapped_code(shown_code(block))[1]):
+        print(f"A code block's lines are too wide for the frame and wrap between words; shorten them:\n" + "\n".join(wrapped), file=sys.stderr)
     hangs = block.kind in ("code", "image", "commands")
     content_height = CONTENT_TOP + FRAME_HEIGHT / 2 if hangs else FRAME_HEIGHT
     if mobject.width > FRAME_WIDTH or mobject.height > content_height:
-        if block.kind == "code" and drawing(Block("code", "\n".join(written(shown_code(block))))).width > FRAME_WIDTH:
-            print(f"A code block doesn't fit the frame and shrinks; shorten its lines:\n{block.content}", file=sys.stderr)
         mobject.scale(min(FRAME_WIDTH / mobject.width, content_height / mobject.height))
     if hangs:
         mobject.align_to([CONTENT_LEFT, 0, 0], LEFT).set_y(CONTENT_TOP - mobject.height / 2)

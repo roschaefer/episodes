@@ -45,7 +45,8 @@ ok   vendor/a/e fetched
 I resolve the conflict as in any merge, and commit:
 
 ```console
-$ printf 'a seed\na in the monorepo\na upstream\n' >vendor/a/file.txt &&
+$ printf 'a seed\na in the monorepo\na upstream\n' \
+>     >vendor/a/file.txt &&
 >   git add vendor/a/file.txt &&
 >   git commit -q --no-edit
 ```

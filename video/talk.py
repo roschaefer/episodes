@@ -97,14 +97,11 @@ def talk_blocks(talk: Path, lang: str, episodes: Path = EPISODES) -> list[Block]
             visuals = live(parse(find_episode(part["episode"], episodes) / f"{lang}.md"))
             if part.get("diagram_beside_code"):
                 visuals = diagram_beside_code(visuals)
-            record = record_example
-            if part.get("terminal") == "asciinema":
-                from casts import cast as record
             for block in visuals:
                 if block.example:
-                    block.video = record(block.example)
+                    block.video = record_example(block.example)
                 elif block.beside and block.beside.example:
-                    block.video = record(block.beside.example, beside=True)
+                    block.video = record_example(block.beside.example, beside=True)
             for recording in part.get("recording", []):
                 matches = [block for block in visuals if block.kind == "code" and block.content == recording["code"].strip()]
                 if len(matches) != 1:

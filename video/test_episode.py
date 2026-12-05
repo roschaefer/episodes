@@ -215,9 +215,16 @@ def test_a_code_block_keeps_its_font_size_short_or_long(line):
     assert framed(block).width == pytest.approx(drawing(block).width)
 
 
-def test_a_code_block_too_wide_for_the_frame_shrinks_to_fit(capsys):
-    assert framed(Block("code", "x" * 200)).width <= FRAME_WIDTH
-    assert "shorten its lines" in capsys.readouterr().err
+def test_a_code_block_too_wide_for_the_frame_keeps_its_size_and_wraps_between_words(capsys):
+    from episode import code_columns
+    line = "ok   vendor/pkg-a: recorded f3dbe32 as the synced commit -- the folder already has its files " * 2
+    framed(Block("code", line.strip()))
+    assert "wrap between words" in capsys.readouterr().err
+    short = framed(Block("code", "$ git status"))
+    wrapped = framed(Block("code", line.strip()))
+    assert wrapped.width <= FRAME_WIDTH
+    assert wrapped.height > short.height
+    assert code_columns() > 60
 
 
 def test_a_code_blocks_address_line_is_no_code_but_goes_below_it_by_the_qr_code():
