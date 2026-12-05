@@ -77,5 +77,10 @@ diagram_beside_code = true
 minutes = 3
 
 [[part]]
+episode = "30-a-conflict-in-a-recursive-pull"
+diagram_beside_code = true
+minutes = 2
+
+[[part]]
 episode = "28-package-managers"
 minutes = 2
