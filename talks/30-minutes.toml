@@ -81,3 +81,33 @@ minutes = 2
 [[part]]
 episode = "28-package-managers"
 minutes = 2
+
+[[part]]
+episode = "31-updating-a-transitive-dependency"
+diagram_beside_code = true
+minutes = 2
+
+[[part]]
+episode = "32-diamonds"
+diagram_beside_code = true
+minutes = 2
+
+[[part]]
+episode = "33-cycles"
+minutes = 2
+
+[[part]]
+episode = "34-updates-as-diffs"
+minutes = 2
+
+[[part]]
+episode = "35-building-and-testing-dependencies"
+minutes = 2
+
+[[part]]
+episode = "36-ai-agents-and-dependencies"
+minutes = 2
+
+[[part]]
+episode = "37-checking-out-mirrors-once"
+minutes = 2
