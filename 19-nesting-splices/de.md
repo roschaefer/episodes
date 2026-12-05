@@ -54,7 +54,7 @@ Im Repository von `a` ist `b/` wieder ein Splice, um diese Änderung vor `m`. Do
 ![Der Baum: das Monorepo bei n; vendor/a/ bei l, dann gestrichelt n Strich; b/ bei m, dann n Strich, durchgezogen](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/nested-pushed-b.drawio.svg)
 
 ```console
-$ git splice push vendor/a/b vendor/a --exec 'test "$GIT_SPLICE_EVENT" != after-push'
+$ git splice push --all --exec 'test "$GIT_SPLICE_EVENT" != after-push'
 ok   vendor/a/b: pushed 8ba29ca to main
 !!   --exec stopped push at after-push of vendor/a/b, what it did so far stays -- re-run push to go on
 ```
@@ -66,7 +66,7 @@ ok   vendor/a/b: pushed 8ba29ca to main
 ![Der Baum: das Monorepo bei n; vendor/a/ bei l, dann n Strich, durchgezogen; b/ bei m, dann ebenso](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/nested-pushed.drawio.svg)
 
 ```console
-$ git splice push vendor/a/b vendor/a
+$ git splice push --all
 ok   vendor/a/b: nothing to push
 ok   vendor/a: pushed 7d86ca5 to main
 ```

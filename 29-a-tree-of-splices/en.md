@@ -10,38 +10,56 @@ Nested splices form a tree: the monorepo at the root, and below each splice the 
 
 ## `git splice push`: bottom-up
 
-Three upstreams nest: `a` has `b` spliced in, and `b` has `c`. The docs scenario Three levels builds them, and these commands open it in a sandbox:
+A tree of four upstreams: `a` has `b` spliced in, with `c` in it, and `d` too. The docs scenario A failed push below builds it, and these commands open it in a sandbox:
 
-![The tree: the monorepo at s; vendor/a/ at a1; in it, b/ at b1, with c/ at c1 in it](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/02-three-levels/tree.drawio.svg)
+![The tree: the monorepo at s; vendor/a/ at a1; in it, b/ at b1, with c/ at c1 in it, and d/ at d1](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/step-0.drawio.svg)
 
 ```console untested
-# git-splice.roschaefer.de/docs/scenarios/nested-splices/nested-splices/three-levels
+# git-splice.roschaefer.de/docs/scenarios/nested-splices/recursion/recursive-pull/failed-push-below
 git clone https://github.com/roschaefer/git-splice.git
 cd git-splice
-nix develop -c just sandbox 09-scenarios/05-nested-splices/01-nested-splices/02-three-levels
+nix develop -c just sandbox 09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/failed-push-below
 ```
 
-The monorepo changes `vendor/a/b/c/` in `m`:
+The monorepo changes `vendor/a/b/c/` in `m1`. Every rebuild above it has a copy of it, `m1'`, dashed: no upstream has it yet:
 
-![The tree: the monorepo at m; vendor/a/ at a1, then dashed m prime; b/ at b1, then the same; c/ at c1, then the same](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/02-three-levels/push-before.drawio.svg)
+![The tree: the monorepo at m1; vendor/a/ at a1, then dashed m1 prime; b/ at b1, then the same; c/ at c1, then the same; d/ at d1](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/failed-push-before.drawio.svg)
 
-Every level's rebuild has a copy of it, `m'`. It's dashed: no upstream has it yet. `c`'s upstream gets its copy first:
+```console
+$ echo "c in the monorepo" >>vendor/a/b/c/file.txt &&
+>   git commit -q -am "m1: c in the monorepo"
+```
 
-![The tree: the monorepo at m; vendor/a/ at a1, then dashed m prime; b/ at b1, then the same; c/ at c1, then m prime, solid](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/02-three-levels/push-pushed-c.drawio.svg)
+Meanwhile `c`'s upstream gets a commit from someone else, `c2`. `push --all` goes bottom-up and starts at `c`. Its upstream rejects the push, since it's no fast-forward. So `push --all` doesn't push the splices above it at all:
 
-Then `b`'s upstream. Its `m'` records `c`'s `m'` as the commit of `c/`, which `c`'s upstream has now:
+![The tree, unchanged: the monorepo at m1; vendor/a/, b/ and c/ each with the dashed m1 prime; d/ at d1](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/failed-push-before.drawio.svg)
 
-![The tree: the monorepo at m; vendor/a/ at a1, then dashed m prime; b/ at b1, then m prime, solid; c/ at c1, then m prime, solid](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/02-three-levels/push-pushed-b.drawio.svg)
+```console
+$ git splice push --all
+To $UPSTREAM-c.git
+ ! [rejected]        30bd30abe9a17ddfcf3e4f0626dedab790bc0e07 -> main (fetch first)
+error: failed to push some refs to '$UPSTREAM-c.git'
+!!   vendor/a/b/c: push failed
+!!   vendor/a/b: not pushed, since vendor/a/b/c below it failed
+ok   vendor/a/d: nothing to push
+!!   vendor/a: not pushed, since vendor/a/b/c below it failed
+!!   Failed: vendor/a/b/c vendor/a/b vendor/a
+```
 
-And last, `a`'s upstream:
+Were I to push `b` anyway, its upstream would record `c/` at `m1'`, a commit `c`'s upstream doesn't have:
 
-![The tree: the monorepo at m; vendor/a/ at a1, then m prime, solid; b/ at b1, then the same; c/ at c1, then the same](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/02-three-levels/push-pushed.drawio.svg)
+![The tree after the push of vendor/a/b: b/'s m1 prime is solid, c/'s dashed, since c's upstream doesn't have it; vendor/a/ wasn't pushed](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/failed-push-pushed-b.drawio.svg)
 
-Every record names a commit its upstream already has. That's why push goes bottom-up.
+```console
+$ git splice push vendor/a/b
+ok   vendor/a/b: pushed e879cb1 to main
+```
+
+That's why push goes bottom-up: every record should name a commit its upstream already has.
 
 ## `git splice pull`: top-down
 
-Now the other way, in a wider tree, a new sandbox from the docs scenario A recursive pull. `a` has `b`, with `c` in it, and `d`:
+Now the other way, with the same tree, built afresh in a new sandbox from the docs scenario A recursive pull:
 
 ![The tree: the monorepo at s; vendor/a/ at a1; in it, b/ at b1, with c/ at c1 in it, and d/ at d1](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/step-0.drawio.svg)
 
@@ -68,8 +86,17 @@ Then `d/`:
 
 ![The tree: the monorepo at pd; vendor/a/ at a2, then dashed pd prime; b/ at b2, then dashed pc prime; c/ at c2; d/ at d2; e/ at e1; all outlined blue](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/step-d.drawio.svg)
 
-Each step was a commit of its own: `pa`, `pb`, `pc` and `pd`. At the end, the pull folds them into one, `p`:
+Each step was a commit of its own: `pa`, `pb`, `pc` and `pd`. At the end, the pull folds them into one, `p`: one commit for the whole tree, and in each splice above a pulled one, a copy of it, `p'`. `status` shows what of it isn't pushed yet:
 
 ![The tree after folding: one pull commit p, with copies in each updated splice](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/step-folded.drawio.svg)
 
-One commit for the whole tree, and in each splice above a pulled one, one copy of it.
+```console
+$ git splice status
+On branch main
+
+  ahead 1     vendor/a
+  ahead 1     vendor/a/b
+  up to date  vendor/a/b/c
+  up to date  vendor/a/d
+  up to date  vendor/a/e
+```

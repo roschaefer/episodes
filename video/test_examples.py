@@ -217,11 +217,11 @@ def test_a_recording_beside_a_diagram_has_half_the_width_and_a_name_of_its_own(t
     assert recordings.font_size('$ ' + 'x' * 36, beside=True) < recordings.font_size('$ ' + 'x' * 36) == 38
 
 
-def test_a_typed_line_keeps_a_column_free_for_the_cursor():
-    command = '$ export B=$(git splice boundary lib)'
-    font = recordings.font_size(command, beside=True)
+@pytest.mark.parametrize('line', ['$ export B=$(git splice boundary lib)', 'ok   vendor/a: pushed 7d86ca5 to main'])
+def test_a_line_keeps_its_last_column_free_typed_or_output(line):
+    font = recordings.font_size(line, beside=True)
     width = recordings.size(beside=True)[0] - 2 * recordings.padding()
-    assert recordings.terminal_columns(width, font) > len(command)
+    assert recordings.terminal_columns(width, font) > len(line)
 
 
 def test_a_log_line_beside_a_diagram_shrinks_the_type_below_the_full_widths_smallest_size_to_fit():

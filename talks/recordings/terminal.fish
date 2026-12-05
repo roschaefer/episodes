@@ -10,12 +10,14 @@ set -g fish_color_quote 247044
 # a command name is still incomplete.
 set -g fish_autosuggestion_enabled 0
 set -g fish_color_error 081421
+# Paths the docs show by their variable's name, as their setup's git does;
+# an empty pattern replaces nothing.
 function git
-    if test -z "$COMPARISON"
+    if test -z "$COMPARISON$UPSTREAM"
         command git $argv 2>&1
         return
     end
-    command git $argv 2>&1 | string replace --all -- "$COMPARISON" '$COMPARISON'
+    command git $argv 2>&1 | string replace --all -- "$COMPARISON" '$COMPARISON' | string replace --all -- "$UPSTREAM" '$UPSTREAM'
     # git's status, not string replace's, which fails when nothing matched,
     # so that && after a quiet command goes on.
     return $pipestatus[1]

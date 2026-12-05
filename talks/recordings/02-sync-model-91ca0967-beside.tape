@@ -1,7 +1,7 @@
 Output talks/recordings/02-sync-model-91ca0967-beside.mp4
 Set Shell bash
 Set FontFamily "DejaVu Sans Mono"
-Set FontSize 38
+Set FontSize 36
 Set LineHeight 1.25
 Set TypingSpeed 45ms
 Set CursorBlink false

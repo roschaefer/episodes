@@ -64,8 +64,9 @@ def font_size(body: str, beside: bool = False) -> int:
     example and the prompt after it fit the terminal. A line too long even
     at the smallest size wraps at any size."""
     width, height = (side - 2 * padding() for side in size(beside))
-    # A typed line needs a column more, for the cursor after it.
-    lines = [line + " " if line.startswith("$ ") else line for line in body.split("\n")] + ["$ "]
+    # A line needs a column more than it has: a typed one for the cursor
+    # after it, and output, too, wraps at the last column.
+    lines = [line + " " for line in body.split("\n")] + ["$ "]
     smallest = SMALLEST_FONT_SIZE_BESIDE if beside else SMALLEST_FONT_SIZE
     narrowest = terminal_columns(width, smallest)
     for font in range(FONT_SIZE, smallest - 1, -1):

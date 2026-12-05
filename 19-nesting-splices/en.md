@@ -54,7 +54,7 @@ In `a`'s repository, `b/` is a splice again, ahead of `m` by that change. Rebuil
 ![The tree: the monorepo at n; vendor/a/ at l, then dashed n prime; b/ at m, then n prime, solid](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/nested-pushed-b.drawio.svg)
 
 ```console
-$ git splice push vendor/a/b vendor/a --exec 'test "$GIT_SPLICE_EVENT" != after-push'
+$ git splice push --all --exec 'test "$GIT_SPLICE_EVENT" != after-push'
 ok   vendor/a/b: pushed 8ba29ca to main
 !!   --exec stopped push at after-push of vendor/a/b, what it did so far stays -- re-run push to go on
 ```
@@ -66,7 +66,7 @@ ok   vendor/a/b: pushed 8ba29ca to main
 ![The tree: the monorepo at n; vendor/a/ at l, then n prime, solid; b/ at m, then the same](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/nested-pushed.drawio.svg)
 
 ```console
-$ git splice push vendor/a/b vendor/a
+$ git splice push --all
 ok   vendor/a/b: nothing to push
 ok   vendor/a: pushed 7d86ca5 to main
 ```
