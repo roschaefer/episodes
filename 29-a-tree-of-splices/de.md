@@ -30,7 +30,7 @@ $ echo "c in the monorepo" >>vendor/a/b/c/file.txt &&
 >   git commit -q -am "m1: c in the monorepo"
 ```
 
-Inzwischen bekommt der Upstream von `c` einen Commit von jemand anderem, `c2`. `push --all` geht bottom-up und beginnt bei `c`. Dessen Upstream lehnt den Push ab, denn er ist kein Fast-Forward. Also pusht `push --all` die Splices darüber gar nicht erst:
+Inzwischen bekommt der Upstream von `c` einen Commit von jemand anderem, `c2`. `push --all` geht bottom-up und beginnt bei `c`. Dessen Upstream lehnt den Push ab, denn er ist kein Fast-Forward. Dort hält der rekursive Push an: `push --all` pusht die Splices über `c` gar nicht erst, nur `d`, das nichts damit zu tun hat:
 
 ![Der Baum, unverändert: das Monorepo bei m1; vendor/a/, b/ und c/ jeweils mit dem gestrichelten m1 Strich; d/ bei d1](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/failed-push-before.drawio.svg)
 
@@ -46,7 +46,7 @@ ok   vendor/a/d: nothing to push
 !!   Failed: vendor/a/b/c vendor/a/b vendor/a
 ```
 
-Würde ich `b` trotzdem pushen, hielte sein Upstream `c/` bei `m1'` fest, einem Commit, den der Upstream von `c` nicht hat:
+Ein Push auf einen ausdrücklich genannten Splice ist aber nicht rekursiv. Pushe ich `b` allein, gelingt das, obwohl `c` darin nicht gepusht ist. Dann hält der Upstream von `b` `c/` bei `m1'` fest, einem Commit, den der Upstream von `c` nicht hat:
 
 ![Der Baum nach dem Push von vendor/a/b: das m1 Strich von b/ ist durchgezogen, das von c/ gestrichelt, denn der Upstream von c hat es nicht; vendor/a/ wurde nicht gepusht](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/failed-push-pushed-b.drawio.svg)
 

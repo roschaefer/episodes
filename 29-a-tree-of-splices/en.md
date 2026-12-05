@@ -30,7 +30,7 @@ $ echo "c in the monorepo" >>vendor/a/b/c/file.txt &&
 >   git commit -q -am "m1: c in the monorepo"
 ```
 
-Meanwhile `c`'s upstream gets a commit from someone else, `c2`. `push --all` goes bottom-up and starts at `c`. Its upstream rejects the push, since it's no fast-forward. So `push --all` doesn't push the splices above it at all:
+Meanwhile `c`'s upstream gets a commit from someone else, `c2`. `push --all` goes bottom-up and starts at `c`. Its upstream rejects the push, since it's no fast-forward. The recursive push stops there: `push --all` doesn't push the splices above `c` at all, only `d`, which has nothing to do with it:
 
 ![The tree, unchanged: the monorepo at m1; vendor/a/, b/ and c/ each with the dashed m1 prime; d/ at d1](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/failed-push-before.drawio.svg)
 
@@ -46,7 +46,7 @@ ok   vendor/a/d: nothing to push
 !!   Failed: vendor/a/b/c vendor/a/b vendor/a
 ```
 
-Were I to push `b` anyway, its upstream would record `c/` at `m1'`, a commit `c`'s upstream doesn't have:
+A push of one splice, named explicitly, isn't recursive, though. Pushing `b` on its own succeeds, even though `c` inside it isn't pushed. Then `b`'s upstream records `c/` at `m1'`, a commit `c`'s upstream doesn't have:
 
 ![The tree after the push of vendor/a/b: b/'s m1 prime is solid, c/'s dashed, since c's upstream doesn't have it; vendor/a/ wasn't pushed](../git-splice/docs/09-scenarios/05-nested-splices/05-recursion/01-recursive-pull/failed-push-pushed-b.drawio.svg)
 
