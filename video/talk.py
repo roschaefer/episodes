@@ -4,7 +4,7 @@ questions. Next to it, the folder <talk>-<lang>/ has the same slides as a
 web page, with a presenter view: the slide, the next one, the time, and
 what I say over it. See ../README.md.
 
-    talk.py <talk> <lang> [l|m|h|k]
+    talk.py <talk> <lang>
 """
 
 import html
@@ -145,16 +145,16 @@ def deck(blocks: list[Block], images: list[Path], out: Path, title: str, lang: s
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (3, 4):
+    if len(sys.argv) != 3:
         raise SystemExit(__doc__)
-    from slides import pdf, stills
+    from slides import render
 
     name, lang = sys.argv[1], sys.argv[2]
     talk = EPISODES / "talks" / f"{name}.toml"
     if not talk.is_file():
         raise SystemExit(f"No talk {name!r}. Talks: {', '.join(path.stem for path in sorted(talk.parent.glob('*.toml')))}")
     blocks = talk_blocks(talk, lang)
-    images = stills(blocks, f"talk-{name}-{lang}", *sys.argv[3:])
     out = EPISODES / "media" / "talks" / f"{name}-{lang}"
-    print(pdf(images, out.with_suffix(".pdf")))
+    pdf, images = render(blocks, f"talk-{name}-{lang}", out.with_suffix(".pdf"))
+    print(pdf)
     print(deck(blocks, images, out, tomllib.loads(talk.read_text())["title"][lang], lang))

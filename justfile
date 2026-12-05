@@ -19,25 +19,25 @@ video id lang="en" quality="l" voice="piper":
 record id lang="en":
     {{shell}} 'EPISODE={{id}} EPISODE_LANG={{lang}} VOICE=recorder uv run manim -qh video/episode.py Episode'
 
-# Render an episode's slides in a language (en, de) as a PDF, one page per block of the video: quality l(ow), m(edium), h(igh) or k (4K)
-slides id lang="en" quality="h":
-    {{shell}} 'uv run python video/slides.py {{id}} {{lang}} {{quality}}'
+# Render an episode's slides in a language (en, de) as a vector PDF, one page per block of the video
+slides id lang="en":
+    {{shell}} 'uv run python video/slides.py {{id}} {{lang}}'
 
-# Render a talk, talks/<talk>.toml, in a language (en, de) as one PDF of slides: quality l(ow), m(edium), h(igh) or k (4K)
-talk name lang="en" quality="h":
-    {{shell}} 'uv run python video/talk.py {{name}} {{lang}} {{quality}}'
+# Render a talk, talks/<talk>.toml, in a language (en, de) as one vector PDF of slides
+talk name lang="en":
+    {{shell}} 'uv run python video/talk.py {{name}} {{lang}}'
 
 # Serve generated talks locally for Reveal.js speaker view (http://localhost:8000/<talk>-<lang>/)
 talk-serve port="8000":
     {{shell}} 'uv run python -m http.server {{port}} --bind 127.0.0.1 --directory media/talks'
 
-# Rebuild the talk's PDF and HTML on source changes; low quality for fast previews
-talk-watch name lang="en" quality="l":
-    {{shell}} 'uv run python video/watch.py talk {{name}} {{lang}} {{quality}}'
+# Rebuild the talk's PDF and HTML on source changes
+talk-watch name lang="en":
+    {{shell}} 'uv run python video/watch.py talk {{name}} {{lang}}'
 
 # Rebuild an episode's PDF slides on source changes
-slides-watch id lang="en" quality="l":
-    {{shell}} 'uv run python video/watch.py slides {{id}} {{lang}} {{quality}}'
+slides-watch id lang="en":
+    {{shell}} 'uv run python video/watch.py slides {{id}} {{lang}}'
 
 # List an episode's paragraphs in a language, numbered, and which of them I've recorded
 voiceovers id lang="en":

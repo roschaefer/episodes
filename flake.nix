@@ -41,6 +41,8 @@
             pkgs.ffmpeg
             # Turns the diagrams' text into paths, which Manim can draw.
             pkgs.inkscape
+            # The slides' tests list a PDF's images with pdfimages.
+            pkgs.poppler-utils
             # manim-voiceover imports the sox package, which looks for it.
             pkgs.sox
             # For uv to build pycairo and pyaudio from source.

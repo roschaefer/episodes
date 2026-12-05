@@ -48,11 +48,10 @@ def main() -> None:
     parser.add_argument("target", choices=("talk", "slides"))
     parser.add_argument("name")
     parser.add_argument("lang", nargs="?", default="en", choices=("en", "de"))
-    parser.add_argument("quality", nargs="?", default="l", choices=("l", "m", "h", "k"))
     args = parser.parse_args()
     roots = [EPISODES / "video", EPISODES / "talks", EPISODES / "git-splice" / "docs", EPISODES / "git-splice" / "test"]
     roots += [path for path in EPISODES.glob("[0-9]*-*") if path.is_dir()]
-    command = [sys.executable, str(EPISODES / "video" / f"{args.target}.py"), args.name, args.lang, args.quality]
+    command = [sys.executable, str(EPISODES / "video" / f"{args.target}.py"), args.name, args.lang]
     try:
         watch(command, roots)
     except KeyboardInterrupt:

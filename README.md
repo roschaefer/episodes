@@ -145,8 +145,7 @@ just video-test              # test how an episode becomes blocks and a post
 ```
 
 Watch mode builds immediately and watches episode Markdown, images, talk
-plans, documentation, and rendering code. It defaults to low quality for
-fast previews; append `h` for full HD. Refresh the browser after a rebuild.
+plans, documentation, and rendering code. Refresh the browser after a rebuild.
 Build errors leave the watcher running, ready to retry after an edit.
 Stop it with Ctrl-C.
 
@@ -158,8 +157,11 @@ The video and its subtitles (`.srt`) are written to
 
 The slides for a talk are the video's blocks as stills, as the video shows
 them: `just slides <id> <lang>` writes `media/slides/<nn>-<id>-<lang>.pdf`,
-at 13.33 by 7.5 inches, the size of a widescreen slide. Slide numbers are
-rendered into each image, so they also appear in PDFs and the HTML viewer.
+at 13.33 by 7.5 inches, the size of a widescreen slide. Manim's camera
+draws them as vectors there, not pixels, so text, code and diagrams stay
+sharp at any size; only a photo or a recording's last frame keeps its own
+pixels. Slide numbers are drawn on each slide, so they also appear in
+PDFs and the HTML viewer.
 
 A talk, `talks/<talk>.toml`, has an optional author and a list of parts,
 each an episode, a live demo with commands in `code`, or git-splice's
@@ -186,8 +188,8 @@ into the window; use Preview size for larger thumbnails or Fit all to reset. Pre
 The viewer bundles Reveal.js 6.0.2 (MIT) from the npm `reveal.js` release in
 `video/vendor/reveal.js`, including its license. To update it, replace
 `dist/reset.css`, `dist/reveal.css`, `dist/reveal.js`, `dist/plugin/notes.js`,
-and `LICENSE` from a pinned release, then rebuild the talks. The PDF export
-continues to use the rendered slide images.
+and `LICENSE` from a pinned release, then rebuild the talks. Each slide is
+an SVG, drawn like the PDF's page.
 
 To record, `just record <id> <lang>` shows
 each paragraph not recorded yet: press Enter, wait a second, speak, and
