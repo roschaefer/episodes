@@ -188,6 +188,21 @@ def test_the_docs_card_and_a_code_blocks_address_line_link_to_what_they_show():
     assert shown_link(Block("code", "# example.org/docs\ngit clone x")) == "https://example.org/docs"
 
 
+def test_a_qr_code_names_the_site_and_the_pages_title_for_viewers_to_find_it_there():
+    from episode import shown_page
+    assert shown_page(Block("code", "# git-splice.roschaefer.de/docs/scenarios/nested-splices/recursion/recursive-pull/step-by-step\ngit status")) == [
+        "git-splice.roschaefer.de", "Scenario: a recursive pull, step by step"]
+    assert shown_page(Block("code", "# en.wikipedia.org/wiki/Specification_by_example\nx")) == ["en.wikipedia.org", "Specification by example"]
+    assert shown_page(Block("code", "# example.org/docs\nx")) == ["example.org/docs"]
+
+
+def test_a_docs_address_without_a_page_fails_the_build():
+    from episode import shown_page
+    from post import EpisodeError
+    with pytest.raises(EpisodeError, match="nothing in docs/03-concepts for no-such-page"):
+        shown_page(Block("code", "# git-splice.roschaefer.de/docs/concepts/no-such-page\nx"))
+
+
 def test_blocks_without_an_address_for_viewers_have_no_link():
     assert shown_link(Block("code", "git clone https://git.example.com/lib.git")) is None
     assert shown_link(Block("code", "$ git status --short\n# M app/main.txt")) is None
@@ -206,7 +221,7 @@ def test_a_code_block_too_wide_for_the_frame_shrinks_to_fit(capsys):
 
 
 def test_a_code_blocks_address_line_is_no_code_but_goes_below_it_by_the_qr_code():
-    block = Block("code", "# git-splice.roschaefer.de/docs/sandbox\nnix develop -c just sandbox")
+    block = Block("code", "# git-splice.roschaefer.de/docs/getting-started/sandbox\nnix develop -c just sandbox")
     assert shown_code(block) == "nix develop -c just sandbox"
     code, corner = framed(block)
     assert corner.get_top()[1] < code.get_bottom()[1]
@@ -326,7 +341,7 @@ def test_a_long_heading_breaks_into_lines_of_about_the_same_width():
 
 def test_a_reference_below_the_content_keeps_the_heading_in_its_fixed_area():
     heading, _ = framed(Block("code", "git status", heading="Example"))
-    visual, corner = framed(Block("code", "# git-splice.roschaefer.de/docs/sandbox\ngit status", heading="Example"))
+    visual, corner = framed(Block("code", "# git-splice.roschaefer.de/docs/getting-started/sandbox\ngit status", heading="Example"))
     linked_heading, code = visual
     assert linked_heading.get_center()[1] == pytest.approx(heading.get_center()[1])
     assert code.get_top()[1] == pytest.approx(framed(Block("code", "git status", heading="Example"))[1].get_top()[1])
@@ -368,9 +383,8 @@ def test_a_sandbox_beside_a_diagram_shows_the_qr_code_of_its_page_instead_of_its
     slide = framed(Block("image", str(tmp_path / "rope.png"), beside=sandbox))
     image, card = slide
     assert card.width == pytest.approx(page_card(sandbox).width)
-    assert "".join(line.text for line in card[1]) == "git-splice.roschaefer.de/docs/concepts/sync-model"
-    assert card.width <= max(card[0].width, max(line.width for line in card[1])) + 1e-6
-    assert all(line.width <= card[0].width or "/" not in line.text[1:] for line in card[1])
+    assert [line.original_text for line in card[1]] == ["git-splice.roschaefer.de", "Sync model"]
+    assert all(line.width <= card[0].width or " " not in line.original_text for line in card[1])
     assert image.get_top()[1] == pytest.approx(card.get_top()[1])
 
 

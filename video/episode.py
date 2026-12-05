@@ -15,6 +15,7 @@ import json
 import os
 import re
 import subprocess
+import urllib.parse
 import sys
 from functools import cache
 from itertools import combinations
@@ -30,7 +31,8 @@ import qrcode.image.svg
 from pydub import AudioSegment
 
 from examples import Example, find_example
-from post import ADDRESS, COMMENT_PROMPT, DOCS_SITE, EPISODES, docs_chapter
+import post
+from post import ADDRESS, COMMENT_PROMPT, DOCS_SITE, EPISODES, EpisodeError, docs_chapter
 
 WORDS_PER_MINUTE = 150
 # Seconds of quiet after a paragraph, and after the last one a block shows.
@@ -336,6 +338,47 @@ def shown_link(block: Block) -> str | None:
     return address if "://" in address else f"https://{address}"
 
 
+def page_title(site: str, path: str) -> str | None:
+    """The title of the page at site/path, where the address alone says
+    it: a page of the git-splice docs, or a Wikipedia article."""
+    if site == DOCS_SITE:
+        page = post.GIT_SPLICE
+        for name in path.split("/"):
+            folder = page
+            page = next((child for child in sorted(folder.iterdir()) if re.fullmatch(rf"(\d+-)?{re.escape(name)}(\.md)?", child.name)), None)
+            if page is None:
+                raise EpisodeError(f"No docs page at {site}/{path}: nothing in {folder.relative_to(post.GIT_SPLICE)} for {name}")
+        if page.is_dir():
+            page = page / "README.md"
+        return re.search(r"^# +(.+)$", page.read_text(), re.MULTILINE).group(1)
+    if site.endswith(".wikipedia.org") and path.startswith("wiki/"):
+        return urllib.parse.unquote(path.removeprefix("wiki/")).replace("_", " ")
+    return None
+
+
+def shown_page(block: Block) -> list[str]:
+    """What a block's QR code leads to, for viewers to find it without
+    typing a long address: the site and the page's title, or, without a
+    title, the address."""
+    address = shown_address(block)
+    site, _, path = address.partition("/")
+    title = page_title(site, path) if path else None
+    return [site, title] if title else [address]
+
+
+def caption(block: Block, width: float, font_size: int) -> VGroup:
+    """The page a QR code leads to, in lines at most width wide, if their
+    words allow."""
+    lines = []
+    for text in shown_page(block):
+        lines.append("")
+        for word in re.split(r"(?<=[ /])", text):
+            if lines[-1] and Text(lines[-1] + word, font_size=font_size).width > width:
+                lines.append("")
+            lines[-1] += word
+    return VGroup(*(Text(line.strip(), color="#5d7189", font_size=font_size) for line in lines)).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
+
+
 def shown_code(block: Block) -> str:
     """A code block's code: its # address line is no code, the video shows it beside the QR code."""
     return ADDRESS_LINE.sub("", block.content, count=1)
@@ -379,7 +422,7 @@ def with_link(block: Block, mobject: Mobject) -> Mobject:
         card = VGroup(mobject, qr_code(link)).arrange(RIGHT, buff=0.6)
         return card.scale_to_fit_width(FRAME_WIDTH) if card.width > FRAME_WIDTH else card
     corner = VGroup(
-        Text(shown_address(block), color="#5d7189", font_size=18),
+        caption(block, FRAME_WIDTH / 3, 18),
         qr_code(link).scale_to_fit_height(QR_SIZE),
     ).arrange(RIGHT, buff=0.3, aligned_edge=DOWN)
     corner.to_corner(DOWN + RIGHT, buff=0.6)
@@ -529,19 +572,9 @@ def heading(text: str, left: float | None = None) -> Mobject:
 
 def page_card(block: Block) -> Mobject:
     """A code block that leads to a page, shown beside a diagram: half the
-    width holds no command to copy, so its QR code and address lead there."""
+    width holds no command to copy, so its QR code and the page's title lead there."""
     qr = qr_code(shown_link(block)).scale_to_fit_height(QR_SIZE)
-    lines = [""]
-    for part in re.split(r"(?=/)", shown_address(block)):
-        if lines[-1] and address_line(lines[-1] + part).width > qr.width:
-            lines.append("")
-        lines[-1] += part
-    address = VGroup(*(address_line(line) for line in lines)).arrange(DOWN, buff=0.12, aligned_edge=LEFT)
-    return VGroup(qr, address).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
-
-
-def address_line(text: str) -> Mobject:
-    return Text(text, color="#5d7189", font_size=20)
+    return VGroup(qr, caption(block, qr.width, 20)).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
 
 
 def side_by_side(left: Block, right: Block) -> Mobject:
