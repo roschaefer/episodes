@@ -78,9 +78,11 @@ def badge(x: float, y: float, label: str) -> str:
             + text(x + w / 2, y, label, size=17, colour=MUTED, anchor="middle"))
 
 
-def repository(x: float, y: float, w: float, h: float, name: str, kind: str, visibility: str | None = None) -> str:
-    """A repository's frame, its name after its icon in its top line."""
-    parts = [box(x, y, w, h), icon(kind, x + 16, y + 16), text(x + 54, y + 29, name, weight="bold")]
+def repository(x: float, y: float, w: float, h: float, name: str, kind: str, visibility: str | None = None, highlighted: bool = False) -> str:
+    """A repository's frame, its name after its icon in its top line;
+    highlighted like the folder it syncs with."""
+    frame = box(x, y, w, h, stroke=BLUE, fill=FILL) if highlighted else box(x, y, w, h)
+    parts = [frame, icon(kind, x + 16, y + 16), text(x + 54, y + 29, name, weight="bold")]
     if visibility:
         parts.append(badge(x + 62 + len(name) * 13.2, y + 29, visibility))
     return "".join(parts)
@@ -128,7 +130,7 @@ DRAWINGS = {
         folder(40, 120, "accounting/"),
         folder(40, 210, "tools/", highlighted=True, w=380),
         arrow(432, 210, 588, 210, both=True),
-        repository(590, 60, 360, 230, "tools.git", "eye", "Public"),
+        repository(590, 60, 360, 230, "tools.git", "eye", "Public", highlighted=True),
         icon("issue-opened", 616, 128, colour="#1a7f37"), text(654, 141, "issues"),
         icon("git-pull-request", 616, 178, colour="#1a7f37"), text(654, 191, "pull requests"),
         icon("people", 616, 228, colour=MUTED), text(654, 241, "contributors"),
@@ -139,7 +141,7 @@ DRAWINGS = {
         folder(40, 120, "app/"),
         folder(40, 210, "vendor/lib/", highlighted=True, w=250),
         arrow(302, 210, 368, 210),
-        repository(370, 150, 270, 120, "lib-fork.git", "repo-forked"),
+        repository(370, 150, 270, 120, "lib-fork.git", "repo-forked", highlighted=True),
         text(386, 238, "my fork", size=18, colour=MUTED),
         arrow(642, 210, 728, 210),
         icon("git-pull-request", 670, 160, colour="#1a7f37"),
@@ -153,7 +155,7 @@ DRAWINGS = {
         repository(10, 10, 360, 310, "company", "organization"),
         *(folder(40, 120 + 80 * i, f"team-{t}/", highlighted=True, w=320) for i, t in enumerate("abc")),
         *(arrow(372, 120 + 80 * i, 538, 120 + 80 * i, both=True) for i in range(3)),
-        *(box(540, 96 + 80 * i, 410, 48) + icon("repo", 556, 107 + 80 * i) + text(594, 120 + 80 * i, f"team-{t}.git")
+        *(box(540, 96 + 80 * i, 410, 48, stroke=BLUE, fill=FILL) + icon("repo", 556, 107 + 80 * i) + text(594, 120 + 80 * i, f"team-{t}.git")
           + icon("play", 800, 107 + 80 * i, colour="#1a7f37") + text(836, 120 + 80 * i, "CI")
           for i, t in enumerate("abc")),
     ),
@@ -165,7 +167,7 @@ DRAWINGS = {
         folder(50, 120, "accounting/"),
         folder(50, 195, "project/", highlighted=True, w=360),
         arrow(452, 195, 588, 195, both=True),
-        repository(590, 145, 360, 100, "project.git", "repo"),
+        repository(590, 145, 360, 100, "project.git", "repo", highlighted=True),
     ),
 }
 
@@ -190,7 +192,8 @@ PICTURES = {
             text(410, 160, "copy", size=20, colour=MUTED, anchor="middle"),
             repository(460, 10, 490, 340, "monorepo", "repo"),
             folder(490, 90, "app/"), file(530, 135, "main.js"),
-            folder(490, 185, "vendor/a/", highlighted=True, w=440),
+            box(480, 161, 440, 183, stroke=BLUE, fill=FILL),
+            folder(490, 185, "vendor/a/"),
             folder(530, 230, "src/"), file(570, 275, "parse.js"), file(530, 320, "README.md"),
         ),
     },
