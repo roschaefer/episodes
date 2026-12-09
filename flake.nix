@@ -35,10 +35,13 @@
             pkgs.just
             pkgs.uv
             pkgs.python312
+            pkgs.fish
             # Manim encodes the video, pydub the placeholder silence.
             pkgs.ffmpeg
             # Turns the diagrams' text into paths, which Manim can draw.
             pkgs.inkscape
+            # The slides' tests list a PDF's images with pdfimages.
+            pkgs.poppler-utils
             # manim-voiceover imports the sox package, which looks for it.
             pkgs.sox
             # For uv to build pycairo and pyaudio from source.

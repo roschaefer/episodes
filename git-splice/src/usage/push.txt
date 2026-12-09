@@ -1,0 +1,120 @@
+NAME
+    git-splice-push - Publish local splice changes upstream
+
+SYNOPSIS
+    git splice push [--upstream <name>] [--branch <name> [--track]] [--force | --force-if-includes] [--exec <command>] (<path>... | --all)
+    git splice push [--upstream <name>] [--branch <name>] [--force | --force-if-includes] [--exec <command>] --rebuilt-commit <commit> <path>
+
+DESCRIPTION
+    Publishes each splice's local changes: rebuilds the commits that changed
+    it since its boundary, without its .splice file, and pushes them to its
+    upstream URL. Nothing is written to the monorepo. Only committed changes
+    are pushed; push warns about uncommitted ones in a splice's folder, and
+    about mirrors, splices with the same id, whose files differ from the one
+    it pushes.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/push/#description
+
+OPTIONS
+    <path>...
+        The splices to push, by their folders.
+
+    --all
+        Pushes every splice.
+
+    --upstream <name>
+        Pushes to this one of the upstreams the splice's .splice names,
+        instead of its default upstream. A splice without the named
+        upstream stops the command before it starts.
+
+    --branch <name>
+        Pushes to this upstream branch, for this push only, as 'git splice
+        pull --branch' pulls from one: with the same checks, and created
+        like the one named like the current branch. It doesn't change
+        .splice, and the splices below keep theirs.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/push/#branch-tracking
+
+    --track
+        With --branch, also tracks it on the current branch, like 'git push
+        -u'; see 'git splice merge --help'.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/push/#branch-tracking
+
+    --force
+        Overwrites the upstream branch with the monorepo's side: when the
+        two share no history, or to discard commits only upstream has.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/push/#--force
+
+    --force-if-includes
+        Overwrites the upstream branch only where it has nothing the
+        monorepo lacks: the branch must still be where the last fetch or
+        push saw it, and this clone must have pushed that commit from one
+        in this branch's history or reflog -- e.g. after a rebase rewrote
+        pushed commits. Like 'git push
+        --force-with-lease --force-if-includes'. A commit the upstream got
+        elsewhere is refused: pull it, or discard it with --force.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/push/#--force-if-includes
+
+    --rebuilt-commit <commit>
+        Pushes <commit> instead of the rebuild, e.g. one whose history was
+        edited after 'git splice rebuild <path>' printed it: messages
+        reworded, commits squashed. Only the history: its files must be the
+        folder's, and it must contain the synced commit -- with --force, it
+        may also replace commits the upstream already has. Either way, a
+        pull must be able to record it: a commit of the rebuild's history
+        that isn't newer than the synced commit is refused. push checks only
+        that; the rest of <commit>'s history -- its parents, the files of
+        the commits before it -- is pushed as it is, as with 'git push'.
+
+        Like every push, it records no sync point: the monorepo keeps
+        rebuilding the original commits, and a later push publishes them
+        too, unless 'git splice pull --bump <path>' records <commit> as the
+        synced commit before the next change, as push reminds you.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/push/#--rebuilt-commit
+
+    --exec <command>
+        Runs <command> through sh from the repository root at each execution
+        checkpoint. GIT_SPLICE_EVENT names the checkpoint; GIT_SPLICE_PATH
+        names its splice, and GIT_SPLICE_COMMIT its prepared or published
+        commit, when applicable. Other values are empty. Zero continues;
+        nonzero stops with completed work applied. A hook that exits zero
+        must leave HEAD, the branch, fetched refs and Git configuration as
+        they were, or push stops. stdin gets the checkpoint as one line of
+        JSON: the event, with its fields. stdout and stderr are inherited.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/push/#--exec
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/push/#options
+
+UPSTREAM BRANCH
+    A previous fetch isn't required if the commits needed to rebuild are
+    available locally. Without recorded upstream branches, push attempts
+    publication and Git checks the remote update. If a required synced
+    commit isn't available, fetch first and retry. As with Git, --force
+    can overwrite upstream changes that haven't been fetched.
+
+    If the upstream has no branch named like the current one, push creates
+    it -- but only if a PR from it to upstream's default branch would show
+    changes, so working on a feature branch doesn't spawn empty branches
+    upstream. Changes the feature branch got from the branch it was cut
+    from count too: when upstream takes changes only through PRs, that's
+    how they get there.
+
+    On the monorepo's default branch, a default-pin names a tag or a commit,
+    which isn't pushed to: push refuses there.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/push/#upstream-branch
+
+ORDER
+    Bottom-up: a splice below another is pushed first, since the rebuild of
+    the one above records it at the commit its push sends, and a failed
+    push stops the splices above it.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/push/#order
+
+READ MORE
+    See also: https://git-splice.roschaefer.de/docs/command-reference/push/#read-more

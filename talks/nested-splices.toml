@@ -1,0 +1,103 @@
+# The second of two live presentations of splicing and git-splice, after
+# splicing.toml: nested splices, and what package managers do with the
+# same graphs. Minutes are budgets, at about 140 spoken words per minute
+# plus time for diagrams and the demo.
+# An entry without `episode` supplies live-demo commands in `code`, one
+# per line; with `record`, a recording runs them in an empty folder, after
+# the commands in `setup`, which it doesn't show. An entry with `commands`
+# lists git-splice's commands: those named after Git's, and its own.
+# An episode with `from` starts at that section, its heading.
+# An episode with `diagram_beside_code` shows each code block beside the
+# diagram before it, and every slide under its section's heading.
+
+author = "Robert Schäfer"
+
+[title]
+en = "git-splice: nested splices"
+de = "git-splice: verschachtelte Splices"
+
+[[part]]
+episode = "19-nesting-splices"
+diagram_beside_code = true
+minutes = 3
+
+[[part]]
+episode = "29-a-tree-of-splices"
+diagram_beside_code = true
+minutes = 3
+
+[[part]]
+episode = "30-a-conflict-in-a-recursive-pull"
+diagram_beside_code = true
+minutes = 2
+
+# Package managers as the model: the graphs they handle, how they handle
+# them, then a problem they know well, with splices.
+[[part]]
+title = { en = "Diamonds and cycles", de = "Diamanten und Zyklen" }
+image = { en = "diamond-and-cycle-en.drawio.svg", de = "diamond-and-cycle-de.drawio.svg" }
+about.en = "git-splice isn't meant to become a package manager. But nested splices form a dependency graph, and package managers have handled those for a long time, so I look at what they do. Two shapes are hard. A diamond: the app depends on a and b, and both depend on c. A cycle: a depends on b, and b on a. Usually that's a design mistake, but it happens, for example between a library and its test helpers"
+about.de = "git-splice soll kein Paketmanager werden. Aber verschachtelte Splices bilden einen Abhängigkeitsgraphen, und mit denen gehen Paketmanager schon lange um, also schaue ich, was sie tun. Zwei Formen sind schwierig. Ein Diamant: Die App hängt von a und b ab, und beide von c. Ein Zyklus: a hängt von b ab, und b von a. Meistens ist das ein Designfehler, aber es kommt vor, zum Beispiel zwischen einer Bibliothek und ihren Test-Helfern"
+minutes = 2
+
+[[part]]
+title = { en = "What package managers do", de = "Was Paketmanager tun" }
+about.en = "in a diamond, it gets interesting when a wants c 1.x and b wants c 2.x: may c be there twice? npm and Nix say yes, Cargo once per major version, Go once per module path. pip, Maven and Gradle say no: pip makes you choose, Maven takes the nearest declaration, Gradle the highest version. Two versions have a price: in Rust, a type from c 1.x and the same type from c 2.x are different types. A cycle npm installs, and Node breaks it at runtime with half-filled exports; Cargo refuses it unless one edge is a dev-dependency; Go allows it between modules, not between package imports. Nix can't even express it: a package's name is a hash over its dependencies' hashes, as a Git commit names its parent by hash. Splices are like npm in a diamond: every path has its own copy. But a splice contains its files, it doesn't refer to them by hash, so a cycle would nest endlessly, and git-splice has to refuse it itself"
+about.de = "spannend wird der Diamant, wenn a c 1.x will und b c 2.x: Darf c zweimal da sein? npm und Nix sagen ja, Cargo einmal je Major-Version, Go einmal je Modulpfad. pip, Maven und Gradle sagen nein: pip lässt euch wählen, Maven nimmt die nächste Deklaration, Gradle die höchste Version. Zwei Versionen haben ihren Preis: In Rust sind ein Typ aus c 1.x und derselbe Typ aus c 2.x verschiedene Typen. Einen Zyklus installiert npm, und Node bricht ihn zur Laufzeit mit halb gefüllten Exports auf; Cargo verweigert ihn, außer eine Kante ist eine Dev-Dependency; Go erlaubt ihn zwischen Modulen, nicht zwischen Paket-Imports. Nix kann ihn nicht einmal ausdrücken: Der Name eines Pakets ist ein Hash über die Hashes seiner Abhängigkeiten, so wie ein Git-Commit seinen Parent per Hash benennt. Splices sind beim Diamanten wie npm: Jeder Pfad hat seine eigene Kopie. Aber ein Splice enthält seine Dateien, statt per Hash auf sie zu verweisen, also würde sich ein Zyklus endlos verschachteln, und git-splice muss ihn selbst verweigern"
+minutes = 3
+
+[part.code]
+en = """
+        diamond: c twice?         cycle
+npm     yes, a folder per path    installs it
+Cargo   once per major version    refuses it
+Go      once per module path      modules yes, imports no
+Nix     yes, its own store path   can't express it
+"""
+de = """
+        Diamant: c zweimal?       Zyklus
+npm     ja, ein Ordner je Pfad    installiert ihn
+Cargo   einmal je Major-Version   verweigert ihn
+Go      einmal je Modulpfad       Module ja, Imports nein
+Nix     ja, eigener Store-Pfad    nicht ausdrückbar
+"""
+
+[[part]]
+title = { en = "Updating a transitive dependency", de = "Eine transitive Abhängigkeit aktualisieren" }
+about.en = "a problem package managers know well: your app depends on a, and a on c. c publishes a fix, but a hasn't updated yet. With a package manager, you raise the transitive dependency yourself, with an override in your own project. a's manifest stays as it is, so everyone else who uses a still gets the old c"
+about.de = "ein Problem, das Paketmanager gut kennen: Eure App hängt von a ab, und a von c. c veröffentlicht einen Fix, aber a hat noch nicht aktualisiert. Mit einem Paketmanager hebt ihr die transitive Abhängigkeit selbst an, mit einem Override in eurem eigenen Projekt. Das Manifest von a bleibt, wie es ist, also bekommen alle anderen, die a nutzen, weiter das alte c"
+code = """
+npm     "overrides": { "c": "1.2.4" }
+Yarn    "resolutions": { "c": "1.2.4" }
+Cargo   cargo update -p c --precise 1.2.4
+Go      go get c@v1.2.4
+"""
+minutes = 1
+
+[[part]]
+episode = "31-updating-a-transitive-dependency"
+from = { en = "The same with splices", de = "Dasselbe mit Splices" }
+diagram_beside_code = true
+minutes = 2
+
+# Episodes 34 to 36 in one slide: what the dependencies' source in the
+# monorepo brings.
+[[part]]
+title = { en = "What the source in the monorepo brings", de = "Was der Quellcode im Monorepo bringt" }
+about.en = "the dependencies' source in the monorepo isn't only a cost. An update is a diff to review, not a new hash in a lockfile: the xz-utils backdoor was switched on by a build script that was only in the release archives. The dependency's tests come along: run them with your toolchain, and your own tests before a change to it goes upstream. One build tool sees all the source, offline. And an AI agent reads the version you build, not one it remembers, and fixes a bug in place. The catch: it also reads the dependency's comments, so review an update for your agents, too"
+about.de = "der Quellcode der Abhängigkeiten im Monorepo kostet nicht nur. Ein Update ist ein Diff zum Reviewen, kein neuer Hash im Lockfile: Die Hintertür in xz-utils hat ein Build-Skript eingeschaltet, das nur in den Release-Archiven lag. Die Tests der Abhängigkeit kommen mit: Lasst sie mit eurer Toolchain laufen, und eure eigenen, bevor eine Änderung daran upstream geht. Ein Build-Tool sieht den ganzen Quellcode, offline. Und ein KI-Agent liest die Version, die ihr baut, nicht eine, an die er sich erinnert, und repariert einen Bug an Ort und Stelle. Der Haken: Er liest auch die Kommentare der Abhängigkeit, also reviewt ein Update auch für eure Agenten"
+minutes = 3
+
+[part.code]
+en = """
+update     a diff of the dependency's files, not a hash
+tests      theirs with your toolchain, yours before a push
+build      one build across repository borders, offline
+AI agent   reads the version you build, fixes it in place
+"""
+de = """
+Update     ein Diff der Dateien statt eines Hashs
+Tests      ihre mit eurer Toolchain, eure vor dem Push
+Build      ein Build über Repository-Grenzen, offline
+KI-Agent   liest die Version, die ihr baut, repariert vor Ort
+"""

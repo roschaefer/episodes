@@ -1,0 +1,54 @@
+name: Drawings
+
+# Checks with draw.io that each drawing's picture is its diagram's export.
+# Only when a drawing, the check or the pinned draw.io changes: draw.io is
+# large, and nothing else can make a picture stale.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.drawio.svg"
+      - check-drawing/check-export
+      - check-drawing/tests/drawing-export.bats
+      - flake.nix
+      - flake.lock
+      - .github/workflows/drawings.yml
+  pull_request:
+    paths:
+      - "**.drawio.svg"
+      - check-drawing/check-export
+      - check-drawing/tests/drawing-export.bats
+      - flake.nix
+      - flake.lock
+      - .github/workflows/drawings.yml
+
+# A new push to a PR cancels the run for the push before it. Other runs get
+# a group of their own (run_id), so every commit on main is checked.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  drawings-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: DeterminateSystems/nix-installer-action@2559b44fed7d4fc978e8dd0e379661afb8b73590 # main
+
+      # draw.io is Electron, whose sandbox needs unprivileged user
+      # namespaces. Ubuntu 24.04 restricts them, and Electron then aborts
+      # on the setuid helper it finds, unset in the nix store.
+      - name: allow unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: drawings-check
+        run: nix develop .#drawings --command check-drawing/check-export
+
+      - name: test
+        run: nix develop .#drawings --command bats check-drawing/tests/drawing-export.bats

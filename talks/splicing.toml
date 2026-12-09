@@ -1,0 +1,78 @@
+# The first of two live presentations of splicing and git-splice, up to
+# the sync model and the rebuilt commit R, made of episodes, in the
+# series' order where one builds on another; nested-splices.toml goes on. Minutes are budgets, at about 140
+# spoken words per minute plus time for diagrams and the demo.
+# An entry without `episode` supplies live-demo commands in `code`, one
+# per line; with `record`, a recording runs them in an empty folder, after
+# the commands in `setup`, which it doesn't show. An entry with `commands`
+# lists git-splice's commands: those named after Git's, and its own.
+# An episode with `from` starts at that section, its heading.
+# An episode with `diagram_beside_code` shows each code block beside the
+# diagram before it, and every slide under its section's heading.
+
+author = "Robert Schäfer"
+
+[title]
+en = "git-splice"
+de = "git-splice"
+
+[subtitle]
+en = "Rebuild commits & combine repositories as you like"
+de = "Commits neu bauen & Repositories beliebig kombinieren"
+
+[[part]]
+episode = "00-motivation"
+minutes = 3
+
+[[part]]
+episode = "01-git-submodules"
+minutes = 5
+
+[[part]]
+episode = "02-git-subtree"
+minutes = 5
+
+[[part]]
+episode = "03-lessons-learned"
+minutes = 3
+
+[[part]]
+episode = "04-splicing"
+minutes = 2
+
+[[part]]
+title = { de = "Das Folien-Repo spleißt git-splice und scrut", en = "This repo splices git-splice and scrut" }
+code = """
+git clone -q https://github.com/roschaefer/episodes && cd episodes
+git splice fetch --all
+git splice status
+"""
+record = "episodes-status"
+about.en = "the episodes behind this talk splice git-splice, which splices scrut: fetch their upstreams and see how far each side has moved"
+about.de = "die Episoden hinter diesem Vortrag spleißen git-splice ein, das wiederum scrut einspleißt: ihre Upstreams holen und sehen, wie weit sich jede Seite bewegt hat"
+minutes = 4
+
+[[part]]
+title = { de = "Neue Namen nur für neue Funktionen", en = "Commands like Git's, plus two of its own" }
+about.en = "the commands named after Git's do what Git's do, for a splice: status, log and diff compare it with its upstream, fetch, merge, pull and push move commits between them. rebuild and boundary are new: they print commits of the sync model"
+about.de = "die Befehle, die wie Gits heißen, tun, was Gits tun, für einen Spleiß: status, log und diff vergleichen ihn mit seinem Upstream, fetch, merge, pull und push bewegen Commits zwischen beiden. rebuild und boundary sind neu: sie geben Commits des Sync-Modells aus"
+minutes = 2
+
+[part.commands]
+like_git = ["status", "log", "diff", "fetch", "merge", "pull", "push"]
+new = ["rebuild", "boundary"]
+
+[[part]]
+episode = "18-the-sync-model"
+diagram_beside_code = true
+minutes = 3
+
+[[part]]
+episode = "17-the-rebuilt-commit-r"
+minutes = 3
+
+[[part]]
+title = { de = "git-splice: das Beste aus beiden Welten", en = "git-splice: the best of both worlds" }
+table = { de = "|             | getrennte Historien | Dateien im Monorepo |\n|---|:---:|:---:|\n| Submodule   | ✓ | ✗ |\n| git subtree | ✗ | ✓ |\n| git-splice  | ✓ | ✓ |", en = "|             | separate histories | files in the monorepo |\n|---|:---:|:---:|\n| Submodules  | ✓ | ✗ |\n| git subtree | ✗ | ✓ |\n| git-splice  | ✓ | ✓ |" }
+about = { de = "Getrennte Historien, die Dateien im Monorepo, verbunden über neu gebaute Commits.", en = "Separate histories, the files in the monorepo, connected by rebuilt commits." }
+minutes = 1

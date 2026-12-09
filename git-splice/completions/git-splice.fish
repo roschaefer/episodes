@@ -19,7 +19,7 @@ end
 
 # True while the word being completed is positional argument number $argv[2]
 # (counting from 0) of command $argv[1], options and the value after
-# --upstream not counted.
+# --upstream, --branch, -m or --message-template not counted.
 function __git_splice_positional
     set -l seen 0
     set -l count 0
@@ -34,7 +34,7 @@ function __git_splice_positional
             continue
         end
         switch $token
-            case --upstream
+            case --upstream --branch -m --message --message-template --exec
                 set skip 1
             case '-*'
             case '*'
@@ -64,16 +64,27 @@ complete -c git-splice -n "not __fish_seen_subcommand_from $commands" -a key -d 
 complete -c git-splice -n "not __fish_seen_subcommand_from $commands" -s h -l help -d 'show usage'
 complete -c git-splice -n "not __fish_seen_subcommand_from $commands" -l version -d 'show version'
 
-complete -c git-splice -n "__fish_seen_subcommand_from $commands" -s h -l help -d 'show usage'
+complete -c git-splice -n "__fish_seen_subcommand_from $commands" -s h -d 'show the options'
+complete -c git-splice -n "__fish_seen_subcommand_from $commands" -l help -d 'show the full reference'
 complete -c git-splice -n "__fish_seen_subcommand_from merge pull push status diff log fetch" -a "(__git_splice_paths)" -d splice
 complete -c git-splice -n "__fish_seen_subcommand_from merge pull push" -l all -d 'every splice'
 complete -c git-splice -n "__fish_seen_subcommand_from push" -l force -d "overwrite upstream's branch"
+complete -c git-splice -n "__fish_seen_subcommand_from push" -l force-if-includes -d "overwrite only pushes this branch includes"
 complete -c git-splice -n "__fish_seen_subcommand_from merge pull" -l bump -d 'move the synced commit up to the upstream branch'
 complete -c git-splice -n "__fish_seen_subcommand_from merge pull" -l no-fork-point -d 'merge a rewritten upstream branch from the merge base'
+complete -c git-splice -n "__fish_seen_subcommand_from merge pull" -l rebase -d 'rebase onto the upstream branch instead of merging'
+complete -c git-splice -n "__fish_seen_subcommand_from fetch merge pull push" -l branch -x -d 'upstream branch, for this command only'
+complete -c git-splice -n "__fish_seen_subcommand_from fetch merge pull push" -l track -d 'track --branch on the current branch'
+complete -c git-splice -n "__fish_seen_subcommand_from fetch" -l no-track -d 'stop tracking an upstream branch on the current branch'
+complete -c git-splice -n "__fish_seen_subcommand_from clone init merge pull" -s m -l message -x -d 'commit message, instead of the default one'
+complete -c git-splice -n "__fish_seen_subcommand_from clone init merge pull" -l message-template -x -d 'commit message with placeholders, for each commit'
+complete -c git-splice -n "__fish_seen_subcommand_from merge pull" -l shortlog -x -d 'commit limit in {shortlog}, or all'
 complete -c git-splice -n "__fish_seen_subcommand_from push" -l rebuilt-commit -x -a $branches -d 'push this commit instead of the rebuild'
+complete -c git-splice -n "__fish_seen_subcommand_from merge" -l rebuilt-commit -x -a $branches -d 'merge this commit, made on top of the rebuild'
 complete -c git-splice -n "__fish_seen_subcommand_from log" -l graph -d 'draw both sides as a graph'
 complete -c git-splice -n "__fish_seen_subcommand_from clone" -l merge -d 'merge with an existing folder'
 complete -c git-splice -n "__fish_seen_subcommand_from clone" -l from-submodule -d 'turn a submodule into a splice'
+complete -c git-splice -n "__fish_seen_subcommand_from pull" -l recursive -d 'also pull every splice below, in one commit'
 complete -c git-splice -n "__fish_seen_subcommand_from clone" -l recursive -d 'with --from-submodule, convert its submodules too'
 complete -c git-splice -n "__git_splice_positional clone 1; and not __fish_contains_opt from-submodule" -a "(__fish_complete_directories)"
 complete -c git-splice -n "__git_splice_positional clone 0; and __fish_contains_opt from-submodule" -a "(__fish_complete_directories)"
@@ -82,3 +93,4 @@ complete -c git-splice -n "__git_splice_positional boundary 0" -a "(__git_splice
 complete -c git-splice -n "__git_splice_positional rebuild 0" -a "(__git_splice_paths)" -d splice
 complete -c git-splice -n "__git_splice_positional key 0" -a "(__git_splice_paths)" -d splice
 complete -c git-splice -n "__fish_seen_subcommand_from key fetch merge pull push status diff log" -l upstream -x -d 'upstream named in .splice'
+complete -c git-splice -n "__fish_seen_subcommand_from pull push" -l exec -x -d 'run a command at each execution checkpoint'

@@ -1,0 +1,15 @@
+[package]
+name = "check-drawing"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+description = "Checks a draw.io drawing of commit graphs against the repositories it shows"
+publish = false
+
+[dependencies]
+git-splice = { path = ".." }
+pulldown-cmark = { version = "0.13.6", default-features = false }
+roxmltree = "0.21.2"
+
+[dev-dependencies]
+indoc = "2.0.8"

@@ -1,0 +1,193 @@
+NAME
+    git-splice-merge - Splice in fetched upstream changes
+
+SYNOPSIS
+    git splice merge [--upstream <name>] [--branch <name> [--track]] [--bump | --rebase] [--no-fork-point] [--message-template <template> [--shortlog <n>]] (<path>... | --all)
+    git splice merge [<option>...] -m <message> <path>
+    git splice merge [-m <message>] --rebuilt-commit <commit> <path>
+
+DESCRIPTION
+    Splices already-fetched upstream changes into each splice, as one ordinary
+    commit per splice. Never touches the network: run 'git splice fetch'
+    first, or 'git splice pull' to do both.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#description
+
+OPTIONS
+    <path>...
+        The splices to merge, by their folders.
+
+    --all
+        Merges every splice.
+
+    --upstream <name>
+        Merges from this one of the upstreams the splice's .splice names,
+        instead of its default upstream. A splice without the named upstream
+        stops the command before it starts.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#--upstream
+
+    --branch <name>
+        Merges this upstream branch instead of the usual one (see UPSTREAM
+        BRANCH), e.g. the one the default branch follows, on a pull
+        request's branch the upstream has none for. It doesn't change
+        .splice, and the splices below keep theirs.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#branch-tracking
+
+    --track
+        With --branch, also tracks that branch on the monorepo's current
+        branch, as 'git push -u' does: from then on, every command syncs the
+        splice with it there, until --track names another. It's kept in the
+        repository's config, as branch.<branch>.splice = <key>:<name>, by
+        the upstream's key ('git splice key'), so it stays in this clone, and
+        'git splice status' marks the splices that track one. 'git splice
+        fetch --branch <name> --track' tracks one without a merge, and 'git
+        splice fetch --no-track' stops tracking it.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#branch-tracking
+
+    --bump
+        Also moves the synced commit up to the upstream branch when there's
+        nothing to merge, e.g. right after a push, in a commit that only
+        changes the splice's .splice, like a submodule bump. Later rebuilds
+        then start there, instead of rebuilding every pushed commit again.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#--bump
+
+    --rebase
+        Rebases instead, like 'git pull --rebase': takes the upstream branch
+        in on top of the newest commit whose folder has exactly the synced
+        commit's files, and rebases the monorepo branch's commits since then
+        onto that, with 'git rebase'. The next push then sends the folder's
+        changes as commits on top of the upstream branch, also after the
+        upstream rewrote it.
+
+        It rewrites the branch, so it refuses when a remote-tracking branch
+        has any of those commits, and when one of them is a merge, whose own
+        changes a rebase would drop. It also refuses when the upstream branch
+        lacks the synced commit, and its reflog here doesn't show it ever had
+        it: the folder would lose that commit's changes. The branch may never
+        have had it, e.g. after 'git rebase main' on a feature branch, or had
+        it before a rewrite this clone didn't see, e.g. in a fresh clone.
+
+        rebase.autoStash and rebase.updateRefs don't apply: it neither
+        stashes nor moves other branches. On a conflict, resolve it and run
+        'git rebase --continue' (or 'git rebase --abort' to give up).
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#--rebase
+
+    --no-fork-point
+        Merges from Git's merge base instead of the fork point (see
+        REWRITTEN UPSTREAM BRANCHES).
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#--no-fork-point
+
+    --rebuilt-commit <commit>
+        Merges <commit> instead of an upstream branch: one made on top of
+        'git splice rebuild <path>', e.g. in a worktree of it, where the
+        splice is the whole repository and a splice inside it is one level
+        down. It's a three-way merge of the folder from where <commit> left
+        the rebuild, so changes the monorepo made since then are kept, and a
+        conflict lands in the working tree. The synced commit stays: <commit>
+        is local work, not the upstream's, and 'git splice push <path>'
+        sends it. The commit takes <commit>'s message if it's one commit on
+        top of the rebuild. It's the way back for 'git splice push
+        --rebuilt-commit', which sends an edited rebuild the other way.
+
+        Like 'git merge --squash', it takes <commit>'s changes, not the
+        commit, and records nothing: before a branch merged that way goes
+        on, rebase it onto the new 'git splice rebuild <path>', or the next
+        merge starts from the old one, and keeps what the branch deleted
+        since.
+
+        It refuses a <commit> with a commit of the splice's upstream, as
+        fetched, that the rebuild lacks, e.g. from a pull in the worktree:
+        that would come in as a local change, and the next push would
+        publish it again. 'git splice pull <path>' takes the upstream's
+        commits in instead. Upstream commits no fetched branch has, not
+        fetched yet or rewritten away since, look like local work to it.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#--rebuilt-commit
+
+    -m <message>
+        Gives the commit this message instead of the default one, which
+        names the upstream branch and commit; with --rebase, the commit the
+        rebased ones go on top of. It takes one splice: each gets a commit
+        of its own. Nothing reads the message back: .splice records the
+        synced commit. On a conflict, 'git commit' keeps the message.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#-m
+
+    --message-template <template>
+        Gives each commit a message made from <template>, also with --all.
+        Its placeholders are {command} (clone, init, merge, pull or bump),
+        {path}, {upstream} (the upstream branch), {old} and {new} (the
+        synced commit before and after; {full-old} and {full-new}
+        unabbreviated), and {count} and {shortlog} for the commits from
+        {old} to {new}, merge commits left out: their number, and their
+        subjects as 'git merge --log' lists them, at most 20 (see
+        --shortlog). {{ and }} are literal braces. A placeholder the
+        command has no value for, e.g. {old} for clone, stops it before it
+        writes anything. A splice without a synced commit, in a clone made
+        between init and its push, fails on {old}, {count} and {shortlog}
+        like a refused splice. It doesn't go with -m, nor with
+        --rebuilt-commit, whose commit keeps the message of the one it
+        merges. Without it, the template is the default:
+
+            splice: {command} {path} from {upstream} at {new}
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#--message-template
+
+    --shortlog <n>
+        Lists at most <n> commits in {shortlog} instead of 20, then "...",
+        like 'git merge --log=<n>'; 0 leaves it empty, all lists every
+        non-merge commit. It goes with --message-template, as --track goes
+        with --branch.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#--shortlog
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#options
+
+UPSTREAM BRANCH
+    The upstream branch is the one named like the current branch; on the
+    monorepo's default branch, the upstream's default-branch if it has one,
+    or the tag or commit its default-pin names. On a branch the upstream
+    doesn't have, there's nothing to merge: status compares with the
+    upstream's default branch there, as for a PR, but merge doesn't take
+    it, and says how many of its commits the splice lacks. If the splice
+    tracks a branch the upstream doesn't have, merge fails instead. --branch
+    names another.
+
+    A nested splice follows its parent's effective branch: the child's
+    default target when the parent follows its default, otherwise the
+    parent's feature branch name. Child tracking takes precedence and is
+    stored on the current monorepo branch. A pinned parent requires the
+    child's own default target or an explicit tracking choice.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#upstream-branch
+
+ORDER
+    Top-down: a splice is merged before the ones below it, since its merge
+    can move their synced commits, and a failure stops them.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#order
+
+CONFLICTS
+    On a conflict, resolve it and run 'git commit' (or 'git cherry-pick
+    --abort' to give up), then re-run merge for any splices left. When the
+    two sides share no history at all, merge doesn't guess: it prints the
+    commands to keep either side.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#conflicts
+
+REWRITTEN UPSTREAM BRANCHES
+    When the upstream rewrote its branch, e.g. a fork rebased its patch
+    branch onto a new release, merge starts at the branch's fork point, like
+    'git pull --rebase': the newest commit the fetched branch pointed at, by
+    its reflog, that the folder's history has. Merge then takes the
+    rewritten branch as it is. If the folder has changes that branch lacks,
+    it refuses: the next push would publish the rewritten-away commits
+    again, under them. --rebase redoes them on top instead.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/merge/#rewritten-upstream-branches

@@ -1,0 +1,124 @@
+NAME
+    git-splice-pull - Fetch and splice in upstream changes
+
+SYNOPSIS
+    git splice pull [--upstream <name>] [--branch <name> [--track]] [--bump | --rebase] [--no-fork-point] [--message-template <template> [--shortlog <n>]] [--recursive] [--exec <command>] (<path>... | --all)
+    git splice pull [<option>...] -m <message> <path>
+
+DESCRIPTION
+    'git splice fetch' followed by 'git splice merge': fetches the splices'
+    upstreams in parallel, then splices their changes in, as one ordinary
+    commit per splice.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#description
+
+OPTIONS
+    <path>...
+        The splices to pull, by their folders.
+
+    --all
+        Pulls every splice: each one the monorepo has, as with --recursive.
+
+    --upstream <name>
+        Pulls from this one of the upstreams the splice's .splice names,
+        instead of its default upstream. A splice without the named
+        upstream stops the command before it starts. The splices below,
+        selected or not, are fetched from every upstream they name: names
+        are only unique within one .splice, and any of them may have the
+        synced commit the pull moves to.
+
+    --branch <name>
+        Pulls this upstream branch, for this pull only; see 'git splice
+        merge --help'.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#merge-options
+
+    --track
+        With --branch, also tracks it on the current branch; see 'git splice
+        merge --help'.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#merge-options
+
+    --bump
+        Also moves the synced commit up to the upstream branch when there's
+        nothing to pull, e.g. right after a push; see 'git splice merge
+        --help'.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#merge-options
+
+    --rebase
+        Rebases instead of merging, like 'git pull --rebase'; see 'git
+        splice merge --help'.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#merge-options
+
+    --no-fork-point
+        Merges a rewritten upstream branch from Git's merge base, not from
+        where the branch was before the rewrite; see 'git splice merge
+        --help'.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#merge-options
+
+    -m <message>
+        Gives the commit this message, for one splice; see 'git splice merge
+        --help'.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#-m
+
+    --message-template <template>
+        Gives each commit a message made from <template>, also with --all;
+        see 'git splice merge --help'.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#--message-template
+
+    --shortlog <n>
+        Lists at most <n> commits in {shortlog}, or all with --shortlog=all;
+        requires --message-template; see 'git splice merge --help'.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#--shortlog
+
+    --recursive
+        Also pulls every splice below each one given, and any a pull above
+        adds, and makes one commit of each given splice's pulls, with the
+        message of its own pull. A conflict stops it: resolve it, commit,
+        and run it again, which skips the splices already pulled. With
+        --rebase, the pulls come first, on a detached HEAD at the last
+        pull, and the branch's own commits since are rebased onto them
+        once.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#--recursive
+
+    --exec <command>
+        Runs <command> through sh from the repository root at each execution
+        checkpoint. GIT_SPLICE_EVENT names the checkpoint; GIT_SPLICE_PATH
+        names its splice, and GIT_SPLICE_COMMIT its prepared or published
+        commit, when applicable. Other values are empty. Zero continues;
+        nonzero stops with completed work applied. A hook that exits zero
+        must leave HEAD, the branch, fetched refs, Git configuration,
+        tracked files and the index as they were, or pull stops. stdin gets
+        the checkpoint as one line of JSON: the event, with its fields, and
+        each splice's task. stdout and stderr are inherited.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#--exec
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#options
+
+ORDER
+    Also fetches the splices below each, and any its pull brings in:
+    pulling a splice can move their synced commits. Top-down: a splice is
+    pulled before the ones below it, and a failed fetch stops the splices
+    above and below it.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#order
+
+CONFLICTS
+    On a conflict, resolve it and run 'git commit' (or 'git cherry-pick
+    --abort' to give up), then re-run pull for any splices left. With
+    --rebase, it's 'git rebase --continue' (or 'git rebase --abort'); with
+    --rebase --recursive, only for the branch's own commits, and 'git
+    switch <branch>' gives up before.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#conflicts
+
+READ MORE
+    See also: https://git-splice.roschaefer.de/docs/command-reference/pull/#read-more

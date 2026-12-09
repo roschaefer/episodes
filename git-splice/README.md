@@ -18,11 +18,9 @@ all you get is its releases.
 
 ## The common workaround
 
-Fork the library and point your package manager at the fork. The fix goes
-back to the library as a pull request, and its releases come in through
-the fork. But now you maintain two repositories: the fix lives outside the
-monorepo, not versioned and tested with the app that needs it. Submodules
-and side-by-side checkouts split the work the same way.
+Fork the library and point your package manager at the fork. But now you
+maintain two repositories: the fix lives outside the monorepo, not
+versioned and tested with the app that needs it.
 
 <div align="center">
 
@@ -34,9 +32,7 @@ and side-by-side checkouts split the work the same way.
 
 Keep the fork, but work on it from the monorepo. The library becomes a
 folder next to the app: one commit can change both, tested together.
-`git splice push` sends the library's part of your commits to the fork,
-and `git splice pull` merges the fork's releases back in. The fork and the
-original keep their own histories, reviews and CI.
+Each repository keeps its own history, reviews and CI.
 
 <div align="center">
 
@@ -47,9 +43,10 @@ original keep their own histories, reviews and CI.
 ## No shared history
 
 The monorepo and the library share no commits: only file changes cross
-the splice. `push` rebuilds yours as library commits, and `pull` brings
-theirs in as one monorepo commit. So you can compose repositories as you
-like, and everyone else keeps working in each one with plain `git`.
+the splice. `git splice push` rebuilds yours as library commits, and
+`git splice pull` brings theirs in as one monorepo commit. So you can
+compose repositories as you like, and everyone else keeps working in each
+one with plain `git`.
 
 It's worktree friendly, too. The library's own commits are fetched into
 the monorepo's repository, so a linked worktree can check them out: you
@@ -69,8 +66,8 @@ A splice works for any repositories you change together:
   commits, so GitHub Actions, reviews and releases run in each repository
   as before.
 - **Private monorepo, public folders:** open-source part of your code
-  as its own repository. `push` sends only the folder's changes, never
-  the monorepo's history, so the rest of the files stay private.
+  as its own repository. `git splice push` sends only the folder's changes,
+  never the monorepo's history, so the rest of the files stay private.
 
 ## How it works
 
@@ -78,7 +75,7 @@ Splice your fork of the library in once:
 
 <!--
 ```scrut {fail_fast: true, output_stream: combined}
-$ source "$TESTDIR/test/readme/scrut-setup.sh"
+$ source "$TESTDIR/docs/readme/scrut-setup.sh"
 ```
 -->
 
@@ -88,29 +85,25 @@ $ git splice clone 'https://github.com/<you>/lib.git' lib
 ok   lib: cloned e849115 from main
 ```
 
-The folder is now a splice: a folder of the monorepo that is also the
-library. A committed `.splice` file inside it records which repository,
-and the library commit the folder last matched.
-
-From there, both sides move on. Say you fix a bug in the library while working
-on the app, and the fork takes in a release of the original meanwhile:
+The folder's committed [`.splice` file](docs/03-concepts/README.md)
+records its upstream and last synced commit. Say you fix the library while
+working on the app, and the fork takes in an upstream release meanwhile:
 
 <!--
 ```scrut
-$ source "$TESTDIR/test/readme/both-sides-move-on.sh"
+$ source "$TESTDIR/docs/readme/both-sides-move-on.sh"
 ```
 -->
 
 <div align="center">
 
-![Monorepo commits a to d, with HEAD at d and BOUNDARY at a, the clone of k; library commits k to n, THEIRS at n; OURS is d prime, the rebuilt b prime and d prime on top of k, which is U(BOUNDARY) and BASE](test/scenarios/01-everyday-sync/01-sync-model/before-pull-git-names.drawio.svg)
+![Monorepo commits a to d, with HEAD at d and boundary at a, the clone of k; library commits k to n, theirs at n; ours is d prime, the rebuilt b prime and d prime on top of k, which is U(boundary) and base](docs/09-scenarios/01-everyday-sync/01-sync-model/before-pull-git-names.drawio.svg)
 
 </div>
 
-At *a*, the BOUNDARY, you spliced in *k* (`e849115`). To splice out,
-`git-splice` rebuilds the commits since *a* on top of *k*. *c* never touched
-`lib/`, so it's left out. The result is *d'*, OURS, a library commit
-ready for an ordinary three-way merge with THEIRS from BASE:
+`git splice push` rebuilds only the commits that changed `lib/`, in the
+library's layout. `git splice status` compares that rebuild with the
+fetched upstream:
 
 ```scrut
 $ git splice status
@@ -119,20 +112,41 @@ On branch main
   ahead 2, behind 3  lib
 ```
 
-`git splice pull lib` merges *l*, *m* and *n* in, as one ordinary monorepo
-commit. Then `git splice push lib` sends *b'* and *d'*, and the pull,
-rebuilt as their merge with *n*. Changes cross the
-splice, but commits don't: both repositories keep their own histories.
+`git splice pull lib` merges upstream changes into one monorepo commit;
+`git splice push lib` publishes the rebuilt library history.
+See the [sync model](docs/03-concepts/02-sync-model.md) for the details,
+and [upstream worktrees](docs/06-command-reference/02-fetch.md#looking-at-an-upstream)
+to work directly on the library's history.
+
+## Why not X?
+
+The comparisons of [Git's own tools](docs/05-comparisons/01-git/README.md)
+and [third-party tools](docs/05-comparisons/02-third-party/README.md) take
+one example through each of these tools until it hits the tool's pain
+points, then show how `git-splice` handles them in the same example.
+
+- [`git submodule`](docs/05-comparisons/01-git/01-git-submodule.md): a checkout of the
+  monorepo is incomplete. The library stays a repository of its own inside
+  it, which every clone, `git status` and fix has to handle separately.
+- [`git subtree`](docs/05-comparisons/01-git/02-git-subtree.md): syncing pollutes your
+  history with merges, and can bring the library's whole history along.
+- [`git-subrepo`](docs/05-comparisons/02-third-party/01-git-subrepo.md): it records
+  each push in a commit of your monorepo, a redundant commit that a squash
+  merge or rebase makes invalid.
+- [Josh](docs/05-comparisons/02-third-party/02-josh.md): the library has to share
+  its history with the monorepo, so it fits repositories that are meant
+  to be one, not ones with histories of their own.
 
 ## Getting started
 
-Head over to the [documentation](https://roschaefer.github.io/git-splice/docs/installation/)
-to install `git-splice`, try it in a sandbox, and walk through every
-command.
+Head over to the [documentation](https://git-splice.roschaefer.de/docs/getting-started/)
+to [install `git-splice`](docs/01-getting-started/README.md), try it in a
+[sandbox](docs/01-getting-started/01-sandbox.md), or follow the
+[walkthrough](docs/01-getting-started/02-walkthrough.md).
 
 ## Contribute
 
-- [Contributing](CONTRIBUTING.md)
+- [Contributing](docs/08-contributing/README.md)
 
 ## License
 

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="stylesheet" href="reveal.js/dist/reset.css">
+<link rel="stylesheet" href="reveal.js/dist/reveal.css">
+<link rel="stylesheet" href="asciinema-player/asciinema-player.css">
+<style>
+  body { background: #fff; }
+  .reveal { font: 24px/1.4 system-ui, sans-serif; color: #081421; }
+  .reveal .slides > section { padding: 0; height: 100%; }
+  .reveal .slides img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .reveal .slides video { position: absolute; object-fit: contain; background: #fff; cursor: pointer; }
+  @font-face { font-family: "DejaVu Sans Mono"; src: url("asciinema-player/DejaVuSansMono.ttf"); }
+  .reveal .slides .cast { position: absolute; box-sizing: border-box; background: #fff; cursor: pointer; }
+  .reveal .slides .cast .ap-wrapper { justify-content: flex-start; align-items: flex-start; }
+  .reveal .slides .cast .ap-player { --term-color-background: #fff; border-radius: 0; }
+  /* It starts by itself, as a video does. */
+  .reveal .slides .cast .ap-overlay-start, .reveal .slides .cast .ap-overlay-loading { display: none; }
+  #overview { width: 100vw; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 16px; border: 0; box-sizing: border-box;
+    background: #1b2330; color: #e8edf3; font: 16px/1.4 system-ui, sans-serif; }
+  #overview[open] { display: flex; flex-direction: column; gap: 16px; }
+  #overview header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  #overview label { display: flex; align-items: center; gap: 8px; }
+  #overview button { font: inherit; cursor: pointer; }
+  #previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--preview-size), 100%), 1fr));
+    gap: 8px; overflow-y: auto; align-content: start; padding: 4px; }
+  #previews button { min-width: 0; padding: 3px; border: 2px solid transparent;
+    border-radius: 4px; background: #303c4e; color: #e8edf3; }
+  #previews button[aria-current="true"] { border-color: #69b5ff; }
+  #previews button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+  #previews img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #fff; }
+  #previews span { display: block; font-size: 12px; line-height: 20px; }
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides"></div></div>
+<dialog id="overview" aria-label="Slide overview">
+  <header>
+    <strong>Slide overview</strong>
+    <label>Preview size <input id="preview-size" type="range" min="60" max="360" value="140"></label>
+    <button id="fit-previews" type="button">Fit all</button>
+    <button id="close-overview" type="button">Close (Esc)</button>
+  </header>
+  <div id="previews"></div>
+</dialog>
+<script src="reveal.js/dist/reveal.js"></script>
+<script src="reveal.js/dist/plugin/notes.js"></script>
+<script src="asciinema-player/asciinema-player.min.js"></script>
+<script>
+const DECK = __DECK__;
+const SLIDE_WIDTH = 1280;
+const slides = document.querySelector(".slides");
+for (const [index, slide] of DECK.slides.entries()) {
+  const section = document.createElement("section");
+  const image = Object.assign(document.createElement("img"), {
+    src: slide.image,
+    alt: `${DECK.title} — ${index + 1}`,
+  });
+  const notes = document.createElement("aside");
+  notes.className = "notes";
+  notes.replaceChildren(...slide.notes.map((paragraph) =>
+    Object.assign(document.createElement("p"), { textContent: paragraph })));
+  section.append(image);
+  if (slide.video || slide.cast) {
+    // The recording plays in the content area, below the still's heading,
+    // or in its right half, beside a diagram.
+    // No controls or timeline: it starts from the beginning when its
+    // slide shows, and D or a click pauses and resumes it.
+    const [left, top, width, height] = slide.area.map((fraction) => `${fraction * 100}%`);
+    const media = slide.cast ? castRecording(slide, section) : videoRecording(slide, section);
+    Object.assign(media.element.style, { left, top, width, height });
+    media.element.setAttribute("aria-label", image.alt);
+    media.element.onclick = () => media.toggle();
+    section.media = media;
+  }
+  section.append(notes);
+  slides.append(section);
+}
+// A video, played muted, from the start again once it ended.
+function videoRecording(slide, section) {
+  const video = Object.assign(document.createElement("video"), {
+    src: slide.video, muted: true, playsInline: true, preload: "auto",
+  });
+  section.append(video);
+  return {
+    element: video,
+    start() {
+      video.currentTime = 0;
+      video.play().catch(() => {});
+    },
+    toggle() {
+      if (video.paused) {
+        if (video.ended) video.currentTime = 0;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    },
+    pause() { video.pause(); },
+  };
+}
+// An asciinema cast: the terminal's text, played in real time, sharp at any size.
+function castRecording(slide, section) {
+  const element = Object.assign(document.createElement("div"), { className: "cast" });
+  element.style.padding = `${slide.padding * 100}%`;
+  section.append(element);
+  const player = AsciinemaPlayer.create({ data: slide.cast }, element, {
+    // Sized in the slide's own pixels, as VHS sizes it: the player's fit
+    // would measure its box after Reveal.js scaled the slide, and scale again.
+    fit: false, controls: false, preload: true, cursorMode: "steady", poster: "npt:0.5",
+    terminalFontSize: `${slide.font_size * SLIDE_WIDTH}px`,
+    terminalFontFamily: '"DejaVu Sans Mono", monospace', terminalLineHeight: slide.line_height,
+  });
+  let playing = false, ended = false;
+  const media = {
+    element,
+    start() { player.seek(0).then(() => player.play()); },
+    toggle() {
+      if (playing) player.pause();
+      else if (ended) player.seek(0).then(() => player.play());
+      else player.play();
+    },
+    pause() { if (playing) player.pause(); },
+  };
+  player.addEventListener("play", () => { playing = true; ended = false; });
+  player.addEventListener("playing", () => { playing = true; });
+  player.addEventListener("pause", () => { playing = false; });
+  player.addEventListener("ended", () => { playing = false; ended = true; });
+  return media;
+}
+Reveal.on("slidechanged", (event) => {
+  event.previousSlide?.media?.pause();
+  event.currentSlide.media?.start();
+});
+Reveal.on("ready", (event) => event.currentSlide.media?.start());
+const overview = document.querySelector("#overview");
+const previews = document.querySelector("#previews");
+const previewSize = document.querySelector("#preview-size");
+for (const [index, slide] of DECK.slides.entries()) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.setAttribute("aria-label", `Go to slide ${index + 1}`);
+  button.append(
+    Object.assign(document.createElement("img"), { src: slide.image, alt: "" }),
+    Object.assign(document.createElement("span"), { textContent: index + 1 }),
+  );
+  button.onclick = () => { Reveal.slide(index); overview.close(); };
+  previews.append(button);
+}
+function resizePreviews() {
+  previews.style.setProperty("--preview-size", `${previewSize.value}px`);
+}
+function fitPreviews() {
+  const width = previews.clientWidth - 8;
+  const height = overview.clientHeight - previews.offsetTop - 20;
+  let size = 60;
+  for (let columns = 1; columns <= DECK.slides.length; columns++) {
+    const candidate = Math.min(360, (width - (columns - 1) * 8) / columns - 1);
+    const rows = Math.ceil(DECK.slides.length / columns);
+    if (rows * ((candidate - 10) * 9 / 16 + 30) + (rows - 1) * 8 <= height) {
+      size = Math.max(size, Math.floor(candidate));
+    }
+  }
+  previewSize.value = size;
+  resizePreviews();
+}
+previewSize.oninput = resizePreviews;
+document.querySelector("#fit-previews").onclick = fitPreviews;
+document.querySelector("#close-overview").onclick = () => overview.close();
+overview.addEventListener("close", () => Reveal.toggleOverview(false));
+overview.addEventListener("keydown", (event) => {
+  event.stopPropagation();
+  if (event.key === "o" || event.key === "O") overview.close();
+});
+Reveal.on("overviewshown", () => {
+  for (const [index, button] of [...previews.children].entries()) {
+    button.setAttribute("aria-current", String(index === Reveal.getIndices().h));
+  }
+  overview.showModal();
+  fitPreviews();
+});
+Reveal.on("overviewhidden", () => { if (overview.open) overview.close(); });
+Reveal.initialize({
+  width: SLIDE_WIDTH,
+  height: SLIDE_WIDTH * 9 / 16,
+  margin: 0,
+  hash: true,
+  slideNumber: false,
+  progress: false,
+  controlsLayout: "edges",
+  transition: "none",
+  plugins: [RevealNotes],
+}).then(() => {
+  // D for demo: Reveal.js already binds K, like H, J and L, to navigation.
+  Reveal.addKeyBinding({ keyCode: 68, key: "D", description: "Play/pause slide recording" }, () => {
+    if (overview.open || Reveal.isPaused()) return;
+    Reveal.getCurrentSlide()?.media?.toggle();
+  });
+});
+</script>
+</body>
+</html>

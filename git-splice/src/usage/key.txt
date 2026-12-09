@@ -1,0 +1,37 @@
+NAME
+    git-splice-key - Print or rename an upstream's key
+
+SYNOPSIS
+    git splice key [--upstream <name>] <path> [<new-key>]
+
+DESCRIPTION
+    Prints the key splice <path>'s upstream has in this repository: its
+    fetched branches are refs/splices/<key>/heads/<branch>, e.g. for
+    'git log splices/<key>/heads/main'.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/key/#description
+
+OPTIONS
+    <new-key>
+        Renames the key and moves its refs along. Renaming it also renames
+        it in the tracked upstream branches, branch.<branch>.splice =
+        <key>:<name>.
+
+        See also: https://git-splice.roschaefer.de/docs/command-reference/key/#new-key
+
+    --upstream <name>
+        Names the upstream, as <path>/.splice does in [upstream "<name>"].
+        Without it, the splice's default upstream.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/key/#options
+
+KEYS
+    A key belongs to an upstream URL, so splices with the same URL share it.
+    The first fetch or push allocates its key in the repository's config,
+    as splice.<key>.url. It remains if the operation fails or fetches no
+    branches. The key comes from
+    the end of its URL: lib for https://github.com/x/lib.git, or x-lib, then
+    github.com-x-lib, if that's taken. A key is lower-case letters, digits,
+    ".", "_" and "-", at most 64 long.
+
+    See also: https://git-splice.roschaefer.de/docs/command-reference/key/#keys

@@ -71,51 +71,62 @@ _git-splice() {
   ((CURRENT--))
   case $cmd in
     fetch)
-      _arguments '--upstream=[upstream named in .splice]:upstream name:' '(-h --help)'{-h,--help}'[show usage]' '*:splice:__git_splice_paths'
+      _arguments '--upstream=[upstream named in .splice]:upstream name:' '--branch=[upstream branch to track]:upstream branch:' '(--no-track)--track[track --branch on the current branch]' '(--track)--no-track[stop tracking an upstream branch on the current branch]' '(-h --help)-h[show the options]' '(-h --help)--help[show the full reference]' '*:splice:__git_splice_paths'
       ;;
     log)
-      _arguments '--upstream=[upstream named in .splice]:upstream name:' '--graph[draw both sides as a graph]' '(-h --help)'{-h,--help}'[show usage]' '*:splice:__git_splice_paths'
+      _arguments '--upstream=[upstream named in .splice]:upstream name:' '--graph[draw both sides as a graph]' '(-h --help)-h[show the options]' '(-h --help)--help[show the full reference]' '*:splice:__git_splice_paths'
       ;;
-    merge | pull)
-      _arguments '--upstream=[upstream named in .splice]:upstream name:' '--all[every splice]' '--bump[move the synced commit up to the upstream branch]' '--no-fork-point[merge a rewritten upstream branch from the merge base]' '(-h --help)'{-h,--help}'[show usage]' '*:splice:__git_splice_paths'
+    merge)
+      _arguments '--upstream=[upstream named in .splice]:upstream name:' '--branch=[upstream branch, for this command only]:upstream branch:' '--track[track --branch on the current branch]' '--all[every splice]' '(--rebase)--bump[move the synced commit up to the upstream branch]' '(--bump)--rebase[rebase onto the upstream branch instead of merging]' '--no-fork-point[merge a rewritten upstream branch from the merge base]' '--rebuilt-commit=[merge this commit, made on top of the rebuild]:commit:__git_splice_branches' '(--message-template)*'{-m+,--message=}'[commit message, instead of the default one]:message:' '(-m --message)--message-template=[commit message with placeholders, for each commit]:template:' '--shortlog=[commit limit in {shortlog}, or all]:number of commits:' '(-h --help)-h[show the options]' '(-h --help)--help[show the full reference]' '*:splice:__git_splice_paths'
+      ;;
+    pull)
+      _arguments '--exec=[run a command at each execution checkpoint]:command:' '--upstream=[upstream named in .splice]:upstream name:' '--branch=[upstream branch, for this command only]:upstream branch:' '--track[track --branch on the current branch]' '--all[every splice]' '(--rebase)--bump[move the synced commit up to the upstream branch]' '(--bump)--rebase[rebase onto the upstream branch instead of merging]' '--no-fork-point[merge a rewritten upstream branch from the merge base]' '--recursive[also pull every splice below, in one commit]' '(--message-template)*'{-m+,--message=}'[commit message, instead of the default one]:message:' '(-m --message)--message-template=[commit message with placeholders, for each commit]:template:' '--shortlog=[commit limit in {shortlog}, or all]:number of commits:' '(-h --help)-h[show the options]' '(-h --help)--help[show the full reference]' '*:splice:__git_splice_paths'
       ;;
     status | diff)
       _arguments \
         '--upstream=[upstream named in .splice]:upstream name:' \
-        '(-h --help)'{-h,--help}'[show usage]' \
+        '(-h --help)-h[show the options]' '(-h --help)--help[show the full reference]' \
         '*:splice:__git_splice_paths'
       ;;
     push)
       _arguments \
+        '--exec=[run a command at each execution checkpoint]:command:' \
         '--upstream=[upstream named in .splice]:upstream name:' \
+        '--branch=[upstream branch, for this command only]:upstream branch:' \
+        '--track[track --branch on the current branch]' \
         '--all[every splice]' \
-        '--force[overwrite upstream'\''s branch]' \
+        '(--force-if-includes)--force[overwrite upstream'\''s branch]' \
+        '(--force)--force-if-includes[overwrite only pushes this branch includes]' \
         '--rebuilt-commit=[push this commit instead of the rebuild]:commit:__git_splice_branches' \
-        '(-h --help)'{-h,--help}'[show usage]' \
+        '(-h --help)-h[show the options]' '(-h --help)--help[show the full reference]' \
         '*:splice:__git_splice_paths'
       ;;
     clone)
       _arguments \
         '(--from-submodule --recursive)--merge[merge with an existing folder]' \
         '(--merge :)--from-submodule[turn a submodule into a splice]:submodule:_files -/' \
-        '(--merge)--recursive[with --from-submodule, convert its submodules too]' \
-        '(-h --help)'{-h,--help}'[show usage]' \
+        '(--merge -m --message)--recursive[with --from-submodule, convert its submodules too]' \
+        '(--recursive --message-template)*'{-m+,--message=}'[commit message, instead of the default one]:message:' \
+        '(-m --message)--message-template=[commit message with placeholders, for each commit]:template:' \
+        '(-h --help)-h[show the options]' '(-h --help)--help[show the full reference]' \
         '1:url:' \
         '2:path:_files -/'
       ;;
     init)
       _arguments \
-        '(-h --help)'{-h,--help}'[show usage]' \
+        '(--message-template)*'{-m+,--message=}'[commit message, instead of the default one]:message:' \
+        '(-m --message)--message-template=[commit message with placeholders, for each commit]:template:' \
+        '(-h --help)-h[show the options]' '(-h --help)--help[show the full reference]' \
         '1:path:_files -/' \
         '2:url:'
       ;;
     boundary | rebuild)
-      _arguments '(-h --help)'{-h,--help}'[show usage]' '1:splice:__git_splice_paths'
+      _arguments '(-h --help)-h[show the options]' '(-h --help)--help[show the full reference]' '1:splice:__git_splice_paths'
       ;;
     key)
       _arguments \
         '--upstream=[upstream named in .splice]:upstream name:' \
-        '(-h --help)'{-h,--help}'[show usage]' \
+        '(-h --help)-h[show the options]' '(-h --help)--help[show the full reference]' \
         '1:splice:__git_splice_paths' \
         '2:new key:'
       ;;
