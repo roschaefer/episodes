@@ -178,23 +178,28 @@ def circle(cx: float, cy: float, r: float, colour: str) -> str:
 
 
 BOTH_WORLDS = {
-    "en": ("separate histories", "files in the monorepo", "submodules"),
-    "de": ("getrennte Historien", "Dateien im Monorepo", "Submodule"),
+    "en": (["separate", "histories"], ["files in the", "monorepo"]),
+    "de": (["getrennte", "Historien"], ["Dateien im", "Monorepo"]),
 }
 
 
+def lines(x: float, y: float, words: list[str], colour: str) -> str:
+    """Lines of bold text, centred on x and y."""
+    top = y - (len(words) - 1) * 15
+    return "".join(text(x, top + 30 * i, word, colour=colour, anchor="middle", weight="bold") for i, word in enumerate(words))
+
+
 def both_worlds(lang: str, middle: str) -> str:
-    """The best of both worlds: what submodules have, what git subtree has,
-    and in the overlap what has both."""
-    histories, files, submodules = BOTH_WORLDS[lang]
+    """The best of both worlds: one circle has separate histories, the
+    other the files in the monorepo, and what has both stands in the
+    overlap."""
+    histories, files = BOTH_WORLDS[lang]
     return svg(
-        960, 520,
-        text(270, 26, histories, colour=BLUE, anchor="middle", weight="bold"),
-        text(690, 26, files, colour=ORANGE, anchor="middle", weight="bold"),
-        circle(340, 280, 230, BLUE), circle(620, 280, 230, ORANGE),
-        text(220, 280, submodules, anchor="middle"),
-        text(740, 280, "git subtree", anchor="middle"),
-        text(480, 280, middle, size=26 if middle == "?" else 22, anchor="middle", weight="bold"),
+        960, 480,
+        circle(340, 240, 230, BLUE), circle(620, 240, 230, ORANGE),
+        lines(215, 240, histories, BLUE),
+        lines(745, 240, files, ORANGE),
+        text(480, 240, middle, size=26 if middle == "?" else 22, anchor="middle", weight="bold"),
     )
 
 
