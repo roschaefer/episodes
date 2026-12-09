@@ -37,7 +37,7 @@ monorepo/
 
 ## Eine Änderung, zwei Splices
 
-Der Commit `n` des Monorepos ändert eine Datei in `vendor/a/b/`. Das ist auch eine Änderung in `vendor/a/`, also sind beide Splices voraus. Als Baum zeigt jede Zeile einen Splice: zuerst seinen synchronisierten Commit, den der Splice darüber festhält, und wo er eigene Commits hat, nach `…`, sein R. Die Wurzel ist der `HEAD` des Monorepos. Hier ist das R beider Splices `n'`, die Kopie von `n`, gestrichelt: Noch hat sie kein Upstream:
+Der Commit `n` des Monorepos ändert eine Datei in `vendor/a/b/`. Das ist auch eine Änderung in `vendor/a/`, also sind beide Splices voraus. Als Baum zeigt jede Zeile einen Splice: zuerst seinen synchronisierten Commit, den der Splice darüber festhält, und wo er eigene Commits hat, nach `…`, seinen rebuild. Die Wurzel ist der `HEAD` des Monorepos. Hier ist der rebuild beider Splices `n'`, die Kopie von `n`, gestrichelt: Noch hat sie kein Upstream:
 
 ![Der Baum: das Monorepo bei n; vendor/a/ bei l, dann gestrichelt n Strich; b/ bei m, dann ebenso](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/nested-changed.drawio.svg)
 
@@ -53,15 +53,15 @@ On branch main
 
 ## Ein Neubau enthält die darunter
 
-Ein Push schickt R, die Commits des Ordners, als Upstream-Commits neu gebaut. Der Neubau von `vendor/a/` kopiert jeden Commit, der den Ordner geändert hat. Dazu gehört auch die Änderung in `vendor/a/b/`, zusammen mit `b/.splice`.
+Ein Push schickt rebuild, die Commits des Ordners, als Upstream-Commits neu gebaut. Der Neubau von `vendor/a/` kopiert jeden Commit, der den Ordner geändert hat. Dazu gehört auch die Änderung in `vendor/a/b/`, zusammen mit `b/.splice`.
 
-Im Repository von `a` ist `b/` wieder ein Splice, um diese Änderung vor `m`. Dort neu gebaut, ergibt er genau das R von `vendor/a/b/`, bis auf die Commit-IDs genau, denn derselbe Zustand ergibt immer dasselbe R. Jeder Neubau enthält also die Neubauten der Splices darunter: Das R von `vendor/a/` hält in `b/.splice` das R von `vendor/a/b/` fest:
+Im Repository von `a` ist `b/` wieder ein Splice, um diese Änderung vor `m`. Dort neu gebaut, ergibt er genau den rebuild von `vendor/a/b/`, bis auf die Commit-IDs genau, denn derselbe Zustand ergibt immer denselben rebuild. Jeder Neubau enthält also die Neubauten der Splices darunter: Der rebuild von `vendor/a/` hält in `b/.splice` den rebuild von `vendor/a/b/` fest:
 
 ```text
-R von vendor/a/
+rebuild von vendor/a/
 ├── file.txt
 └── b/
-    ├── .splice    commit = R von vendor/a/b/
+    ├── .splice    commit = rebuild von vendor/a/b/
     └── file.txt
 ```
 
@@ -80,7 +80,7 @@ ok   vendor/a/b: pushed 8ba29ca to main
 
 ## `git splice push`: bottom-up
 
-`b/` kam zuerst, und das ist Absicht. Dass jeder Neubau die darunter enthält, bestimmt die Reihenfolge: Bevor das Repository von `a` das R von `vendor/a/` bekommt, muss das Repository von `b` das R darin haben. Sonst hielte `a` Änderungen in `b/` fest, die `b` nicht hat. Noch einmal ausgeführt, bekommt auch der Upstream von `a` seine Kopie:
+`b/` kam zuerst, und das ist Absicht. Dass jeder Neubau die darunter enthält, bestimmt die Reihenfolge: Bevor das Repository von `a` den rebuild von `vendor/a/` bekommt, muss das Repository von `b` den rebuild darin haben. Sonst hielte `a` Änderungen in `b/` fest, die `b` nicht hat. Noch einmal ausgeführt, bekommt auch der Upstream von `a` seine Kopie:
 
 ![Der Baum: das Monorepo bei n; vendor/a/ bei l, dann n Strich, durchgezogen; b/ bei m, dann ebenso](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/nested-pushed.drawio.svg)
 

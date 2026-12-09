@@ -1,5 +1,5 @@
 ---
-title: "Der neu gebaute Commit R"
+title: "rebuild, der neu gebaute Commit"
 description: "Ein Push kann die Commits des Monorepos nicht schicken, also baut git-splice sie als Upstream-Commits neu: jedes Mal aus HEAD berechnet, nie gespeichert und immer gleich."
 topics: [git]
 question: "Was würdet ihr prüfen, bevor ihr eine Historie pusht, die für euch neu gebaut wurde?"
@@ -8,21 +8,21 @@ docs: ../git-splice/docs/03-concepts/02-sync-model.md
 
 Wenn ich einen Splice pushe, bekommt sein Upstream neue Commits. Aber welche? Die Commits des Monorepos selbst können dort nicht hin. Sie haben das Layout des Monorepos, mit allen anderen Projekten darin, und die Historie des Monorepos als Eltern. Beides hat der Upstream nie gesehen.
 
-## R, der Neubau
+## rebuild, der Neubau
 
 Also baut git-splice sie neu. Es nimmt die Commits des Monorepos seit der letzten Synchronisation und kopiert jeden, der den Ordner geändert hat, als Upstream-Commit: nur die Dateien des Ordners, ohne `.splice`, mit demselben Autor, Datum und derselben Nachricht, auf den Commit, mit dem wir zuletzt synchronisiert haben.
 
-Das ist das ours des Three-Way-Merges aus den Lessons Learned: `b` und `d` ändern `lib/`, `c` nicht. Der Neubau R besteht also aus `b'` und `d'`, auf `k`, dem synchronisierten Commit. Das schickt ein Push.
+Das ist das ours des Three-Way-Merges aus den Lessons Learned: `b` und `d` ändern `lib/`, `c` nicht. Der Neubau, rebuild, besteht also aus `b'` und `d'`, auf `k`, dem synchronisierten Commit. Das schickt ein Push.
 
 ## Nie gespeichert
 
-R wird nirgends gespeichert. git-splice berechnet es jedes Mal aus `HEAD`, und derselbe `HEAD` ergibt immer dasselbe R, bis auf die Commit-IDs genau. Commits, die ich einmal gepusht habe, werden also identisch neu gebaut, und der nächste Push ist ein Fast-Forward.
+rebuild wird nirgends gespeichert. git-splice berechnet ihn jedes Mal aus `HEAD`, und derselbe `HEAD` ergibt immer denselben rebuild, bis auf die Commit-IDs genau. Commits, die ich einmal gepusht habe, werden also identisch neu gebaut, und der nächste Push ist ein Fast-Forward.
 
 Deshalb hält `.splice` auch nie einen Commit des Monorepos fest. Ein Rebase oder ein Squash-Merge würde so eine ID wertlos machen. Es hält nur den Upstream-Commit fest, mit dem wir synchronisiert haben.
 
-## R ist ein ganz normaler Commit
+## rebuild ist ein ganz normaler Commit
 
-R ist ein ganz normaler Commit, also kann ich ihn mit normalem Git anschauen, bevor irgendetwas meinen Rechner verlässt:
+rebuild ist ein ganz normaler Commit, also kann ich ihn mit normalem Git anschauen, bevor irgendetwas meinen Rechner verlässt:
 
 ```console
 $ git log --oneline "$(git splice rebuild vendor/pkg-a)"
@@ -31,7 +31,7 @@ $ git log --oneline "$(git splice rebuild vendor/pkg-a)"
 9bb866a pkg-a: seed
 ```
 
-## `git worktree` zeigt R im Layout des Upstreams
+## `git worktree`: rebuild im Layout des Upstreams
 
 Sagen wir, mein letzter Commit nennt ein internes Ticket, `INTERNAL-123`, das nicht upstream landen soll. Der Neubau hat das Layout des Upstreams, also checke ich ihn in einem eigenen Worktree ohne Branch aus:
 
@@ -47,9 +47,9 @@ b45e8d3 pkg-a: fix INTERNAL-123
 
 Der Prompt nennt jetzt den Worktree. Seine Dateien liegen oben, wie im Upstream, nicht unter `vendor/pkg-a/`. Und sein letzter Commit nennt noch das Ticket.
 
-## `git commit --amend` ändert nur die Nachricht
+## rebuild lässt sich beliebig bearbeiten
 
-R ist ein ganz normaler Commit, also funktioniert hier alles, was Git mit einem Commit kann. Ich formuliere ihn um, und die Dateien bleiben gleich:
+rebuild ist ein ganz normaler Commit, also funktioniert hier alles, was Git mit einem Commit kann. Ich formuliere ihn um, und die Dateien bleiben gleich:
 
 ```console
 $ git commit -q --amend -m "pkg-a: fix the parser"

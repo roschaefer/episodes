@@ -1,5 +1,5 @@
 ---
-title: "The rebuilt commit R"
+title: "rebuild, the rebuilt commit"
 description: "A push can't send the monorepo's commits, so git-splice rebuilds them as upstream commits: computed from HEAD each time, never stored, and always the same."
 topics: [git]
 question: "What would you check before you push a history that was rebuilt for you?"
@@ -8,21 +8,21 @@ docs: ../git-splice/docs/03-concepts/02-sync-model.md
 
 When I push a splice, its upstream gets new commits. But which ones? The monorepo's own commits can't go there. They have the monorepo's layout, with every other project in it, and the monorepo's history as their parents. The upstream has never seen either.
 
-## R, the rebuild
+## rebuild, the rebuilt commit
 
 So git-splice rebuilds them. It takes the monorepo's commits since the last sync and copies each one that changed the folder as an upstream commit: only the folder's files, without `.splice`, with the same author, date and message, on top of the commit we last synced with.
 
-That's the ours of the three-way merge from the lessons learned: `b` and `d` change `lib/`, `c` doesn't. So the rebuild, R, is `b'` and `d'`, on top of `k`, the synced commit. That's what a push sends.
+That's the ours of the three-way merge from the lessons learned: `b` and `d` change `lib/`, `c` doesn't. So rebuild is `b'` and `d'`, on top of `k`, the synced commit. That's what a push sends.
 
 ## Never stored
 
-R isn't stored anywhere. git-splice computes it from `HEAD` every time, and the same `HEAD` always gives the same R, down to the commit ids. So commits I've pushed once are rebuilt identically, and the next push is a fast-forward.
+rebuild isn't stored anywhere. git-splice computes it from `HEAD` every time, and the same `HEAD` always gives the same rebuild, down to the commit ids. So commits I've pushed once are rebuilt identically, and the next push is a fast-forward.
 
 That's also why `.splice` never records a monorepo commit. A rebase or a squash merge would make such an id worthless. It only records the upstream commit we synced with.
 
-## R is an ordinary commit
+## rebuild is an ordinary commit
 
-R is an ordinary commit, so I can look at it with ordinary Git, before anything leaves my machine:
+rebuild is an ordinary commit, so I can look at it with ordinary Git, before anything leaves my machine:
 
 ```console
 $ git log --oneline "$(git splice rebuild vendor/pkg-a)"
@@ -31,7 +31,7 @@ $ git log --oneline "$(git splice rebuild vendor/pkg-a)"
 9bb866a pkg-a: seed
 ```
 
-## `git worktree` shows R in the upstream's layout
+## `git worktree`: rebuild in the upstream's layout
 
 Say my latest commit names an internal ticket, `INTERNAL-123`, which shouldn't go upstream. The rebuild has the upstream's layout, so I check it out in a detached worktree of its own:
 
@@ -47,9 +47,9 @@ b45e8d3 pkg-a: fix INTERNAL-123
 
 The prompt now names the worktree. Its files sit at the top, as in the upstream, not under `vendor/pkg-a/`. And its latest commit still names the ticket.
 
-## `git commit --amend` changes only the message
+## rebuild can be edited at will
 
-R is an ordinary commit, so anything Git can do with a commit works here. I reword it, and the files stay the same:
+rebuild is an ordinary commit, so anything Git can do with a commit works here. I reword it, and the files stay the same:
 
 ```console
 $ git commit -q --amend -m "pkg-a: fix the parser"

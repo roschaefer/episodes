@@ -6,7 +6,7 @@ question: "Would you rather get one commit per splice from a recursive pull, or 
 docs: ../git-splice/docs/03-concepts/04-nesting.md
 ---
 
-Nested splices form a tree: the monorepo at the root, and below each splice the splices inside it. Each node shows the commit that the one around it records, its synced commit. Where a splice has commits of its own, its R follows after `…`. Let's watch git-splice walk that tree, once up and once down.
+Nested splices form a tree: the monorepo at the root, and below each splice the splices inside it. Each node shows the commit that the one around it records, its synced commit. Where a splice has commits of its own, its rebuild follows after `…`. Let's watch git-splice walk that tree, once up and once down.
 
 ## `git splice push`: bottom-up
 

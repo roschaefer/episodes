@@ -6,7 +6,7 @@ question: "Hättet ihr von einem rekursiven Pull lieber einen Commit pro Splice 
 docs: ../git-splice/docs/03-concepts/04-nesting.md
 ---
 
-Verschachtelte Splices bilden einen Baum: das Monorepo an der Wurzel, und unter jedem Splice die Splices darin. Jeder Knoten zeigt den Commit, den der Splice darüber festhält, seinen synchronisierten Commit. Wo ein Splice eigene Commits hat, folgt nach `…` sein R. Schauen wir zu, wie git-splice diesen Baum durchgeht, einmal hinauf und einmal hinunter.
+Verschachtelte Splices bilden einen Baum: das Monorepo an der Wurzel, und unter jedem Splice die Splices darin. Jeder Knoten zeigt den Commit, den der Splice darüber festhält, seinen synchronisierten Commit. Wo ein Splice eigene Commits hat, folgt nach `…` sein rebuild. Schauen wir zu, wie git-splice diesen Baum durchgeht, einmal hinauf und einmal hinunter.
 
 ## `git splice push`: bottom-up
 

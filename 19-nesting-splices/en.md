@@ -37,7 +37,7 @@ monorepo/
 
 ## One change, two splices
 
-The monorepo's commit `n` changes a file in `vendor/a/b/`. That's a change in `vendor/a/` too, so both splices are ahead. As a tree, each row is a splice: first its synced commit, the one the splice above records, and where it has commits of its own, after `…`, its R. The root is the monorepo's `HEAD`. Here both splices' R is `n'`, the copy of `n`, dashed: no upstream has it yet:
+The monorepo's commit `n` changes a file in `vendor/a/b/`. That's a change in `vendor/a/` too, so both splices are ahead. As a tree, each row is a splice: first its synced commit, the one the splice above records, and where it has commits of its own, after `…`, its rebuild. The root is the monorepo's `HEAD`. Here both splices' rebuild is `n'`, the copy of `n`, dashed: no upstream has it yet:
 
 ![The tree: the monorepo at n; vendor/a/ at l, then dashed n prime; b/ at m, then the same](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/nested-changed.drawio.svg)
 
@@ -53,15 +53,15 @@ On branch main
 
 ## A rebuild contains the ones below
 
-A push sends R, the folder's commits rebuilt as upstream commits. The rebuild of `vendor/a/` copies every commit that changed the folder. That includes the change in `vendor/a/b/`, together with `b/.splice`.
+A push sends rebuild, the folder's commits rebuilt as upstream commits. The rebuild of `vendor/a/` copies every commit that changed the folder. That includes the change in `vendor/a/b/`, together with `b/.splice`.
 
-In `a`'s repository, `b/` is a splice again, ahead of `m` by that change. Rebuilt there, it gives exactly the R of `vendor/a/b/`, down to the commit ids, since the same state always gives the same R. So every rebuild contains the rebuilds of the splices below it: R of `vendor/a/` records R of `vendor/a/b/` in `b/.splice`:
+In `a`'s repository, `b/` is a splice again, ahead of `m` by that change. Rebuilt there, it gives exactly the rebuild of `vendor/a/b/`, down to the commit ids, since the same state always gives the same rebuild. So every rebuild contains the rebuilds of the splices below it: the rebuild of `vendor/a/` records the rebuild of `vendor/a/b/` in `b/.splice`:
 
 ```text
-R of vendor/a/
+rebuild of vendor/a/
 ├── file.txt
 └── b/
-    ├── .splice    commit = R of vendor/a/b/
+    ├── .splice    commit = rebuild of vendor/a/b/
     └── file.txt
 ```
 
@@ -80,7 +80,7 @@ ok   vendor/a/b: pushed 8ba29ca to main
 
 ## `git splice push`: bottom-up
 
-`b/` came first, on purpose. That every rebuild contains the ones below decides the order: before `a`'s repository gets R of `vendor/a/`, `b`'s repository must have the R inside it. Otherwise `a` would record changes in `b/` that `b` doesn't have. Run again, `a`'s upstream gets its copy too:
+`b/` came first, on purpose. That every rebuild contains the ones below decides the order: before `a`'s repository gets the rebuild of `vendor/a/`, `b`'s repository must have the rebuild inside it. Otherwise `a` would record changes in `b/` that `b` doesn't have. Run again, `a`'s upstream gets its copy too:
 
 ![The tree: the monorepo at n; vendor/a/ at l, then n prime, solid; b/ at m, then the same](../git-splice/docs/09-scenarios/05-nested-splices/01-nested-splices/nested-pushed.drawio.svg)
 
