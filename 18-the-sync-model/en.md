@@ -1,6 +1,6 @@
 ---
 title: "The sync model"
-description: "A few commits say where a splice stands: the boundary, the synced commit U(HEAD), the upstream's tip, theirs, and the rebuild. One pull and one push move them."
+description: "A few commits say where a splice stands: the boundary, the synced commit U(HEAD), the tracked upstream branch, and the rebuild. One pull and one push move them."
 topics: [git]
 question: "Which of these commits would you like git-splice to show you more directly?"
 docs: ../git-splice/docs/03-concepts/02-sync-model.md
@@ -12,7 +12,7 @@ A splice's folder has two histories: the monorepo's, where it's a folder, and it
 
 ![Monorepo commits a to d, upstream commits k to n, and the rebuilt commits b prime and d prime on top of k: U(HEAD) = U(boundary) = k](before-pull.drawio.svg)
 
-HEAD is the commit we're on. boundary is the boundary, the last sync, where the rebuild starts. U(HEAD) is the synced commit, the upstream commit that `.splice` records, here `k`. theirs is the upstream branch as we last fetched it. And rebuild is the rebuild: the folder's commits since boundary, as upstream commits.
+HEAD is the commit we're on. boundary is the boundary, the last sync, where the rebuild starts. U(HEAD) is the synced commit, the upstream commit that `.splice` records, here `k`. tracked is the upstream branch the splice tracks, as we last fetched it: the branch a pull fetches from and a push goes to, for a pull request its branch. And rebuild is the rebuild: the folder's commits since boundary, as upstream commits.
 
 The docs chapter Sync model starts from this state. These commands open it in a sandbox, where each command prints what you see here:
 
@@ -49,7 +49,7 @@ d
 
 ## `git splice status` counts both sides
 
-`status` compares rebuild and theirs and counts what each adds since `k`: rebuild two commits, `b'` and `d'`, which a push would send, and theirs three, `l`, `m` and `n`, which a pull would bring in:
+`status` compares rebuild and tracked and counts what each adds since `k`: rebuild two commits, `b'` and `d'`, which a push would send, and tracked three, `l`, `m` and `n`, which a pull would bring in:
 
 ![Before the pull, with the commits status counts highlighted: b prime, d prime, l, m and n](before-pull-status.drawio.svg)
 
@@ -62,9 +62,9 @@ On branch main
 
 ## `git splice log --graph`: where both sides meet
 
-`log --graph` shows these commits, with `k`, where rebuild and theirs meet:
+`log --graph` shows these commits, with `k`, where rebuild and tracked meet:
 
-![Before the pull, with the commits log --graph lists highlighted: b prime, d prime, l, m, n and k, and rebuild and theirs](before-pull-log-graph.drawio.svg)
+![Before the pull, with the commits log --graph lists highlighted: b prime, d prime, l, m, n and k, and rebuild and tracked](before-pull-log-graph.drawio.svg)
 
 ```console
 $ git splice log --graph lib
@@ -80,7 +80,7 @@ o ae8b31f k  (Test <test@example.com>)
 
 ## `git splice pull` is a three-way merge
 
-A pull is a three-way merge: the base is where rebuild and theirs meet, ours is the folder, theirs is the upstream branch. The result is one ordinary commit, `e`, which the graphs add to the monorepo:
+A pull is a three-way merge: the base is where rebuild and tracked meet, ours is the folder, theirs is tracked. The result is one ordinary commit, `e`, which the graphs add to the monorepo:
 
 ![The same graphs after a pull: the pull commit e records n, so U(HEAD) = n; boundary stays at a, and U(boundary) = k; rebuild is e prime, a merge of the rebuilt d prime and n. Highlighted are the new commits e and e prime, and the names that moved: HEAD, rebuild and U(HEAD)](after-pull-pull.drawio.svg)
 
@@ -92,7 +92,7 @@ ok   lib: pulled df79a48
 
 ## `git splice log`: what a push would send
 
-`e` records `n` as the synced commit. But its folder also has `b` and `d`, which aren't pushed yet, so it's no boundary: boundary stays at `a`. The rebuild of `e` is a merge of `d'` and `n`. Now rebuild contains theirs: nothing left to pull, three commits to push:
+`e` records `n` as the synced commit. But its folder also has `b` and `d`, which aren't pushed yet, so it's no boundary: boundary stays at `a`. The rebuild of `e` is a merge of `d'` and `n`. Now rebuild contains tracked: nothing left to pull, three commits to push:
 
 ![After the pull, with the commits log shows highlighted: b prime, d prime and e prime](after-pull-log.drawio.svg)
 
@@ -106,9 +106,9 @@ $ git splice log lib
 
 ## `git splice push` sends the rebuild
 
-A push sends `b'`, `d'` and `e'`. They're upstream now, no longer dashed, and theirs points at `e'`:
+A push sends `b'`, `d'` and `e'`. They're upstream now, no longer dashed, and tracked points at `e'`:
 
-![After the push: e is HEAD, U(HEAD) = n, boundary is a, U(boundary) = k, and theirs and rebuild point at e prime. Highlighted are the pushed commits b prime, d prime and e prime, no longer dashed, and theirs](pushed-push.drawio.svg)
+![After the push: e is HEAD, U(HEAD) = n, boundary is a, U(boundary) = k, and tracked and rebuild point at e prime. Highlighted are the pushed commits b prime, d prime and e prime, no longer dashed, and tracked](pushed-push.drawio.svg)
 
 ```console
 $ git splice push lib
@@ -119,7 +119,7 @@ ok   lib: pushed 8430dba to main
 
 The push writes nothing to the monorepo, so `pull --bump` records the pushed commit as the synced commit, in a new commit `f`. Then everything points at `e'`:
 
-![After the push and the bump: the bump commit f is HEAD and boundary, U(HEAD) = U(boundary) = e prime, and theirs and rebuild point at e prime too. Highlighted are f and the names that moved](pushed-and-bumped-bump.drawio.svg)
+![After the push and the bump: the bump commit f is HEAD and boundary, U(HEAD) = U(boundary) = e prime, and tracked and rebuild point at e prime too. Highlighted are f and the names that moved](pushed-and-bumped-bump.drawio.svg)
 
 ```console
 $ git splice pull --bump -m f lib

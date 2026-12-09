@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the talk episodes' copies of the sync model's drawings with
-their labels spelled out: HEAD, boundary, rebuild and theirs instead of
+their labels spelled out: HEAD, boundary, rebuild and tracked instead of
 the docs' H, B, R and T. Viewers of a talk can't look the letters up, so
 the slides say what they stand for; the docs keep their short labels.
 
@@ -26,7 +26,7 @@ from pathlib import Path
 EPISODES = Path(__file__).resolve().parent.parent
 TALK_EPISODES = ["03-lessons-learned", "18-the-sync-model"]
 DOCS = EPISODES / "git-splice/docs/09-scenarios/01-everyday-sync/01-sync-model"
-NAMES = {"H": "HEAD", "B": "boundary", "R": "rebuild", "T": "theirs"}
+NAMES = {"H": "HEAD", "B": "boundary", "R": "rebuild", "T": "tracked"}
 # Roboto Mono at the labels' 22 px: a character's width and a line's height.
 CHARACTER, LINE = 13.2, 27
 # Room inside a label around its text, between a label and the splice's
