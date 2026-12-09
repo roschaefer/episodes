@@ -5,7 +5,7 @@ description = "Renders the episodes as videos with Manim, and as blog posts"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "manim",
-    "manim-voiceover[recorder]",
+    "manim-voiceover",
     "pillow<13",
     "pyte>=0.8.2",
     "qrcode>=8.2",
