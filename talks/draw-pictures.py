@@ -10,7 +10,9 @@ Copyright (c) GitHub Inc., MIT license, https://github.com/primer/octicons.
 from pathlib import Path
 
 EPISODES = Path(__file__).resolve().parent.parent
-INK, MUTED, BLUE, ORANGE, FILL = "#081421", "#5d7189", "#0a6b9c", "#E07000", "#DCECF6"
+INK, MUTED, BLUE, ORANGE = "#081421", "#5d7189", "#0a6b9c", "#E07000"
+# A highlight is a frame, not a fill: a filled box took contrast from its text and icons.
+HIGHLIGHT = 4
 FONT = "Roboto Mono, monospace"
 
 ICONS = {
@@ -81,7 +83,7 @@ def badge(x: float, y: float, label: str) -> str:
 def repository(x: float, y: float, w: float, h: float, name: str, kind: str, visibility: str | None = None, highlighted: bool = False) -> str:
     """A repository's frame, its name after its icon in its top line;
     highlighted like the folder it syncs with."""
-    frame = box(x, y, w, h, stroke=BLUE, fill=FILL) if highlighted else box(x, y, w, h)
+    frame = box(x, y, w, h, stroke=BLUE, width=HIGHLIGHT) if highlighted else box(x, y, w, h)
     parts = [frame, icon(kind, x + 16, y + 16), text(x + 54, y + 29, name, weight="bold")]
     if visibility:
         parts.append(badge(x + 62 + len(name) * 13.2, y + 29, visibility))
@@ -90,7 +92,7 @@ def repository(x: float, y: float, w: float, h: float, name: str, kind: str, vis
 
 def folder(x: float, y: float, name: str, highlighted: bool = False, w: float = 0) -> str:
     """A folder in a repository, highlighted as the one this is about."""
-    frame = box(x - 10, y - 24, w, 48, stroke=BLUE, fill=FILL) if highlighted else ""
+    frame = box(x - 10, y - 24, w, 48, stroke=BLUE, width=HIGHLIGHT) if highlighted else ""
     return frame + icon("file-directory", x, y - 13, colour=MUTED) + text(x + 38, y, name)
 
 
@@ -155,7 +157,7 @@ DRAWINGS = {
         repository(10, 10, 360, 310, "company", "organization"),
         *(folder(40, 120 + 80 * i, f"team-{t}/", highlighted=True, w=320) for i, t in enumerate("abc")),
         *(arrow(372, 120 + 80 * i, 538, 120 + 80 * i, both=True) for i in range(3)),
-        *(box(540, 96 + 80 * i, 410, 48, stroke=BLUE, fill=FILL) + icon("repo", 556, 107 + 80 * i) + text(594, 120 + 80 * i, f"team-{t}.git")
+        *(box(540, 96 + 80 * i, 410, 48, stroke=BLUE, width=HIGHLIGHT) + icon("repo", 556, 107 + 80 * i) + text(594, 120 + 80 * i, f"team-{t}.git")
           + icon("play", 800, 107 + 80 * i, colour="#1a7f37") + text(836, 120 + 80 * i, "CI")
           for i, t in enumerate("abc")),
     ),
@@ -185,14 +187,14 @@ PICTURES = {
     },
     "03-lessons-learned": {
         "only-the-files-move.svg": svg(
-            960, 360,
+            960, 380,
             repository(10, 90, 330, 220, "a.git", "repo"),
             folder(40, 170, "src/"), file(80, 220, "parse.js"), file(40, 270, "README.md"),
             arrow(342, 185, 478, 185),
             text(410, 160, "copy", size=20, colour=MUTED, anchor="middle"),
-            repository(460, 10, 490, 340, "monorepo", "repo"),
+            repository(460, 10, 490, 360, "monorepo", "repo"),
             folder(490, 90, "app/"), file(530, 135, "main.js"),
-            box(480, 161, 440, 183, stroke=BLUE, fill=FILL),
+            box(480, 161, 440, 183, stroke=BLUE, width=HIGHLIGHT),
             folder(490, 185, "vendor/a/"),
             folder(530, 230, "src/"), file(570, 275, "parse.js"), file(530, 320, "README.md"),
         ),
