@@ -12,11 +12,7 @@ Weder Git-Submodule noch `git subtree` sind eine gute Lösung, um zwei Repositor
 
 Um das Beste aus beiden Welten zu kombinieren, brauchen wir getrennte Historien, wie bei Submodulen. Gleichzeitig soll das Monorepo die Dateien des Sub-Repos enthalten, wie bei `git subtree`. Dadurch funktionieren die Standardbefehle wie `git status` und `git log` weiterhin so, wie man es gewohnt ist.
 
-|             | getrennte Historien | Dateien im Monorepo |
-|-------------|:-------------------:|:-------------------:|
-| Submodule   | ✓                   | ✗                   |
-| git subtree | ✗                   | ✓                   |
-| ?           | ✓                   | ✓                   |
+![Zwei Kreise, die sich überschneiden: getrennte Historien, wo die Submodule stehen, und Dateien im Monorepo, wo git subtree steht. In der Schnittmenge, die beides hat, ein Fragezeichen](both-worlds-de.svg)
 
 ## Nur die Dateien wandern, keine Commits
 

@@ -173,6 +173,31 @@ DRAWINGS = {
     ),
 }
 
+def circle(cx: float, cy: float, r: float, colour: str) -> str:
+    return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{colour}" stroke-width="{HIGHLIGHT}"/>'
+
+
+BOTH_WORLDS = {
+    "en": ("separate histories", "files in the monorepo", "submodules"),
+    "de": ("getrennte Historien", "Dateien im Monorepo", "Submodule"),
+}
+
+
+def both_worlds(lang: str, middle: str) -> str:
+    """The best of both worlds: what submodules have, what git subtree has,
+    and in the overlap what has both."""
+    histories, files, submodules = BOTH_WORLDS[lang]
+    return svg(
+        960, 520,
+        text(270, 26, histories, colour=BLUE, anchor="middle", weight="bold"),
+        text(690, 26, files, colour=ORANGE, anchor="middle", weight="bold"),
+        circle(340, 280, 230, BLUE), circle(620, 280, 230, ORANGE),
+        text(220, 280, submodules, anchor="middle"),
+        text(740, 280, "git subtree", anchor="middle"),
+        text(480, 280, middle, size=26 if middle == "?" else 22, anchor="middle", weight="bold"),
+    )
+
+
 FOLDERS = ["accounting/", "app/", "tools/", "website/"]
 PICTURES = {
     "00-motivation": {
@@ -185,7 +210,9 @@ PICTURES = {
             icon("git-commit", 46, 348, colour=ORANGE), text(84, 361, "commit", colour=ORANGE),
         ),
     },
+    "talks": {f"both-worlds-git-splice-{lang}.svg": both_worlds(lang, "git-splice") for lang in BOTH_WORLDS},
     "03-lessons-learned": {
+        **{f"both-worlds-{lang}.svg": both_worlds(lang, "?") for lang in BOTH_WORLDS},
         "only-the-files-move.svg": svg(
             960, 380,
             repository(10, 90, 330, 220, "a.git", "repo"),

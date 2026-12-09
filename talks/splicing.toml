@@ -73,6 +73,6 @@ minutes = 3
 
 [[part]]
 title = { de = "git-splice: das Beste aus beiden Welten", en = "git-splice: the best of both worlds" }
-table = { de = "|             | getrennte Historien | Dateien im Monorepo |\n|---|:---:|:---:|\n| Submodule   | ✓ | ✗ |\n| git subtree | ✗ | ✓ |\n| git-splice  | ✓ | ✓ |", en = "|             | separate histories | files in the monorepo |\n|---|:---:|:---:|\n| Submodules  | ✓ | ✗ |\n| git subtree | ✗ | ✓ |\n| git-splice  | ✓ | ✓ |" }
+image = { de = "both-worlds-git-splice-de.svg", en = "both-worlds-git-splice-en.svg" }
 about = { de = "Getrennte Historien, die Dateien im Monorepo, verbunden über neu gebaute Commits.", en = "Separate histories, the files in the monorepo, connected by rebuilt commits." }
 minutes = 1
