@@ -98,6 +98,9 @@ class Block:
     example: Example | None = None
     # The code fence's language, e.g. "js".
     language: str | None = field(default=None, compare=False)
+    # A diagram centred on its slide instead of hanging from the left, as
+    # Markdown centres it in <div align="center">.
+    centered: bool = False
     # A diagram or code block shown to the right of this one.
     beside: "Block | None" = None
     # Beside a recording, the diagram's part of the width, if not DIAGRAM_SHARE.
@@ -158,6 +161,7 @@ def parse(path: Path) -> list[Block]:
         lead_in.clear()
         blocks.append(block)
 
+    centered = False
     lines = iter(body.splitlines())
     for line in lines:
         if line.startswith("```"):
@@ -180,8 +184,10 @@ def parse(path: Path) -> list[Block]:
             start(Block("table", "\n".join(rows)))
             if after.strip():
                 paragraph.append(after)
+        elif line.strip() in ('<div align="center">', "</div>"):
+            centered = line.strip() != "</div>"
         elif image := re.fullmatch(r"!\[[^\]]*\]\(([^)]+)\)", line.strip()):
-            start(Block("image", str((path.parent / image.group(1)).resolve())))
+            start(Block("image", str((path.parent / image.group(1)).resolve()), centered=centered))
         elif heading := re.fullmatch(r"#+ +(.*)", line):
             start(Block("heading", heading.group(1)))
         elif line.strip():
@@ -734,6 +740,8 @@ def with_link(block: Block, mobject: Mobject) -> Mobject:
         content.scale_to_fit_height(top - bottom)
     if hangs:
         content.align_to([CONTENT_LEFT, 0, 0], LEFT).set_y(top - content.height / 2)
+        if block.centered:
+            content.set_x(0)
     else:
         content.move_to([0, (top + bottom) / 2, 0])
     return Group(mobject, corner)
@@ -1006,6 +1014,8 @@ def framed(block: Block) -> Mobject:
         mobject.scale(min(FRAME_WIDTH / mobject.width, content_height / mobject.height))
     if hangs:
         mobject.align_to([CONTENT_LEFT, 0, 0], LEFT).set_y(CONTENT_TOP - mobject.height / 2)
+        if block.centered:
+            mobject.set_x(0)
     if block.heading:
         mobject = Group(heading(block.heading, left=TEXT_LEFT), mobject)
     return with_link(block, mobject)

@@ -166,6 +166,20 @@ def test_a_diagrams_1px_lines_stay_visible():
     )
 
 
+def test_a_diagram_in_a_centred_div_is_centred_on_its_slide_and_the_next_hangs_from_the_left(tmp_path):
+    post = tmp_path / "example" / "en.md"
+    post.parent.mkdir()
+    post.write_text('---\ntitle: "T"\n---\n\n<div align="center">\n\n![A](a.svg)\n\n</div>\n\n![B](b.svg)\n')
+    assert [block.centered for block in parse(post) if block.kind == "image"] == [True, False]
+
+
+def test_a_centred_diagram_narrower_than_the_frame_stands_in_its_middle(tmp_path):
+    tall = tmp_path / "tall.svg"
+    tall.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" stroke="#000" fill="none"/></svg>')
+    assert framed(Block("image", str(tall), centered=True)).get_center()[0] == pytest.approx(0)
+    assert framed(Block("image", str(tall))).get_left()[0] == pytest.approx(CONTENT_LEFT)
+
+
 @pytest.mark.parametrize("mode", ["RGB", "P", "L"])
 def test_a_photo_shows_as_it_is_and_fills_the_width_like_a_diagram(tmp_path, mode):
     from manim import Scene

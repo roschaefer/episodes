@@ -63,7 +63,7 @@ def own_slide(part: dict, lang: str, talk: Path) -> Block:
         image = (talk.parent / translated(part["image"], lang)).resolve()
         if not image.is_file():
             raise FileNotFoundError(image)
-        return Block("image", str(image), notes(part, lang), heading=title(part, lang))
+        return Block("image", str(image), notes(part, lang), heading=title(part, lang), centered=part.get("center", False))
     if "table" in part:
         return Block("table", translated(part["table"], lang), notes(part, lang), heading=title(part, lang))
     if "commands" in part:
