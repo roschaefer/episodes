@@ -43,7 +43,8 @@ $ git splice pull a/c b/c --exec 'test "$GIT_SPLICE_EVENT" != after-merge'
 ok   a/c fetched
 ok   b/c fetched
 ok   a/c: pulled 2f685c3
-!!   --exec stopped pull at after-merge of a/c, what it did so far stays -- re-run pull to go on
+!!   --exec stopped pull at after-merge of a/c, what it did so far stays
+     re-run pull to go on
 ```
 
 ## Not an override: a contribution

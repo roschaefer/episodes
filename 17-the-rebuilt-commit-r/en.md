@@ -73,7 +73,8 @@ $ git splice log vendor/pkg-a
 < b45e8d3 pkg-a: fix INTERNAL-123  (Walkthrough <walkthrough@example.com>)
 $ git splice push --rebuilt-commit $edited vendor/pkg-a
 ok   vendor/pkg-a: pushed f3dbe32 to main
-??   vendor/pkg-a: run 'git splice pull --bump vendor/pkg-a' before the next change to it -- that records f3dbe32 as the synced commit
+??   vendor/pkg-a: record f3dbe32 as the synced commit before the next change to it
+     git splice pull --bump vendor/pkg-a
 $ git splice log vendor/pkg-a
 ```
 
@@ -86,6 +87,7 @@ Like every push, this one records no sync point, and the monorepo still has the 
 ```console
 $ git splice pull --bump vendor/pkg-a
 ok   vendor/pkg-a fetched
-ok   vendor/pkg-a: recorded f3dbe32 as the synced commit -- the folder already has its files
+ok   vendor/pkg-a: recorded f3dbe32 as the synced commit
+     the folder already has its files
 $ git worktree remove ../edited
 ```

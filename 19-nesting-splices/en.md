@@ -74,7 +74,8 @@ R of vendor/a/
 ```console
 $ git splice push --all --exec 'test "$GIT_SPLICE_EVENT" != after-push'
 ok   vendor/a/b: pushed 8ba29ca to main
-!!   --exec stopped push at after-push of vendor/a/b, what it did so far stays -- re-run push to go on
+!!   --exec stopped push at after-push of vendor/a/b, what it did so far stays
+     re-run push to go on
 ```
 
 ## `git splice push`: bottom-up
