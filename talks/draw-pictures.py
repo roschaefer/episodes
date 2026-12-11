@@ -204,7 +204,7 @@ WORKAROUND = {
         repository(590, 10, 360, 300, "project.git", "repo", highlighted=True),
         box(610, 76, 320, 214, stroke=ORANGE, dashed=True, width=3),
         icon("git-commit", 626, 248, colour=ORANGE), text(664, 261, "commit", colour=ORANGE),
-        icon("play", 830, 16, colour=GREEN), text(866, 29, "CI"),
+        icon("play", 830, 26, colour=GREEN), text(866, 39, "CI"),
         folder(630, 120, "src/"),
         file(630, 195, "README.md"),
     ),
