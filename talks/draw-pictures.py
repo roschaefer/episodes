@@ -164,16 +164,6 @@ DRAWINGS = {
           + icon("play", 800, 107 + 80 * i, colour=GREEN) + text(836, 120 + 80 * i, "CI")
           for i, t in enumerate("abc")),
     ),
-    "a-commit-covers-the-whole-repository.svg": svg(
-        960, 320,
-        repository(10, 10, 440, 300, "monorepo", "repo"),
-        box(30, 76, 400, 214, stroke=ORANGE, dashed=True, width=3),
-        icon("git-commit", 46, 248, colour=ORANGE), text(84, 261, "commit", colour=ORANGE),
-        folder(50, 120, "accounting/"),
-        folder(50, 195, "project/", highlighted=True, w=360),
-        arrow(452, 195, 588, 195, both=True),
-        repository(590, 145, 360, 100, "project.git", "repo", highlighted=True),
-    ),
 }
 
 # Docs pages switch to dark mode, slides don't: the docs' copies switch
@@ -266,6 +256,7 @@ FOLDERS = ["accounting/", "app/", "tools/", "website/"]
 PICTURES = {
     "00-motivation": {
         **DRAWINGS,
+        **WORKAROUND,
         "everything-in-one-place.svg": svg(
             480, 420,
             repository(10, 10, 460, 400, "monorepo", "repo"),
@@ -275,8 +266,7 @@ PICTURES = {
         ),
     },
     # The problems and their solution open git-splice's README.
-    "git-splice/docs/images": {name: dark_aware(picture) for name, picture in {**DRAWINGS, **WORKAROUND, **SOLUTION}.items()
-                               if name != "a-commit-covers-the-whole-repository.svg"},
+    "git-splice/docs/images": {name: dark_aware(picture) for name, picture in {**DRAWINGS, **WORKAROUND, **SOLUTION}.items()},
     "talks": {f"both-worlds-git-splice-{lang}.svg": both_worlds(lang, "git-splice") for lang in BOTH_WORLDS},
     "03-lessons-learned": {
         **{f"both-worlds-{lang}.svg": both_worlds(lang, "?") for lang in BOTH_WORLDS},

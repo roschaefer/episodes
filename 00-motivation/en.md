@@ -37,8 +37,12 @@ Then the bugfix should go upstream. I don't own the library's repository, so the
 
 Some friends of mine work at large companies with many teams. They don't want to work in one monorepo, because they want separate CI pipelines. If the whole company worked in one monorepo, it would get quite messy, and the teams would block each other in CI.
 
-## A commit covers the whole repository
+## The workaround: two places to update
 
-![A commit, outlined dashed, covers every folder of the monorepo; but I only want to sync the folder project with project.git](a-commit-covers-the-whole-repository.svg)
+![The monorepo with app/ and the package project 1.2, and project.git with its CI, src/ and README.md; each has a commit of its own, outlined dashed, and a release goes from project.git to the package in the monorepo](two-repositories-to-maintain.svg)
+
+The cause is the same in all three cases: a commit always covers the whole repository. So the common workaround keeps the project in a repository of its own, outside the monorepo. I clone it separately, and the monorepo only gets its releases.
+
+But now I always have to keep two places up to date instead of one. A change to the app and the project takes two commits, and I can only test them together after a release.
 
 In all three cases I'd like the best of both worlds: I can work in the monorepo or in the project's own repository, and the changes flow both ways.

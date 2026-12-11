@@ -37,10 +37,12 @@ Dann soll der Bugfix upstream. Das Repository der Bibliothek gehört mir nicht, 
 
 Einige Freunde von mir arbeiten in großen Unternehmen mit vielen Teams. Sie wollen nicht in einem Monorepo arbeiten, weil sie getrennte CI-Pipelines haben wollen. Würde das ganze Unternehmen in einem Monorepo arbeiten, gäbe das ein ziemliches Durcheinander, und die Teams würden sich in der CI gegenseitig blockieren.
 
-## Ursache: Ein Commit umfasst das ganze Repo
+## Workaround: zwei Orte aktuell halten
 
-![Ein Commit, gestrichelt umrandet, umfasst alle Ordner des Monorepos; synchronisieren möchte ich aber nur den Ordner project mit project.git](a-commit-covers-the-whole-repository.svg)
+![Das Monorepo mit app/ und dem Paket project 1.2, und project.git mit seiner CI, src/ und README.md; jedes hat einen eigenen Commit, gestrichelt umrandet, und ein Release geht von project.git zum Paket im Monorepo](two-repositories-to-maintain.svg)
 
-Die Ursache ist in allen drei Fällen dieselbe: Ein Commit umfasst immer das ganze Repository. Die Grenze des Repositories stimmt aber nicht immer mit der Grenze des Projekts überein, das ich unabhängig synchronisieren möchte.
+Die Ursache ist in allen drei Fällen dieselbe: Ein Commit umfasst immer das ganze Repository. Die Grenze des Repositories stimmt aber nicht immer mit der Grenze des Projekts überein, das ich unabhängig synchronisieren möchte. Der übliche Workaround hält das Projekt deshalb in einem eigenen Repository, außerhalb des Monorepos. Ich klone es separat, und ins Monorepo kommen nur seine Releases.
+
+Damit muss ich aber immer zwei Orte aktuell halten statt einem. Eine Änderung an der App und am Projekt braucht zwei Commits, und zusammen testen kann ich sie erst nach einem Release.
 
 In allen drei Fällen hätte ich am liebsten das Beste aus beiden Welten: Ich kann im Monorepo arbeiten oder im Repository des einzelnen Projekts, und die Änderungen fließen in beide Richtungen.
