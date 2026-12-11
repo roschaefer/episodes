@@ -43,6 +43,6 @@ Some friends of mine work at large companies with many teams. They don't want to
 
 The cause is the same in all three cases: a commit always covers the whole repository. So the common workaround keeps the project in a repository of its own, outside the monorepo. I clone it separately, and the monorepo only gets its releases.
 
-But now I always have to keep two places up to date instead of one. A change to the app and the project takes two commits, and I can only test them together after a release.
+But now I always have to keep two places up to date instead of one. A change to the app and the project takes two commits, one in each repository.
 
 In all three cases I'd like the best of both worlds: I can work in the monorepo or in the project's own repository, and the changes flow both ways.

@@ -43,6 +43,6 @@ Einige Freunde von mir arbeiten in großen Unternehmen mit vielen Teams. Sie wol
 
 Die Ursache ist in allen drei Fällen dieselbe: Ein Commit umfasst immer das ganze Repository. Die Grenze des Repositories stimmt aber nicht immer mit der Grenze des Projekts überein, das ich unabhängig synchronisieren möchte. Der übliche Workaround hält das Projekt deshalb in einem eigenen Repository, außerhalb des Monorepos. Ich klone es separat, und ins Monorepo kommen nur seine Releases.
 
-Damit muss ich aber immer zwei Orte aktuell halten statt einem. Eine Änderung an der App und am Projekt braucht zwei Commits, und zusammen testen kann ich sie erst nach einem Release.
+Damit muss ich aber immer zwei Orte aktuell halten statt einem. Eine Änderung an der App und am Projekt braucht zwei Commits, einen in jedem Repository.
 
 In allen drei Fällen hätte ich am liebsten das Beste aus beiden Welten: Ich kann im Monorepo arbeiten oder im Repository des einzelnen Projekts, und die Änderungen fließen in beide Richtungen.
