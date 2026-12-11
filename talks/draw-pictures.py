@@ -4,7 +4,7 @@ GitHub's own icons, Octicons, so viewers see at a glance what's private,
 public, a fork, a pull request, a commit or a team's CI. Octicons:
 Copyright (c) GitHub Inc., MIT license, https://github.com/primer/octicons.
 
-    python3 talks/draw-pictures.py    # writes each picture into its episode
+    python3 talks/draw-pictures.py    # writes each picture into its episode, or git-splice's docs
 """
 
 from pathlib import Path
@@ -215,6 +215,8 @@ PICTURES = {
             icon("git-commit", 46, 348, colour=ORANGE), text(84, 361, "commit", colour=ORANGE),
         ),
     },
+    # The problems open git-splice's README, too.
+    "git-splice/docs/images": DRAWINGS,
     "talks": {f"both-worlds-git-splice-{lang}.svg": both_worlds(lang, "git-splice") for lang in BOTH_WORLDS},
     "03-lessons-learned": {
         **{f"both-worlds-{lang}.svg": both_worlds(lang, "?") for lang in BOTH_WORLDS},

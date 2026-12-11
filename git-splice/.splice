@@ -1,5 +1,5 @@
 [splice]
 	id = ed95bd1ffa586ab6
-	commit = 06e461788de3d9807018c26fcbdd5a7aa6ea3af6
+	commit = d62c6aca3f14d000cba02b56921842eac06bf3f3
 [upstream "origin"]
 	url = git@github.com:roschaefer/git-splice.git
