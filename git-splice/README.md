@@ -41,24 +41,14 @@ other.
 
 </div>
 
-## A commit covers the whole repository
-
-In Git, a commit always covers every folder of the repository. There is
-no way to sync just one folder with a repository of its own.
-
-<div align="center">
-
-![A commit, outlined dashed, covers every folder of the monorepo; but only the folder project should sync with project.git](docs/images/a-commit-covers-the-whole-repository.svg)
-
-</div>
-
 ## The common workaround
 
-Keep the project in a repository of its own, outside the monorepo: your
-fork, the public tools, a team's repository with its CI. You clone it
-separately, and the monorepo only gets its releases. But now you maintain
-two repositories, and a change to both takes two commits, never tested
-together before the release.
+In Git, a commit always covers every folder of the repository, so no
+folder can sync with a repository of its own. Instead, you keep the
+project outside the monorepo: your fork, the public tools, a team's
+repository with its CI. You clone it separately, and the monorepo only
+gets its releases. But now you maintain two repositories, and a change to
+both takes two commits, never tested together before the release.
 
 <div align="center">
 

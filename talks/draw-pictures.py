@@ -275,7 +275,8 @@ PICTURES = {
         ),
     },
     # The problems and their solution open git-splice's README.
-    "git-splice/docs/images": {name: dark_aware(picture) for name, picture in {**DRAWINGS, **WORKAROUND, **SOLUTION}.items()},
+    "git-splice/docs/images": {name: dark_aware(picture) for name, picture in {**DRAWINGS, **WORKAROUND, **SOLUTION}.items()
+                               if name != "a-commit-covers-the-whole-repository.svg"},
     "talks": {f"both-worlds-git-splice-{lang}.svg": both_worlds(lang, "git-splice") for lang in BOTH_WORLDS},
     "03-lessons-learned": {
         **{f"both-worlds-{lang}.svg": both_worlds(lang, "?") for lang in BOTH_WORLDS},
