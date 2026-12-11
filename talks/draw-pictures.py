@@ -10,7 +10,7 @@ Copyright (c) GitHub Inc., MIT license, https://github.com/primer/octicons.
 from pathlib import Path
 
 EPISODES = Path(__file__).resolve().parent.parent
-INK, MUTED, BLUE, ORANGE = "#081421", "#5d7189", "#0a6b9c", "#E07000"
+INK, MUTED, BLUE, ORANGE, GREEN = "#081421", "#5d7189", "#0a6b9c", "#E07000", "#1a7f37"
 # A highlight is a frame, not a fill: a filled box took contrast from its text and icons.
 HIGHLIGHT = 4
 FONT = "Roboto Mono, monospace"
@@ -133,8 +133,8 @@ DRAWINGS = {
         folder(40, 210, "tools/", highlighted=True, w=380),
         arrow(432, 210, 588, 210, both=True),
         repository(590, 60, 360, 230, "tools.git", "eye", "Public", highlighted=True),
-        icon("issue-opened", 616, 128, colour="#1a7f37"), text(654, 141, "issues"),
-        icon("git-pull-request", 616, 178, colour="#1a7f37"), text(654, 191, "pull requests"),
+        icon("issue-opened", 616, 128, colour=GREEN), text(654, 141, "issues"),
+        icon("git-pull-request", 616, 178, colour=GREEN), text(654, 191, "pull requests"),
         icon("people", 616, 228, colour=MUTED), text(654, 241, "contributors"),
     ),
     "fix-goes-upstream.svg": svg(
@@ -146,7 +146,7 @@ DRAWINGS = {
         repository(370, 150, 270, 120, "lib-fork.git", "repo-forked", highlighted=True),
         text(386, 238, "my fork", size=18, colour=MUTED),
         arrow(642, 210, 728, 210),
-        icon("git-pull-request", 670, 160, colour="#1a7f37"),
+        icon("git-pull-request", 670, 160, colour=GREEN),
         text(685, 240, "pull", size=16, colour=MUTED, anchor="middle"),
         text(685, 260, "request", size=16, colour=MUTED, anchor="middle"),
         repository(730, 150, 220, 120, "lib.git", "repo"),
@@ -158,7 +158,7 @@ DRAWINGS = {
         *(folder(40, 120 + 80 * i, f"team-{t}/", highlighted=True, w=320) for i, t in enumerate("abc")),
         *(arrow(372, 120 + 80 * i, 538, 120 + 80 * i, both=True) for i in range(3)),
         *(box(540, 96 + 80 * i, 410, 48, stroke=BLUE, width=HIGHLIGHT) + icon("repo", 556, 107 + 80 * i) + text(594, 120 + 80 * i, f"team-{t}.git")
-          + icon("play", 800, 107 + 80 * i, colour="#1a7f37") + text(836, 120 + 80 * i, "CI")
+          + icon("play", 800, 107 + 80 * i, colour=GREEN) + text(836, 120 + 80 * i, "CI")
           for i, t in enumerate("abc")),
     ),
     "a-commit-covers-the-whole-repository.svg": svg(
@@ -172,6 +172,41 @@ DRAWINGS = {
         repository(590, 145, 360, 100, "project.git", "repo", highlighted=True),
     ),
 }
+
+# Docs pages switch to dark mode, slides don't: the docs' copies switch
+# colours with light-dark(), as the docs' draw.io drawings do.
+DARK = {INK: "#e6edf3", MUTED: "#9198a1", BLUE: "#4493f8", ORANGE: "#f0883e", GREEN: "#3fb950"}
+
+
+def dark_aware(picture: str) -> str:
+    rules = "".join(f'[{attr}="{light}"]{{{attr}:light-dark({light},{dark})}}'
+                    for light, dark in DARK.items() for attr in ("fill", "stroke"))
+    style = f"<style>svg{{color-scheme:light dark;background-color:light-dark(#ffffff,#121212)}}{rules}</style>"
+    opening = picture.index(">") + 1
+    return picture[:opening] + style + picture[opening:]
+
+
+SOLUTION = {
+    "fix-goes-upstream-with-git-splice.svg": svg(
+        960, 320,
+        repository(10, 10, 280, 300, "monorepo", "repo"),
+        box(30, 76, 240, 214, stroke=ORANGE, dashed=True, width=3),
+        icon("git-commit", 46, 248, colour=ORANGE), text(84, 261, "commit", colour=ORANGE),
+        folder(50, 120, "app/"),
+        folder(50, 195, "vendor/lib/", highlighted=True, w=210),
+        arrow(292, 180, 458, 180), text(375, 160, "git splice push", size=16, colour=MUTED, anchor="middle"),
+        arrow(458, 210, 292, 210), text(375, 232, "git splice pull", size=16, colour=MUTED, anchor="middle"),
+        repository(460, 135, 240, 120, "lib-fork.git", "repo-forked", highlighted=True),
+        text(476, 223, "my fork", size=18, colour=MUTED),
+        arrow(702, 195, 778, 195),
+        icon("git-pull-request", 728, 145, colour=GREEN),
+        text(740, 225, "pull", size=16, colour=MUTED, anchor="middle"),
+        text(740, 245, "request", size=16, colour=MUTED, anchor="middle"),
+        repository(780, 135, 170, 120, "lib.git", "repo"),
+        text(796, 223, "not mine", size=18, colour=MUTED),
+    ),
+}
+
 
 def circle(cx: float, cy: float, r: float, colour: str) -> str:
     return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{colour}" stroke-width="{HIGHLIGHT}"/>'
@@ -215,8 +250,8 @@ PICTURES = {
             icon("git-commit", 46, 348, colour=ORANGE), text(84, 361, "commit", colour=ORANGE),
         ),
     },
-    # The problems open git-splice's README, too.
-    "git-splice/docs/images": DRAWINGS,
+    # The problems and their solution open git-splice's README.
+    "git-splice/docs/images": {name: dark_aware(picture) for name, picture in {**DRAWINGS, **SOLUTION}.items()},
     "talks": {f"both-worlds-git-splice-{lang}.svg": both_worlds(lang, "git-splice") for lang in BOTH_WORLDS},
     "03-lessons-learned": {
         **{f"both-worlds-{lang}.svg": both_worlds(lang, "?") for lang in BOTH_WORLDS},

@@ -61,7 +61,7 @@ keeps its own history, reviews and CI.
 
 <div align="center">
 
-![Your monorepo with app/ and the spliced lib/, your fork of the library and the original: git splice push and pull connect the monorepo and the fork, pull requests and releases connect the fork and the original](docs/images/readme-solution.drawio.svg)
+![The monorepo with app/ and vendor/lib/, and one commit, outlined dashed, covering both; git splice push sends vendor/lib/'s changes to the fork lib-fork.git, labelled my fork, and git splice pull brings the fork's back; from the fork, a pull request goes to lib.git, labelled not mine](docs/images/fix-goes-upstream-with-git-splice.svg)
 
 </div>
 
