@@ -52,6 +52,9 @@ ICONS = {
         "M9.5 15.584V8.416a.5.5 0 0 1 .77-.42l5.576 3.583a.5.5 0 0 1 0 .842l-5.576 3.584a.5.5 0 0 1-.77-.42Z",
         "M1 12C1 5.925 5.925 1 12 1s11 4.925 11 11-4.925 11-11 11S1 18.075 1 12Zm11-9.5A9.5 9.5 0 0 0 2.5 12a9.5 9.5 0 0 0 9.5 9.5 9.5 9.5 0 0 0 9.5-9.5A9.5 9.5 0 0 0 12 2.5Z"
     ],
+    "package": [
+        "M12.876.64V.639l8.25 4.763c.541.313.875.89.875 1.515v9.525a1.75 1.75 0 0 1-.875 1.516l-8.25 4.762a1.748 1.748 0 0 1-1.75 0l-8.25-4.763a1.75 1.75 0 0 1-.875-1.515V6.917c0-.625.334-1.202.875-1.515L11.126.64a1.748 1.748 0 0 1 1.75 0Zm-1 1.298L4.251 6.34l7.75 4.474 7.75-4.474-7.625-4.402a.248.248 0 0 0-.25 0Zm.875 19.123 7.625-4.402a.25.25 0 0 0 .125-.216V7.639l-7.75 4.474ZM3.501 7.64v8.803c0 .09.048.172.125.216l7.625 4.402v-8.947Z"
+    ],
     "file-directory": [
         "M2 4.75C2 3.784 2.784 3 3.75 3h4.971c.58 0 1.12.286 1.447.765l1.404 2.063c.046.069.124.11.207.11h8.471c.966 0 1.75.783 1.75 1.75V19.25A1.75 1.75 0 0 1 20.25 21H3.75A1.75 1.75 0 0 1 2 19.25Zm1.75-.25a.25.25 0 0 0-.25.25v14.5c0 .138.112.25.25.25h16.5a.25.25 0 0 0 .25-.25V7.687a.25.25 0 0 0-.25-.25h-8.471a1.75 1.75 0 0 1-1.447-.765L8.928 4.61a.252.252 0 0 0-.208-.11Z"
     ]
@@ -186,6 +189,27 @@ def dark_aware(picture: str) -> str:
     return picture[:opening] + style + picture[opening:]
 
 
+WORKAROUND = {
+    # Two repositories, two commits: the monorepo only gets the project's releases.
+    "two-repositories-to-maintain.svg": svg(
+        960, 320,
+        repository(10, 10, 400, 300, "monorepo", "repo"),
+        box(30, 76, 360, 214, stroke=ORANGE, dashed=True, width=3),
+        icon("git-commit", 46, 248, colour=ORANGE), text(84, 261, "commit", colour=ORANGE),
+        folder(50, 120, "app/"),
+        box(40, 171, 340, 48, stroke=BLUE, width=HIGHLIGHT),
+        icon("package", 50, 182, colour=MUTED), text(88, 195, "project 1.2"),
+        arrow(588, 195, 412, 195),
+        text(500, 172, "release", size=16, colour=MUTED, anchor="middle"),
+        repository(590, 10, 360, 300, "project.git", "repo", highlighted=True),
+        box(610, 76, 320, 214, stroke=ORANGE, dashed=True, width=3),
+        icon("git-commit", 626, 248, colour=ORANGE), text(664, 261, "commit", colour=ORANGE),
+        icon("play", 830, 16, colour=GREEN), text(866, 29, "CI"),
+        folder(630, 120, "src/"),
+        file(630, 195, "README.md"),
+    ),
+}
+
 SOLUTION = {
     "fix-goes-upstream-with-git-splice.svg": svg(
         960, 320,
@@ -251,7 +275,7 @@ PICTURES = {
         ),
     },
     # The problems and their solution open git-splice's README.
-    "git-splice/docs/images": {name: dark_aware(picture) for name, picture in {**DRAWINGS, **SOLUTION}.items()},
+    "git-splice/docs/images": {name: dark_aware(picture) for name, picture in {**DRAWINGS, **WORKAROUND, **SOLUTION}.items()},
     "talks": {f"both-worlds-git-splice-{lang}.svg": both_worlds(lang, "git-splice") for lang in BOTH_WORLDS},
     "03-lessons-learned": {
         **{f"both-worlds-{lang}.svg": both_worlds(lang, "?") for lang in BOTH_WORLDS},

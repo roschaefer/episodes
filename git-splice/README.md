@@ -52,6 +52,20 @@ no way to sync just one folder with a repository of its own.
 
 </div>
 
+## The common workaround
+
+Keep the project in a repository of its own, outside the monorepo: your
+fork, the public tools, a team's repository with its CI. You clone it
+separately, and the monorepo only gets its releases. But now you maintain
+two repositories, and a change to both takes two commits, never tested
+together before the release.
+
+<div align="center">
+
+![The monorepo with app/ and the package project 1.2, and project.git with its CI, src/ and README.md; each has a commit of its own, outlined dashed, and a release goes from project.git to the package in the monorepo](docs/images/two-repositories-to-maintain.svg)
+
+</div>
+
 ## The solution
 
 Splice the repository in as a folder. You work on it in the monorepo or
