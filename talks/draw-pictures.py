@@ -180,7 +180,7 @@ def dark_aware(picture: str) -> str:
 
 
 WORKAROUND = {
-    # Two repositories, two commits: the monorepo only gets the project's releases.
+    # Two repositories, two commits: the monorepo only gets the project's versions.
     "two-repositories-to-maintain.svg": svg(
         960, 320,
         repository(10, 10, 400, 300, "monorepo", "repo"),
@@ -190,7 +190,7 @@ WORKAROUND = {
         box(40, 171, 340, 48, stroke=BLUE, width=HIGHLIGHT),
         icon("package", 50, 182, colour=MUTED), text(88, 195, "project 1.2"),
         arrow(588, 195, 412, 195),
-        text(500, 172, "release", size=16, colour=MUTED, anchor="middle"),
+        text(500, 172, "new version", size=16, colour=MUTED, anchor="middle"),
         repository(590, 10, 360, 300, "project.git", "repo", highlighted=True),
         box(610, 76, 320, 214, stroke=ORANGE, dashed=True, width=3),
         icon("git-commit", 626, 248, colour=ORANGE), text(664, 261, "commit", colour=ORANGE),

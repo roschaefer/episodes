@@ -39,9 +39,9 @@ Some friends of mine work at large companies with many teams. They don't want to
 
 ## The workaround: two places to update
 
-![The monorepo with app/ and the package project 1.2, and project.git with its CI, src/ and README.md; each has a commit of its own, outlined dashed, and a release goes from project.git to the package in the monorepo](two-repositories-to-maintain.svg)
+![The monorepo with app/ and the package project 1.2, and project.git with its CI, src/ and README.md; each has a commit of its own, outlined dashed, and a new version goes from project.git to the package in the monorepo](two-repositories-to-maintain.svg)
 
-The cause is the same in all three cases: a commit always covers the whole repository. So the common workaround keeps the project in a repository of its own, outside the monorepo. I clone it separately, and the monorepo only gets its releases.
+The cause is the same in all three cases: a commit always covers the whole repository. So the common workaround keeps the project in a repository of its own, outside the monorepo. I clone it separately and point my app at it.
 
 But now I always have to keep two places up to date instead of one. A change to the app and the project takes two commits, one in each repository.
 

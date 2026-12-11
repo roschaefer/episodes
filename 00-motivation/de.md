@@ -39,9 +39,9 @@ Einige Freunde von mir arbeiten in großen Unternehmen mit vielen Teams. Sie wol
 
 ## Workaround: zwei Orte aktuell halten
 
-![Das Monorepo mit app/ und dem Paket project 1.2, und project.git mit seiner CI, src/ und README.md; jedes hat einen eigenen Commit, gestrichelt umrandet, und ein Release geht von project.git zum Paket im Monorepo](two-repositories-to-maintain.svg)
+![Das Monorepo mit app/ und dem Paket project 1.2, und project.git mit seiner CI, src/ und README.md; jedes hat einen eigenen Commit, gestrichelt umrandet, und eine neue Version geht von project.git zum Paket im Monorepo](two-repositories-to-maintain.svg)
 
-Die Ursache ist in allen drei Fällen dieselbe: Ein Commit umfasst immer das ganze Repository. Die Grenze des Repositories stimmt aber nicht immer mit der Grenze des Projekts überein, das ich unabhängig synchronisieren möchte. Der übliche Workaround hält das Projekt deshalb in einem eigenen Repository, außerhalb des Monorepos. Ich klone es separat, und ins Monorepo kommen nur seine Releases.
+Die Ursache ist in allen drei Fällen dieselbe: Ein Commit umfasst immer das ganze Repository. Die Grenze des Repositories stimmt aber nicht immer mit der Grenze des Projekts überein, das ich unabhängig synchronisieren möchte. Der übliche Workaround hält das Projekt deshalb in einem eigenen Repository, außerhalb des Monorepos. Ich klone es separat und binde es in meine App ein.
 
 Damit muss ich aber immer zwei Orte aktuell halten statt einem. Eine Änderung an der App und am Projekt braucht zwei Commits, einen in jedem Repository.
 
